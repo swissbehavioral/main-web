@@ -4289,3 +4289,40 @@ a[data-button-variant="primary"]:hover,a[data-button-variant="accent"]:hover,.pu
 @media (min-width: 1200px) {
   .directory-record-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.staff-directory-labels, .staff-directory-entry > summary {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(68px, .6fr) 132px;
+}
+.staff-access-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 12px 8px;
+}
+.staff-access-controls > section {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--desk-line);
+  border-radius: 8px;
+}
+.staff-access-controls h3 { font-size: 14px; font-weight: 600; }
+.staff-access-controls .admin-button { justify-self: start; }
+.staff-access-note { margin-block: 12px; }
+@media (max-width: 767px) {
+  .staff-access-controls { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .staff-directory-entry > summary { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Compact public navbar. Keep controls comfortably tappable. */
+.public-body .floating-navbar { min-height: 64px; padding-block: 6px; }
+.public-body .floating-navbar .floating-brand { padding-block: 0; }
+.public-body .floating-navbar .floating-brand img { max-height: 54px; object-fit: contain; object-position: left center; }
+.public-body .floating-navbar :is(.nav-disclosure, .nav-direct-link, .nav-primary-action) { min-height: 44px; padding-block: 8px; }
+.public-body .floating-navbar .language-picker summary { min-height: 44px; }
+@media (max-width: 1099px) {
+  .public-body .floating-navbar { min-height: 56px; padding-block: 4px; }
+  .public-body .floating-navbar .nav-mobile-toggle { height: 44px; }
+  .public-body .floating-navbar .nav-mobile-verify { min-height: 44px; padding-block: 8px; }
+}

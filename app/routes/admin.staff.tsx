@@ -235,73 +235,68 @@ export default function Staff({
               </span>
               <span className="staff-role">{roleLabels[s.role]}</span>
               <span className="staff-state">{s.active ? "Active" : "Disabled"}</span>
-              <span className="staff-manage-label">Manage<span aria-hidden="true">⌄</span></span>
+              <span className="staff-manage-label">
+                {s.role === "admin" ? "Manage" : "Role & password"}
+                <span aria-hidden="true">⌄</span>
+              </span>
             </summary>
             <div className="staff-account-actions">
               <p className="management-help">Email {s.verified ? "verified" : "not verified"}</p>
-            <details className="staff-name-editor"><summary>Edit name</summary><Form method="post" className="management-form"><input type="hidden" name="id" value={s.id}/><label>Full name<input name="name" defaultValue={s.name} required minLength={2} maxLength={128}/></label><button className="admin-button secondary" name="intent" value="name" disabled={busy}>Save name</button></Form></details>
-            {s.role !== "admin" && (
-              <details>
-                <summary>Change role or access</summary>
-            <Form method="post" className="management-form">
-              <input type="hidden" name="id" value={s.id} />
-              <fieldset disabled={busy}>
-                <label>
-                  Role
-                  <select name="role" defaultValue={s.role}>
-                    {STAFF_ROLES.map((r) => (
-                      <option key={r} value={r}>
-                        {roleLabels[r]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    name="active"
-                    defaultChecked={s.active}
-                  />
-                  Account enabled
-                </label>
-                <button
-                  name="intent"
-                  value="update"
-                  className="admin-button secondary"
-                >
-                  Save access
-                </button>
-              </fieldset>
-            </Form>
-              </details>
-            )}
-            {s.role !== "admin" && (
-              <details>
-                <summary>Reset password</summary>
-                <Form method="post" className="management-form">
-                  <input type="hidden" name="id" value={s.id} />
-                  <label>
-                    New password
-                    <input
-                      name="password"
-                      type="password"
-                      required
-                      minLength={12}
-                      maxLength={256}
-                      autoComplete="new-password"
-                    />
-                  </label>
-                  <button
-                    className="admin-button secondary"
-                    name="intent"
-                    value="password"
-                    disabled={busy}
-                  >
-                    Reset password
-                  </button>
-                </Form>
-              </details>
-            )}
+              {d.enabled && s.role !== "admin" ? (
+                <div className="staff-access-controls">
+                  <section aria-label="Role and account access">
+                    <h3>Role and account access</h3>
+                    <Form method="post" className="management-form" key={`${s.role}:${s.active}`}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="intent" value="update" />
+                      <fieldset disabled={busy}>
+                        <label>
+                          Role
+                          <select name="role" defaultValue={s.role}>
+                            {STAFF_ROLES.map(role => (
+                              <option key={role} value={role}>{roleLabels[role]}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="check-label">
+                          <input type="checkbox" name="active" defaultChecked={s.active} />
+                          Account enabled
+                        </label>
+                        <button className="admin-button secondary" type="submit">Save access</button>
+                      </fieldset>
+                    </Form>
+                  </section>
+                  <section aria-label="Reset password">
+                    <h3>Reset password</h3>
+                    <Form method="post" className="management-form">
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="intent" value="password" />
+                      <label>
+                        New password
+                        <input name="password" type="password" required minLength={12} maxLength={256} autoComplete="new-password" />
+                      </label>
+                      <p className="management-help">Use at least 12 characters. Resetting the password signs this account out.</p>
+                      <button className="admin-button secondary" type="submit" disabled={busy}>Reset password</button>
+                    </Form>
+                  </section>
+                </div>
+              ) : (
+                <p className="staff-access-note management-help">
+                  {d.enabled
+                    ? "Administrator roles and passwords are managed by the account owner."
+                    : "Account changes are unavailable in this workspace."}
+                </p>
+              )}
+              {d.enabled && (
+                <details className="staff-name-editor">
+                  <summary>Edit name</summary>
+                  <Form method="post" className="management-form">
+                    <input type="hidden" name="id" value={s.id} />
+                    <label>Full name<input name="name" defaultValue={s.name} required minLength={2} maxLength={128} /></label>
+                    <button className="admin-button secondary" name="intent" value="name" disabled={busy}>Save name</button>
+                  </Form>
+                </details>
+              )}
             {d.enabled && s.id !== d.actorId && (
               <details className="staff-delete-panel"><summary>Delete staff account</summary><p className="management-help">Permanent removal. Reassign this person’s leads and chats first. Their sign-in access will be removed.</p><Form method="post" className="management-form"><input type="hidden" name="intent" value="delete"/><input type="hidden" name="id" value={s.id}/><label>Type {s.email} to confirm<input name="confirmEmail" type="email" required autoComplete="off"/></label><label className="check-label"><input type="checkbox" name="confirmDelete" required/>I understand this account will be permanently deleted.</label><button className="admin-button danger" type="submit" disabled={busy}>Delete staff account</button></Form></details>
             )}
