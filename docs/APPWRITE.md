@@ -207,3 +207,8 @@ The integration uses the classic **Documents API**
 1.9+ also exposes the newer **Tables/Rows** API (`TablesDB`); migrating is a
 contained change inside `leads.appwrite.server.ts` if the Client standardises on
 1.9+. SDKs pinned in `package.json`: `node-appwrite@^30`, `appwrite@^29`.
+## Super Admin
+
+After deploying the version that recognizes Super Admin, an Appwrite project owner can open **Auth → Users**, select the intended administrator, and add the label `sbhsuperadmin`. Keep the account’s `sbhadmin` label so it can receive updates from existing chat threads.
+
+Sign in to the dashboard with that account and open **Staff & access**. On another Administrator’s row, select **Reset password**. Saving the new password revokes that administrator’s active sessions. Super Admin accounts themselves are managed in Appwrite.

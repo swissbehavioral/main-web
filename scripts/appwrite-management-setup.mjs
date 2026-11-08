@@ -31,5 +31,5 @@ const ownerEmail=process.env.APPWRITE_OWNER_EMAIL || 'marketing@swissbehavioralh
 const owners=await users.list({queries:[Query.equal('email',[ownerEmail])]});
 if(owners.total !== 1) throw new Error('Set APPWRITE_OWNER_EMAIL to the existing administrator email.');
 const owner=owners.users[0];
-if(!owner.labels.includes('sbhadmin')) await users.updateLabels({userId:owner.$id,labels:[...owner.labels.filter(l=>!l.startsWith('sbh')),'sbhadmin']});
+if(!owner.labels.includes('sbhadmin')) await users.updateLabels({userId:owner.$id,labels:[...owner.labels.filter(l=>!l.startsWith('sbh')||l==='sbhsuperadmin'),'sbhadmin']});
 console.log('Existing owner has administrator access. Management schema ready.');

@@ -77,6 +77,32 @@ test("authenticated staff actions and the live notification feed", async () => {
     assert.equal(sessionsRevoked, true);
     staff.labels = ["sbhadmin"];
     staff.status = true;
+
+    passwordChanged = false;
+    sessionsRevoked = false;
+    const passwordReset = { intent: "password", password: "fixture-password-only" };
+    const forbiddenReset = await submit(passwordReset);
+    assert.equal(forbiddenReset.init.status, 403);
+    assert.equal(passwordChanged, false);
+    assert.equal(sessionsRevoked, false);
+    assert.equal((await submit({ ...passwordReset, id: admin.$id })).init.status, 403);
+
+    admin.labels.push("sbhsuperadmin");
+    assert.match((await submit(passwordReset)).data.success, /Password changed/);
+    assert.equal(passwordChanged, true);
+    assert.equal(sessionsRevoked, true);
+    assert.equal((await submit({ intent: "update", role: "viewer" })).init.status, 403);
+    admin.labels.pop();
+
+    staff.labels.push("sbhsuperadmin");
+    assert.equal((await submit(passwordReset)).init.status, 403);
+    assert.equal((await submit({ intent: "delete", confirmEmail: staff.email, confirmDelete: "on" })).init.status, 403);
+    assert.equal(removed, false);
+    staff.labels = ["sbhviewer"];
+    assert.equal((await submit({ intent: "update", role: "superadmin", active: "on" })).init.status, 400);
+    assert.deepEqual(staff.labels, ["sbhviewer"]);
+    staff.labels = ["sbhadmin"];
+
     const selfDelete = await submit({ id: admin.$id, intent: "delete", confirmEmail: admin.email, confirmDelete: "on" });
     assert.match(selfDelete.data.error, /signed in with/);
     const confirmation = { intent: "delete", confirmEmail: staff.email, confirmDelete: "on" };

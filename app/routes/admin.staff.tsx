@@ -8,10 +8,10 @@ import { requirePermission } from "../lib/auth.server";
 import { appwriteAuthEnabled, getUsers } from "../lib/appwrite.server";
 import { createStaff, listStaff } from "../lib/staff.server";
 import {
-  STAFF_ROLES,
+  MANAGED_STAFF_ROLES,
+  canResetStaffPassword,
   roleLabels,
   roleFromLabels,
-  type StaffRole,
 } from "../lib/permissions";
 import { sameOrigin, privateHeaders } from "../lib/security.server";
 import { isEmail } from "../lib/validation";
@@ -19,7 +19,7 @@ import type { Route } from "./+types/admin.staff";
 export async function loader({ request }: Route.LoaderArgs) {
   const identity = await requirePermission(request, "staff");
   return data(
-    { staff: await listStaff(), enabled: appwriteAuthEnabled, actorId: identity.id },
+    { staff: await listStaff(), enabled: appwriteAuthEnabled, actorId: identity.id, actorRole: identity.role },
     { headers: privateHeaders },
   );
 }
@@ -33,7 +33,7 @@ export async function action({ request }: Route.ActionArgs) {
     );
   const form = await readFormData(request),
     intent = String(form.get("intent")),
-    role = String(form.get("role")) as StaffRole;
+    role = MANAGED_STAFF_ROLES.find(value => value === form.get("role"));
   try {
     if (intent === "create") {
       const name = String(form.get("name") || "").trim(),
@@ -46,7 +46,7 @@ export async function action({ request }: Route.ActionArgs) {
         email.length > 254 ||
         password.length < 12 ||
         password.length > 256 ||
-        !STAFF_ROLES.includes(role)
+        !role
       )
         return data(
           {
@@ -65,8 +65,12 @@ export async function action({ request }: Route.ActionArgs) {
     if (!id || !["name", "update", "password", "delete"].includes(intent))
       return data({ error: "Choose a staff account and action." }, { status: 400 });
     const user = await getUsers().get({ userId: id });
-    if (!roleFromLabels(user.labels))
+    const targetRole = roleFromLabels(user.labels);
+    if (!targetRole)
       return data({ error: "Staff account not found." }, { status: 404 });
+    if (targetRole === "superadmin") {
+      return data({ error: "Super Admin accounts are managed in Appwrite." }, { status: 403 });
+    }
     if(intent==='name') {
       const name=String(form.get('name')||'').trim();if(name.length<2||name.length>128)return data({error:'Enter a name of 2–128 characters.'},{status:400});
       await getUsers().updateName({userId:id,name});return data({success:'Staff name updated.'});
@@ -90,17 +94,11 @@ export async function action({ request }: Route.ActionArgs) {
       await getUsers().delete({ userId: id });
       return data({ success: "Staff account deleted. The account can no longer sign in." });
     }
-    // Keep role changes and password resets for existing administrators protected.
-    if (id === identity.id || user.labels.includes("sbhadmin"))
-      return data(
-        {
-          error:
-            "Existing administrator access is protected. Contact the account owner to change administrator access.",
-        },
-        { status: 400 },
-      );
     if (intent === "update") {
-      if (!STAFF_ROLES.includes(role))
+      if (id === identity.id || targetRole === "admin") {
+        return data({ error: "Administrator role and access changes are managed in Appwrite." }, { status: 403 });
+      }
+      if (!role)
         return data({ error: "Choose a valid role." }, { status: 400 });
       await getUsers().updateLabels({
         userId: id,
@@ -119,6 +117,9 @@ export async function action({ request }: Route.ActionArgs) {
       });
     }
     if (intent === "password") {
+      if (id === identity.id || !canResetStaffPassword(identity.role, targetRole)) {
+        return data({ error: "Only a Super Admin can reset another administrator’s password." }, { status: 403 });
+      }
       const password = String(form.get("password") || "");
       if (password.length < 12 || password.length > 256)
         return data(
@@ -198,7 +199,7 @@ export default function Staff({
             <label>
               Role
               <select name="role" defaultValue="agent">
-                {STAFF_ROLES.map((r) => (
+                {MANAGED_STAFF_ROLES.map((r) => (
                   <option key={r} value={r}>
                     {roleLabels[r]}
                   </option>
@@ -226,7 +227,10 @@ export default function Staff({
           </label>
         </header>
         <div className="staff-directory-labels" aria-hidden="true"><span>Account</span><span>Role</span><span>Access</span><span /></div>
-        {matches.map(s => (
+        {matches.map(s => {
+          const canEditAccess = d.enabled && s.role !== "admin" && s.role !== "superadmin";
+          const canReset = d.enabled && s.id !== d.actorId && canResetStaffPassword(d.actorRole, s.role);
+          return (
           <details className="staff-directory-entry" key={s.id} name="staff-account">
             <summary>
               <span className="staff-identity">
@@ -236,15 +240,15 @@ export default function Staff({
               <span className="staff-role">{roleLabels[s.role]}</span>
               <span className="staff-state">{s.active ? "Active" : "Disabled"}</span>
               <span className="staff-manage-label">
-                {s.role === "admin" ? "Manage" : "Role & password"}
+                {canEditAccess ? "Role & password" : canReset ? "Reset password" : "Manage"}
                 <span aria-hidden="true">⌄</span>
               </span>
             </summary>
             <div className="staff-account-actions">
               <p className="management-help">Email {s.verified ? "verified" : "not verified"}</p>
-              {d.enabled && s.role !== "admin" ? (
+              {canEditAccess || canReset ? (
                 <div className="staff-access-controls">
-                  <section aria-label="Role and account access">
+                  {canEditAccess && <section aria-label="Role and account access">
                     <h3>Role and account access</h3>
                     <Form method="post" className="management-form" key={`${s.role}:${s.active}`}>
                       <input type="hidden" name="id" value={s.id} />
@@ -253,7 +257,7 @@ export default function Staff({
                         <label>
                           Role
                           <select name="role" defaultValue={s.role}>
-                            {STAFF_ROLES.map(role => (
+                            {MANAGED_STAFF_ROLES.map(role => (
                               <option key={role} value={role}>{roleLabels[role]}</option>
                             ))}
                           </select>
@@ -265,8 +269,8 @@ export default function Staff({
                         <button className="admin-button secondary" type="submit">Save access</button>
                       </fieldset>
                     </Form>
-                  </section>
-                  <section aria-label="Reset password">
+                  </section>}
+                  {canReset && <section aria-label="Reset password">
                     <h3>Reset password</h3>
                     <Form method="post" className="management-form">
                       <input type="hidden" name="id" value={s.id} />
@@ -278,16 +282,18 @@ export default function Staff({
                       <p className="management-help">Use at least 12 characters. Resetting the password signs this account out.</p>
                       <button className="admin-button secondary" type="submit" disabled={busy}>Reset password</button>
                     </Form>
-                  </section>
+                  </section>}
                 </div>
               ) : (
                 <p className="staff-access-note management-help">
-                  {d.enabled
-                    ? "Administrator roles and passwords are managed by the account owner."
-                    : "Account changes are unavailable in this workspace."}
+                  {!d.enabled
+                    ? "Account changes are unavailable in this workspace."
+                    : s.role === "superadmin"
+                      ? "Super Admin accounts are managed in Appwrite."
+                      : "A Super Admin can reset another administrator’s password."}
                 </p>
               )}
-              {d.enabled && (
+              {d.enabled && s.role !== "superadmin" && (
                 <details className="staff-name-editor">
                   <summary>Edit name</summary>
                   <Form method="post" className="management-form">
@@ -297,17 +303,19 @@ export default function Staff({
                   </Form>
                 </details>
               )}
-            {d.enabled && s.id !== d.actorId && (
+            {d.enabled && s.id !== d.actorId && s.role !== "superadmin" && (
               <details className="staff-delete-panel"><summary>Delete staff account</summary><p className="management-help">Permanent removal. Reassign this person’s leads and chats first. Their sign-in access will be removed.</p><Form method="post" className="management-form"><input type="hidden" name="intent" value="delete"/><input type="hidden" name="id" value={s.id}/><label>Type {s.email} to confirm<input name="confirmEmail" type="email" required autoComplete="off"/></label><label className="check-label"><input type="checkbox" name="confirmDelete" required/>I understand this account will be permanently deleted.</label><button className="admin-button danger" type="submit" disabled={busy}>Delete staff account</button></Form></details>
             )}
             </div>
           </details>
-        ))}
+          );
+        })}
         {!matches.length && <p className="management-empty">No staff accounts match your search.</p>}
       </section>
       <details className="management-card staff-role-guide">
         <summary>Role permissions</summary>
         <dl>
+          <div><dt>Super Admin</dt><dd>Administrator access and permission to reset other administrators’ passwords</dd></div>
           <div><dt>Administrator</dt><dd>Full access, including staff and website content</dd></div>
           <div><dt>Manager</dt><dd>Manage leads, assignments, exports, chat, and website content</dd></div>
           <div><dt>Representative</dt><dd>Work assigned leads and chats, plus the unassigned chat queue</dd></div>
