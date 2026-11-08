@@ -1,4 +1,5 @@
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
+import {AvailabilityNote} from "./care-experience";
 import { T, useTranslate } from "./locale";
 import { usePageData, usePageText } from "./page-copy";
 import type { ProgramDetail } from "../data/programs";
@@ -23,6 +24,7 @@ export function ProgramDetailPage({ program: baseProgram, }: {
     return (<main id="main-content">
       <PageHero eyebrow={`Treatment & Programs · ${program.code}`} title={translate(program.name)} intro={program.tagline}/>
 
+      <Container><AvailabilityNote levels/></Container>
       {/* Overview + at-a-glance */}
       <section className="bg-cream py-16 text-navy-950 sm:py-20">
         <Container className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">

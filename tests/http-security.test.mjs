@@ -20,3 +20,9 @@ test('Form limits cover normal and chunked oversized requests',async()=>{
  const stream=new ReadableStream({start(controller){controller.enqueue(new Uint8Array(32769));controller.close();}});
  await assert.rejects(readFormData(new Request('https://example.com/api/lead',{method:'POST',body:stream,duplex:'half'})),error=>error.status===413);
 });
+test('Preview domains stay out of search while production and private route policies remain distinct',()=>{
+ const nonce=createNonce();
+ assert.equal(securityHeaders('https://main-web.marketing-4b5.workers.dev/',nonce,true)['X-Robots-Tag'],'noindex, follow');
+ assert.equal(securityHeaders('https://www.swissbehavioralhealth.com/',nonce,true)['X-Robots-Tag'],undefined);
+ assert.equal(securityHeaders('https://main-web.marketing-4b5.workers.dev/admin/chat',nonce,true)['X-Robots-Tag'],'noindex, nofollow, noarchive');
+});

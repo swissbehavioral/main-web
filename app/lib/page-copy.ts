@@ -1,6 +1,11 @@
-import type { ContentDocument } from "./content.types";
+import type { ContentBlock, ContentDocument } from "./content.types";
 export const designedPageIds = new Set([
+  "page-what-we-treat", "page-area-substance-use", "page-area-primary-mental-health", "page-area-co-occurring-conditions", "page-support-beyond-treatment",
   "page-resources",
+  "page-speak-with-admissions",
+  "page-verify-insurance",
+  "page-gallery-office",
+  "page-gallery-lodging",
   "page-home",
   "page-about",
   "page-team",
@@ -33,10 +38,12 @@ export function buildPageCopy(seed: ContentDocument, doc: ContentDocument) {
       if (before.length === after.length)
         before.forEach((line, i) => pair(line, after[i]));
     }
-    const before = block.text.split(": "),
-      after = edited.text.split(": ");
-    if (before.length === 2 && after.length === 2)
-      before.forEach((line, i) => pair(line, after[i]));
+    const before = block.text.split(": ");
+    const separator = edited.text.indexOf(": ");
+    if (before.length === 2 && separator > 0) {
+      pair(before[0], edited.text.slice(0, separator));
+      pair(before[1], edited.text.slice(separator + 2));
+    }
   });
   return (text: string) => replacements.get(normalize(text)) ?? text;
 }
@@ -70,6 +77,7 @@ export function mapPageData<T>(value: T, copy: (text: string) => string): T {
 export function validatePageStructure(
   seed: ContentDocument,
   doc: ContentDocument,
+  current: ContentDocument = seed,
 ): string[] {
   if (!designedPageIds.has(doc.id)) return [];
   if (
@@ -93,5 +101,25 @@ export function validatePageStructure(
     return [
       "Keep the same number of lines in each designed list or statistic; edit the wording of each line.",
     ];
+  const empty = seed.body.findIndex((block, index) =>
+    block.text.trim() && current.body[index]?.text.trim() && !doc.body[index].text.trim(),
+  );
+  if (empty >= 0) return [`Enter text for content field ${empty + 1}.`];
+  const tooLong = seed.body.findIndex((block, index) =>
+    doc.body[index].text.length > pageBlockLimit(block, current.body[index]),
+  );
+  if (tooLong >= 0) return [`Shorten content field ${tooLong + 1} to fit its page section.`];
+  if (["page-php", "page-iop", "page-op"].includes(doc.id) &&
+    doc.body.slice(2, 5).some((block, index) =>
+      block.text !== current.body[index + 2]?.text && !/^\S.*?: \S/.test(block.text.trim()),
+    )) {
+    return ["Keep each schedule field in the format Label: Details."];
+  }
   return [];
+}
+
+/** Preserve existing copy while giving each slot a practical editing budget. */
+export function pageBlockLimit(seed: ContentBlock, current?: ContentBlock) {
+  const budget = seed.type === "heading" ? 180 : seed.type === "list" ? 1800 : 2200;
+  return Math.max(budget, seed.text.length, current?.text.length ?? 0);
 }

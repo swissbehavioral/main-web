@@ -1,3 +1,4 @@
+import {CareEntryLinks,CoverageScope} from "../care-experience";
 import {T,useTranslate} from '../locale';
 import {usePageData,usePageText} from '../page-copy';
 import {InsuranceSection} from '../insurance-section';
@@ -11,6 +12,7 @@ export default function Insurance() {
  const steps=usePageData(['We review the details you submit.','We check coverage with your insurer where applicable.','We explain costs, co-pays and payment options before treatment begins.','We identify the appropriate level of care and the next step.']);
  return <main id="main-content" className="insurance-information-page">
   <PageHero eyebrow={insurance.eyebrow} title={t(insurance.heading)} intro={insurance.body}/>
+  <Container><CoverageScope/></Container>
   <InsuranceSection withHeading={false}/>
   <section id="verify" className="insurance-review" aria-labelledby="insurance-review-heading"><Container>
    <div className="insurance-review-layout"><div>

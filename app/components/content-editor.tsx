@@ -1,7 +1,10 @@
 import { safeArticleUrl } from "../lib/article-links";
-import { designedPageIds } from "../lib/page-copy";
+import { designedPageIds, pageBlockLimit } from "../lib/page-copy";
+import { pageSeeds } from "../data/content-seeds";
+import { pageEditorSections, pageFieldLabel } from "../lib/page-editor-sections";
+import { team } from "../data/team";
 import { useRef, useState } from "react";
-import { Form, Link, useNavigation } from "react-router";
+import { Form, Link, useNavigation, useSearchParams } from "react-router";
 import type { ContentRecord, ContentBlock } from "../lib/content.types";
 import { BLOCK_TYPES, blockLabels } from "../lib/content.types";
 import { ContentBlocks } from "./content-blocks";
@@ -20,6 +23,13 @@ export function ContentEditor({
   const [linkTarget, setLinkTarget] = useState<number | null>(null), [linkLabel,setLinkLabel] = useState(""), [linkUrl,setLinkUrl] = useState(""), [linkError,setLinkError]=useState("");
   const [seoTitle,setSeoTitle]=useState(record.draft.seoTitle || ""), [seoDescription,setSeoDescription]=useState(record.draft.metaDescription || ""), [slug,setSlug]=useState(record.path.replace("/resources/", ""));
   const fixedLayout = designedPageIds.has(record.id);
+  const seed = fixedLayout ? pageSeeds.find(page => page.id === record.id) : undefined;
+  const sections = fixedLayout ? pageEditorSections(record.id) : [];
+  const [params] = useSearchParams();
+  const [sectionId, setSectionId] = useState(params.get("section") || "");
+  const selectedSection = sections.find(section => section.id === sectionId) ?? sections[0];
+  const profile = record.id === "page-team" && team.members.find(member => member.verified && member.id === selectedSection?.id);
+  const query = blockQuery.trim().toLowerCase();
   const [blocks, setBlocks] = useState<ContentBlock[]>(
       record.draft.body.map((block, index) =>
         fixedLayout
@@ -45,12 +55,22 @@ export function ContentEditor({
       return next;
     });
   }
+  const matchingFields = blocks.flatMap((block, index) => {
+    if (!seed) return [];
+    const section = sections.find(group => index >= group.start && index < group.end);
+    const original = seed.body[index] ?? block;
+    const label = pageFieldLabel(record.id, original, index);
+    const match = query
+      ? [block.text, original.text, section?.label, label].some(text => text?.toLowerCase().includes(query))
+      : section?.id === selectedSection?.id;
+    return match ? [{ block, original, label, section, index }] : [];
+  });
   return (
     <div className="management">
       <div className="management-heading">
         <div>
           <h2>
-            {record.kind === "page" ? "Edit website page" : "Blog editor"}
+            {record.kind === "page" ? profile ? `Edit profile · ${profile.name}` : record.draft.title : "Blog editor"}
           </h2>
           <p>
             {record.kind === "page"
@@ -70,7 +90,7 @@ export function ContentEditor({
           )}
           {record.updatedAt !== "new" && (
             <Link
-              to={`/admin/content/${record.id}/preview`}
+              to={`/admin/content/${record.id}/preview${profile ? `?member=${profile.id}` : ""}`}
               target="_blank"
               rel="noreferrer"
             >
@@ -100,15 +120,25 @@ export function ContentEditor({
         method="post"
         ref={form}
         className="cms-editor"
-        onInvalidCapture={e=>{e.preventDefault();const field=e.target as HTMLElement;setEditorView(field.closest(".cms-edit-details")?"settings":"write");setInvalidMessage("Complete the required fields before saving or publishing.");}}
+        onInvalidCapture={(event) => {
+          event.preventDefault();
+          const field = event.target as HTMLElement;
+          const panel = field.closest("details");
+          if (panel) panel.open = true;
+          setEditorView(field.closest(".cms-edit-details") ? "settings" : "write");
+          setInvalidMessage("Complete the required fields before saving or publishing.");
+        }}
         onChange={() => {setDirty(true);setInvalidMessage("");}}
         onSubmit={() => setDirty(false)}
       >
+        <input type="hidden" name="editorSection" value={selectedSection?.id ?? ""} />
         <input type="hidden" name="revision" value={record.updatedAt} />
         <input type="hidden" name="body" value={JSON.stringify(blocks)} />
         <div className="cms-editor-main">
           <div hidden={editorView!=="write"}>
-          <section className="management-card management-form">
+          <details className="cms-page-intro" open={!fixedLayout}>
+            <summary>{fixedLayout ? "Page title & introduction" : "Article title & introduction"}</summary>
+            <section className="management-form">
             <label>
               {record.kind === "post" ? "Article title" : "Page title"}
               <input
@@ -158,14 +188,40 @@ export function ContentEditor({
                 </label>
               )}
             </div>
-          </section>
-          <div className="management-heading">
-            <h3>Content blocks</h3>
-            <span>{blocks.length} / 80</span>
-          </div>
-          {fixedLayout && <label className="page-block-search">Find text on this page<input type="search" value={blockQuery} onChange={e=>setBlockQuery(e.target.value)} placeholder="Search a word or heading…" /></label>}
-          {blocks.map((block, index) => (
-            <details className="cms-block" key={index} open={!fixedLayout || undefined} hidden={fixedLayout && !!blockQuery && !block.text.toLowerCase().includes(blockQuery.toLowerCase())}>
+            </section>
+          </details>
+          {fixedLayout ? (
+            <section className="cms-section-editor" aria-labelledby="cms-section-heading">
+              <header className="cms-section-controls">
+                <label>Page section
+                  <select value={selectedSection?.id ?? ""} onChange={event => { setSectionId(event.target.value); setBlockQuery(""); }}>
+                    {sections.map(section => <option key={section.id} value={section.id}>{section.label}</option>)}
+                  </select>
+                </label>
+                <label>Find text across this page
+                  <input type="search" value={blockQuery} onChange={event => setBlockQuery(event.target.value)} placeholder="Search headings and copy" />
+                </label>
+              </header>
+              <div className="cms-section-heading">
+                <h3 id="cms-section-heading">{query ? "Search results" : selectedSection?.label}</h3>
+                <span>{matchingFields.length} {matchingFields.length === 1 ? "field" : "fields"}</span>
+              </div>
+              {matchingFields.length === 0 && <p className="management-empty">No matching text. Try a different search.</p>}
+              {matchingFields.map(({ block, original, label, section, index }) => {
+                const limit = pageBlockLimit(original, record.draft.body[index]);
+                return (
+                  <div className="cms-section-field" key={block.slot ?? index}>
+                    <label htmlFor={`page-field-${index}`}>{query && section ? `${section.label} · ` : ""}{label}</label>
+                    <textarea id={`page-field-${index}`} value={block.text} maxLength={limit}
+                      rows={limit <= 240 ? 2 : 4} onChange={event => update(index, { text: event.target.value })} />
+                    <small>{original.text.includes("\n") ? `Keep ${original.text.split("\n").length} lines · ` : ""}{block.text.length} / {limit}</small>
+                  </div>
+                );
+              })}
+            </section>
+          ) : <div className="management-heading"><h3>Content blocks</h3><span>{blocks.length} / 80</span></div>}
+          {!fixedLayout && blocks.map((block, index) => (
+            <details className="cms-block" key={index} open>
               <summary className="cms-block-summary"><span>{String(index+1).padStart(2,"0")} · {blockLabels[block.type]}</span><strong>{block.text.slice(0,100) || "Empty block"}</strong></summary>
               <div className="cms-block-toolbar">
                 <label>
@@ -395,8 +451,9 @@ export function ContentEditor({
               </>
             )}
             <p className="management-help">
-              Draft saves do not change the published page. Archiving hides an
-              article and retains its content.
+              {fixedLayout
+                ? "Save a draft to review it in the page layout. Publishing replaces the live text."
+                : "Save a draft to review it privately. Archiving hides an article and retains its content."}
             </p>
           </section>
         </aside>

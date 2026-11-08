@@ -23,19 +23,19 @@ export const team = {
   disciplines: [
     {
       title: "Medical & psychiatric leadership",
-      body: "Physician oversight of clinical care, medication management and medical stability throughout treatment.",
+      body: "Clinical leadership and appropriate coordination of care. Psychiatric assessment and medication management are planned, subject to confirmed availability.",
     },
     {
       title: "Primary clinicians",
-      body: "Each client works with a primary clinician in two individual therapy sessions every week.",
+      body: "Individual therapy with a primary clinician, with frequency agreed according to the program and clinical needs.",
     },
     {
       title: "Group & family therapists",
-      body: "Daily group therapy plus family therapy and psychoeducation where clinically appropriate.",
+      body: "Group therapy where included in the program, plus family therapy and education where clinically appropriate and with appropriate consent.",
     },
     {
       title: "Nursing & support staff",
-      body: "Day-to-day clinical support within our 14-bed supportive lodging setting.",
+      body: "Support coordinated according to the program and individual needs. Separate supportive lodging is not an inpatient or hospital setting.",
     },
     {
       title: "Wellness practitioners",

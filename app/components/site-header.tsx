@@ -72,23 +72,34 @@ export function SiteHeader() {
         breakpoint.addEventListener("change", reset);
         return () => breakpoint.removeEventListener("change", reset);
     }, []);
-    const [panelPosition,setPanelPosition]=useState({left:0,top:80});
-    useLayoutEffect(()=>{
-      if(!openPanel)return;
-      const measure=()=>{
-       const header=headerRef.current,bar=header?.querySelector('.floating-navbar'),trigger=triggers.current[openPanel];
-       if(!header||!bar||!trigger)return;
-       const bounds=header.getBoundingClientRect(),nav=bar.getBoundingClientRect(),anchor=trigger.getBoundingClientRect();
-       const width=Math.min(420,bounds.width);
-       setPanelPosition({left:Math.max(0,Math.min(anchor.left-bounds.left-12,bounds.width-width)),top:nav.bottom-bounds.top});
-      };
-      measure();window.addEventListener('resize',measure);
-      const observer=new ResizeObserver(measure);if(headerRef.current)observer.observe(headerRef.current.querySelector('.floating-navbar')!);
-      return ()=>{window.removeEventListener('resize',measure);observer.disconnect();};
-    },[openPanel]);
-    const panel = openPanel ? navigationPanels[openPanel] : null;
+    const panelRef = useRef<HTMLUListElement>(null);
+    const [panelLeft, setPanelLeft] = useState(0);
+    useLayoutEffect(() => {
+        if (!openPanel) return;
+        const panel = panelRef.current;
+        const bar = headerRef.current?.querySelector<HTMLElement>(".floating-navbar");
+        const trigger = triggers.current[openPanel];
+        if (!panel || !bar || !trigger) return;
+
+        const measure = () => {
+            const barLeft = bar.getBoundingClientRect().left + bar.clientLeft;
+            const triggerLeft = trigger.getBoundingClientRect().left;
+            const maxLeft = bar.clientWidth - panel.offsetWidth;
+            setPanelLeft(Math.max(0, Math.min(triggerLeft - barLeft - 12, maxLeft)));
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(bar);
+        observer.observe(trigger);
+        window.addEventListener("resize", measure);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", measure);
+        };
+    }, [openPanel, locale]);
     return (<>
-      <T>{expanded && <div className="navigation-backdrop" aria-hidden="true"/>}</T>
+      <T>{mobileOpen && <div className="navigation-backdrop" aria-hidden="true"/>}</T>
       <header ref={headerRef} className="floating-header" onPointerEnter={cancelHoverClose} onPointerLeave={(event) => {
             if (event.pointerType !== "mouse")
                 return;
@@ -108,37 +119,58 @@ export function SiteHeader() {
         }}>
         <div className="floating-navbar">
           <nav aria-label={translate("Primary")} className="floating-nav-links">
-            <T>{(Object.keys(navigationPanels) as NavigationPanelId[]).map((id) => (<button type="button" key={id} ref={(node) => {
-                triggers.current[id] = node;
-            }} id={`nav-trigger-${id}`} aria-expanded={openPanel === id} aria-controls={`navigation-panel-${id}`} className={openPanel === id
-                ? "nav-disclosure is-open"
-                : "nav-disclosure"} onPointerEnter={(event) => {
-                if (event.pointerType !== "mouse")
-                    return;
-                cancelHoverClose();
-                setOpenPanel(id);
-            }} onClick={(event) => {
-                cancelHoverClose();
-                // A mouse click follows pointer-enter, which already opened
-                // this panel. Keep it open rather than immediately toggling shut.
-                if (event.detail > 0 && window.matchMedia("(hover: hover)").matches) {
-                    setOpenPanel(id);
-                }
-                else {
-                    setOpenPanel((current) => (current === id ? null : id));
-                }
-            }} onKeyDown={(event) => {
-                if (event.key === "ArrowDown") {
-                    event.preventDefault();
-                    setOpenPanel(id);
-                    requestAnimationFrame(() => headerRef.current
-                        ?.querySelector<HTMLElement>(`#navigation-panel-${id} a`)
-                        ?.focus());
-                }
-            }}>
-                  <T>{navigationPanels[id].label}</T>
-                  <Chevron />
-                </button>))}</T>
+            {(Object.keys(navigationPanels) as NavigationPanelId[]).map((id) => {
+                const panel = navigationPanels[id];
+                const isOpen = openPanel === id;
+                const parentPath = { care: "/what-we-treat", treatment: "/treatment", about: "/about" }[id];
+                const isCurrent = location.pathname === parentPath || panel.cards.some((card) => location.pathname === card.to || location.pathname.startsWith(card.to + "/"));
+
+                return (
+                    <div className="nav-disclosure-group" key={id} onBlur={(event) => {
+                        if (isOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                            setOpenPanel(null);
+                        }
+                    }}>
+                        <button type="button" ref={(node) => { triggers.current[id] = node; }}
+                            id={`nav-trigger-${id}`}
+                            aria-expanded={isOpen}
+                            aria-controls={isOpen ? `navigation-panel-${id}` : undefined}
+                            className={`nav-disclosure${isOpen ? " is-open" : ""}${isCurrent ? " is-current" : ""}`}
+                            onPointerEnter={(event) => {
+                                if (event.pointerType !== "mouse") return;
+                                cancelHoverClose();
+                                setOpenPanel(id);
+                            }}
+                            onClick={(event) => {
+                                cancelHoverClose();
+                                const mouseClick = event.detail > 0 && window.matchMedia("(hover: hover)").matches;
+                                setOpenPanel((current) => mouseClick || current !== id ? id : null);
+                            }}
+                            onKeyDown={(event) => {
+                                if (event.key !== "ArrowDown") return;
+                                event.preventDefault();
+                                setOpenPanel(id);
+                                requestAnimationFrame(() => panelRef.current?.querySelector("a")?.focus());
+                            }}>
+                            <T>{panel.label}</T>
+                            <Chevron />
+                        </button>
+                        {isOpen && (
+                            <ul ref={panelRef} id={`navigation-panel-${id}`}
+                                aria-labelledby={`nav-trigger-${id}`}
+                                className="mega-panel navigation-dropdown"
+                                role="list"
+                                style={{ left: panelLeft }}>
+                                {panel.cards.map((card) => (
+                                    <li key={card.to}>
+                                        <NavLink end to={card.to}><T>{card.title}</T></NavLink>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+                );
+            })}
             <NavLink to="/faq" className="nav-direct-link" aria-label={translate("FAQs")}><T>{locale === "es" ? "Preguntas" : "FAQs"}</T></NavLink>
             <NavLink to="/contact" className="nav-direct-link"><T>{"Contact"}</T></NavLink>
           </nav>
@@ -158,35 +190,18 @@ export function SiteHeader() {
             <T>{mobileOpen ? (<IconX className="h-5 w-5"/>) : (<IconMenu className="h-5 w-5"/>)}</T>
           </button>
         </div>
-        <T>{panel && openPanel && (<nav key={openPanel} id={`navigation-panel-${openPanel}`} aria-labelledby={`nav-trigger-${openPanel}`} className="mega-panel simple-navigation-panel" style={panelPosition}>
-            <div className="mega-heading">
-              <h2><T>{panel.label}</T></h2>
-              <button type="button" className="mega-close" aria-label={translate("Close navigation")} onClick={() => {
-                setOpenPanel(null);
-                triggers.current[openPanel]?.focus();
-            }}>
-                <IconX className="h-5 w-5"/>
-              </button>
-            </div>
-            <ul className="simple-navigation-links">
-              <T>{panel.cards.map((card) => (<li key={card.to}>
-                  <NavLink to={card.to}><T>{card.title}</T></NavLink>
-                </li>))}</T>
-            </ul>
-          </nav>)}</T>
         <T>{mobileOpen && (<nav id="mobile-navigation" aria-label={translate("Mobile")} className="mobile-mega-panel">
             <div className="mobile-menu-language"><LanguageSwitch /></div>
             <p className="mobile-nav-eyebrow"><T>{"Explore Swiss Behavioral Health"}</T></p>
             <div className="mobile-nav-list">
-              <T>{navItems.map((item) => item.children ? (<details key={item.to}>
+              <T>{navItems.map((item) => item.children ? (<details key={item.to} name="mobile-navigation-group">
                     <summary>
                       <T>{item.label}</T>
                       <Chevron />
                     </summary>
                     <div>
-                      <T>{item.children.map((child) => (<NavLink key={child.to} to={child.to}>
+                      <T>{item.children.map((child) => (<NavLink end key={child.to} to={child.to}>
                           <T>{child.label}</T>
-                          <IconArrowRight className="h-3.5 w-3.5"/>
                         </NavLink>))}</T>
                     </div>
                   </details>) : (<NavLink key={item.to} to={item.to}>

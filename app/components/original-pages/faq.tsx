@@ -6,20 +6,6 @@ import { PageHero } from "../page-hero";
 import { Container } from "../ui/container";
 import { allFaqs as base_allFaqs, faqs as base_faqs } from "../../data/faqs";
 import { pageMeta } from "../../data/site";
-/** FAQPage structured data (§Exhibit A #13 / SEO). */
-export function loader() {
-    return {
-        faqJsonLd: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: base_allFaqs.map((faq) => ({
-                "@type": "Question",
-                name: faq.q,
-                acceptedAnswer: { "@type": "Answer", text: faq.a },
-            })),
-        }),
-    };
-}
 export default function FaqPage() {
     const translate = useTranslate();
     const copy = usePageText();
@@ -31,8 +17,8 @@ export default function FaqPage() {
             "@type": "FAQPage",
             mainEntity: allFaqs.map((faq) => ({
                 "@type": "Question",
-                name: faq.q,
-                acceptedAnswer: { "@type": "Answer", text: faq.a },
+                name: translate(faq.q),
+                acceptedAnswer: { "@type": "Answer", text: translate(faq.a) },
             })),
         }).replace(/</g, "\\u003c"),
     };

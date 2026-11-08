@@ -16,11 +16,17 @@ export default function Treatment() {
     const copy = usePageText();
     const programs = usePageData(base_programs);
     return (<main id="main-content">
-      <PageHero eyebrow={programs.eyebrow} title={translate(programs.heading)} intro={programs.intro}/>
+      <PageHero showBrandMark eyebrow={programs.eyebrow} title={translate(programs.heading)} intro={programs.intro}/>
       <ProgramsSection withHeading={false}/>
-      <ApproachSection />
-      <TherapiesSection />
-      <FacilityExperience />
-      <FamiliesSection />
+      <Container className="supporting-care-details">
+        <details><summary><T>Therapies within your care plan</T></summary><TherapiesSection /></details>
+        <details><summary><T>Our clinical approach</T></summary><ApproachSection /></details>
+        <details><summary><T>Clinical office and supportive lodging</T></summary><FacilityExperience /></details>
+        <details><summary><T>Family involvement</T></summary><FamiliesSection /></details>
+        <nav className="care-scope-line" aria-label={translate("Related information")}>
+          <Link to="/what-we-treat"><T>What We Treat</T></Link>{" · "}
+          <Link to="/admissions"><T>How admissions works</T></Link>
+        </nav>
+      </Container>
     </main>);
 }

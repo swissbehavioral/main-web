@@ -1,4 +1,6 @@
 /** Editable starter content transcribed from the existing site's copy. */
+import {careStatus,treatmentAreas,support} from "./care";
+import { admissionsContactPage, galleries, verificationPage } from "./utility-pages";
 import { programLevels } from "./programs";
 import { resourcePosts } from "./resources";
 import { privacyDoc, nppDoc, termsDoc, type LegalDoc } from "./legal";
@@ -83,7 +85,12 @@ function page(
     publishedAt: "",
   };
 }
+const careAreaBlocks = () => treatmentAreas.flatMap(area=>[h(area.title),p(area.summary)]);
+const supportBlocks = () => [h(support.title),p(support.summary),p(support.collaboration),...support.stages.flatMap(stage=>[h(stage.title),p(stage.owner),p(stage.body)]),p(support.overlap),p(support.boundary)];
 export const pageSeeds: ContentDocument[] = [
+ page("what-we-treat","/what-we-treat","What We Treat","Personalized mental health & substance use care","A deliberately small setting, individual attention and care shaped around the person.",careAreaBlocks()),
+ ...treatmentAreas.map(area=>page("area-"+area.slug,"/what-we-treat/"+area.slug,area.title,"What We Treat",area.summary,area.sections.flatMap(([title,body])=>[h(title),p(body)]))),
+ page("support-beyond-treatment","/support-beyond-treatment",support.title,"Continuing care & community",support.summary,supportBlocks()),
   page(
     "home",
     "/",
@@ -104,7 +111,7 @@ export const pageSeeds: ContentDocument[] = [
       h(admissions.heading),
       p(admissions.intro),
       ...admissions.steps.flatMap((x) => [h(x.title), p(x.body)]),
-      ...leadershipBlocks(), ...facilityBlocks(),
+      ...leadershipBlocks(), ...facilityBlocks(), ...careAreaBlocks(), ...supportBlocks(),
     ],
   ),
   page(
@@ -270,6 +277,20 @@ export const pageSeeds: ContentDocument[] = [
       ),
     ],
   ),
+  page(
+    "speak-with-admissions", "/speak-with-admissions",
+    admissionsContactPage.title, admissionsContactPage.eyebrow, admissionsContactPage.summary,
+    [...Object.values(admissionsContactPage.options).map(p), p(admissionsContactPage.chatNote), p(admissionsContactPage.privacyNote), p(admissionsContactPage.process)],
+  ),
+  page(
+    "verify-insurance", "/verify-insurance",
+    verificationPage.title, verificationPage.eyebrow, verificationPage.summary,
+    [p(verificationPage.back), p(verificationPage.formLabel)],
+  ),
+  ...Object.entries(galleries).map(([location, gallery]) => page(
+    `gallery-${location}`, `/gallery/${location}`, gallery.title, gallery.eyebrow, gallery.summary,
+    [p("Speak with admissions"), ...gallery.photos.map(photo => p(photo.caption))],
+  )),
   page(
     "privacy",
     "/privacy",

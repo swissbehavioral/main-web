@@ -107,11 +107,12 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         )
         .find(Boolean),
   );
+  const contentWorkspace = path.startsWith("/admin/content");
   const title = path.startsWith("/admin/chat")
     ? "Conversations"
     : path.startsWith("/admin/staff")
       ? "Staff & access"
-      : path.startsWith("/admin/content")
+      : contentWorkspace
         ? "Pages & blog"
         : path.startsWith("/admin/insurance")
           ? "Insurance inquiries"
@@ -217,11 +218,11 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
           ) : null}
           <div className="admin-page-heading">
             <div>
-              <p className="brand-eyebrow">ADMISSIONS MANAGEMENT</p>
+              <p className="brand-eyebrow">{contentWorkspace ? "WEBSITE CONTENT" : "ADMISSIONS MANAGEMENT"}</p>
               <h1>{title}</h1>
-              <p>A clear view of every conversation and its next step.</p>
+              {!contentWorkspace && <p>A clear view of every conversation and its next step.</p>}
             </div>
-            <Link
+            {!contentWorkspace && <Link
               to={
                 path.startsWith("/admin/insurance")
                   ? "/verify-insurance"
@@ -232,7 +233,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
               rel="noopener noreferrer"
             >
               Inquiry form (new tab) <IconArrowUpRight className="h-4 w-4" />
-            </Link>
+            </Link>}
           </div>
           {!health.reachable && provider === "appwrite" ? (
             <p

@@ -2,7 +2,7 @@ import { readFormData } from "../lib/security.server";
 import { pageSeeds } from "../data/content-seeds";
 import { validatePageStructure } from "../lib/page-copy";
 import { randomUUID } from "node:crypto";
-import { data, redirect } from "react-router";
+import { data, redirect, useSearchParams } from "react-router";
 import { ContentEditor } from "../components/content-editor";
 import { requirePermission } from "../lib/auth.server";
 import { getContentRecord, saveContent } from "../lib/content.server";
@@ -93,7 +93,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   };
   const errors = validateContent(doc, intent === "publish");
   const seed = pageSeeds.find((seed) => seed.id === doc.id);
-  if (seed && !errors.length) errors.push(...validatePageStructure(seed, doc));
+  if (seed && !errors.length) errors.push(...validatePageStructure(seed, doc, existing.draft));
   if (intent === "publish" && form.get("confirmPublish") !== "on")
     errors.push("Confirm that you have reviewed this content for publication.");
   if (
@@ -109,7 +109,10 @@ export async function action({ request, params }: Route.ActionArgs) {
       text("revision"),
       user.email,
     );
-    return redirect(`/admin/content/${doc.id}?saved=1`);
+    const search = new URLSearchParams({ saved: "1" });
+    const section = text("editorSection");
+    if (/^[a-z0-9-]{1,80}$/.test(section)) search.set("section", section);
+    return redirect(`/admin/content/${doc.id}?${search}`);
   } catch (e) {
     if (e instanceof Response)
       return data({ errors: [await e.text()] }, { status: e.status });
@@ -131,12 +134,13 @@ export default function Editor({
   loaderData: { record },
   actionData,
 }: Route.ComponentProps) {
+  const [params] = useSearchParams();
   return (
     <ContentEditor
       key={`${record.id}:${record.updatedAt}`}
       record={record}
       errors={actionData?.errors}
-      saved={record.updatedAt !== "seed" && record.updatedAt !== "new"}
+      saved={params.get("saved") === "1" && !actionData?.errors?.length}
     />
   );
 }

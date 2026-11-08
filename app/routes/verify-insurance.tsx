@@ -1,17 +1,21 @@
-import { T, LocaleLink as Link } from "../components/locale";
-import { LeadForm } from "../components/lead-form";
-import { Container } from "../components/ui/container";
+import { data } from "react-router";
+import { PageCopyProvider } from "../components/page-copy";
+import VerifyInsurance from "../components/original-pages/verify-insurance";
+import { contentMeta } from "../lib/content-meta";
+import { getPublishedContent } from "../lib/content.server";
 import { localizedMeta } from "../lib/locale";
 import type { Route } from "./+types/verify-insurance";
-export function meta({matches}:Route.MetaArgs) {
- const title="Verify Insurance | Swiss Behavioral Health";
- return localizedMeta([{title},{name:"description",content:"Let’s look at your options."},{tagName:"link",rel:"canonical",href:"https://www.swissbehavioralhealth.com/verify-insurance"}],matches);
+
+export async function loader() {
+  const doc = await getPublishedContent("/verify-insurance");
+  if (!doc || doc.kind !== "page") throw data("Verification page not found", { status: 404 });
+  return { doc };
 }
-export default function VerifyInsurance() {
- return <main id="main-content" className="verification-page"><Container>
-  <Link to="/insurance" className="verification-back">← <T>{"Insurance & Payment"}</T></Link>
-  <div className="verification-layout"><header><p className="brand-eyebrow"><T>{"START A COVERAGE REVIEW"}</T></p><h1><T>{"Verify Insurance"}</T></h1><p><T>{"Let’s look at your options."}</T></p></header>
-   <section className="verification-form" aria-label="Insurance verification"><LeadForm variant="insurance" source="/verify-insurance"/></section>
-  </div>
- </Container></main>;
+
+export function meta({ loaderData, matches }: Route.MetaArgs) {
+  return localizedMeta(contentMeta(loaderData?.doc), matches);
+}
+
+export default function Page({ loaderData }: Route.ComponentProps) {
+  return <PageCopyProvider doc={loaderData.doc}><VerifyInsurance /></PageCopyProvider>;
 }

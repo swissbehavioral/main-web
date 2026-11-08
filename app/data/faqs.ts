@@ -30,7 +30,7 @@ export const faqs: FaqGroup[] = [
       },
       {
         q: "Is my first conversation confidential?",
-        a: "Yes. Admissions conversations are confidential, and we ask that you avoid sending medical records, diagnoses or insurance IDs through this website.",
+        a: "Admissions conversations are confidential. Please keep medical records, diagnoses and insurance identifiers out of general inquiries and chat; use the dedicated insurance form for the details requested there.",
       },
       {
         q: "Can I be admitted if I am in crisis right now?",
@@ -44,11 +44,11 @@ export const faqs: FaqGroup[] = [
     items: [
       {
         q: "What levels of care do you offer?",
-        a: "Swiss Behavioral Health supports treatment across Partial Hospitalization (PHP), Intensive Outpatient (IOP) and Outpatient (OP) levels of care, as clinically appropriate.",
+        a: "PHP, IOP and outpatient describe treatment intensity. Confirm current program scope and availability with admissions. Primary mental health PHP and IOP are not currently advertised as available.",
       },
       {
         q: "How many therapy sessions will I have?",
-        a: "Each client engages in two individual therapy sessions every week with a primary clinician, alongside daily group therapy where the level of care includes it.",
+        a: "Therapy frequency is agreed according to clinical needs and the specific program. Individual outpatient therapy does not automatically follow the schedule of a more intensive program.",
       },
       {
         q: "How large is the program?",
@@ -78,7 +78,7 @@ export const faqs: FaqGroup[] = [
       },
       {
         q: "What information should I not send online?",
-        a: "Please do not include medical records, diagnoses, insurance ID numbers or other sensitive health information in any website form.",
+        a: "Use the dedicated insurance verification form for the patient and policy details requested there. Do not put insurance identifiers in general inquiries or chat, or send medical records, medication lists, Social Security numbers or payment card details through website forms.",
       },
     ],
   },
@@ -92,7 +92,7 @@ export const faqs: FaqGroup[] = [
       },
       {
         q: "Does the website collect medical information?",
-        a: "No. Our website forms are designed for general inquiries only and explicitly ask you not to submit health information. See our Privacy Policy and Notice of Privacy Practices for details.",
+        a: "The dedicated insurance form requests patient and policy information for a coverage review. General inquiry forms and chat are not clinical record systems. See our Privacy Policy and Notice of Privacy Practices for details.",
       },
       {
         q: "How is treatment information handled?",
@@ -100,6 +100,14 @@ export const faqs: FaqGroup[] = [
       },
     ],
   },
+  {id:"mental-health",title:"Mental Health & Continuing Support",items:[
+   {q:"Do I need a substance use diagnosis?",a:"No. Adults can ask about primary mental health assessment and individual therapy for depression, anxiety, trauma-related concerns, grief or emotional difficulties without a substance use diagnosis. Contact admissions for current availability."},
+   {q:"Is primary mental health PHP or IOP available?",a:"Primary mental health PHP and IOP are not currently advertised as available. The initial focus is adult assessment and individual outpatient therapy; confirm current availability with SBH."},
+   {q:"Are psychiatric assessment and medication management available?",a:"These services are planned, subject to confirmed provider availability and applicable licensing. They are not currently advertised as available."},
+   {q:"Does OJV provide clinical treatment?",a:"No. SBH leads clinical care. The developing collaboration with Operation Jack’s Village concerns suitable nonclinical resources, education and community connections. Specific adult activities and aftercare arrangements are still being agreed."},
+   {q:"Where are treatment and lodging located?",a:"Clinical treatment takes place in Oldsmar. Supportive lodging is separately located in Safety Harbor for suitable program participants, subject to availability. Lodging is not required for individual outpatient therapy."},
+  ]},
+
 ];
 
 /** Flat list — used for FAQPage structured data. */

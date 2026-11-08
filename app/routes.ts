@@ -7,6 +7,7 @@ export default [
   route("resources/:slug", "routes/resource.tsx"),
   route("gallery/:location", "routes/gallery.tsx"),
   route("team/:member", "routes/team-profile.tsx"),
+  route("what-we-treat/:area", "routes/treatment-area.tsx"),
   route("treatment/:program", "routes/program.tsx"),
   route("speak-with-admissions", "routes/speak-with-admissions.tsx"),
   route("verify-insurance", "routes/verify-insurance.tsx"),

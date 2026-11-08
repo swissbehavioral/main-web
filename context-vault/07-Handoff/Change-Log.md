@@ -29,3 +29,9 @@ Fixed the required consent boolean default in bootstrap; setup completed against
 Replaced public header with floating navy pill, centered white logo and teal insurance action. Added Explore/Treatment/About mega dropdowns, brand SVG card illustrations, mobile accordions and accessible dismissal/keyboard behavior. Typecheck/build passed; desktop/tablet/mobile browser checks completed. Details in Visual Design System note.
 
 Navbar refinement: changed bar surface to white, restored the original color logo and navy text/mobile controls at user request. Updated desktop/mobile preview screenshots after visual verification.
+
+## 2026-11-07 — Primary Mental Health and OJV amendment (local)
+
+Implemented the broader mental health/substance use positioning, three dedicated treatment-area pages and overview, separate levels-of-care taxonomy, and Support Beyond Treatment page/continuum with the supplied OJV artwork. Updated English/Spanish navigation, homepage, footer, FAQ, licensing and contact paths. Psychiatry remains planned; primary mental health PHP/IOP is not advertised as available. Clinical care is Oldsmar; separate suitable-participant lodging is Safety Harbor.
+
+CMS changes use a read-time compatibility adapter preserving every mapped prior content slot and independent draft/published state; no Appwrite rows were written. See [operational notes](../../docs/operations/MENTAL-HEALTH-OJV.md) and [full plan](../../docs/plans/PRIMARY-MENTAL-HEALTH-OJV-IMPLEMENTATION.md). Service availability and final SBH/Liz collaboration wording/logo use remain factual publication inputs. No commit/push/deployment for this amendment yet.

@@ -1,3 +1,4 @@
+import { navigationPanels } from "./navigation";
 /**
  * Swiss Behavioral Health — content hub.
  *
@@ -9,7 +10,7 @@
 export const site = {
   name: "Swiss Behavioral Health",
   shortName: "SBH",
-  descriptor: "Behavioral Health & Addiction Recovery in Oldsmar, FL",
+  descriptor: "Personalized Mental Health & Substance Use Care in Oldsmar, FL",
   region: "Tampa Bay",
   tagline: "Small by Design. Personal by Nature.",
   phone: {
@@ -38,7 +39,7 @@ export const site = {
 
 export const notice = {
   label: "Notice",
-  text: "Coming Soon — Pending DCF Licensure",
+  text: "Licensing in progress — ask about current services",
 } as const;
 
 export interface NavChild {
@@ -57,25 +58,11 @@ export interface NavItem {
  * (all 16 Exhibit A pages are reachable within two clicks).
  */
 export const navItems: NavItem[] = [
-  {
-    label: "About",
-    to: "/about",
-    children: [
-      { label: "About Us", to: "/about" },
-      { label: "Our Team", to: "/team" },
-      { label: "Licensing & Accreditation", to: "/licensing" },
-    ],
-  },
-  {
-    label: "Treatment",
-    to: "/treatment",
-    children: [
-      { label: "Programs Overview", to: "/treatment" },
-      { label: "Partial Hospitalization (PHP)", to: "/treatment/php" },
-      { label: "Intensive Outpatient (IOP)", to: "/treatment/iop" },
-      { label: "Outpatient (OP)", to: "/treatment/op" },
-    ],
-  },
+  ...([['care', '/what-we-treat'], ['treatment', '/treatment'], ['about', '/about']] as const).map(([id, to]) => ({
+    label: navigationPanels[id].label,
+    to,
+    children: navigationPanels[id].cards.map(card => ({ label: card.title, to: card.to })),
+  })),
   { label: "Admissions", to: "/admissions" },
   { label: "Insurance", to: "/insurance" },
   { label: "Resources", to: "/resources" },
@@ -85,17 +72,19 @@ export const navItems: NavItem[] = [
 
 /** Footer sitemap — every public page, for navigation and internal linking. */
 export const footerNav: { title: string; links: NavChild[] }[] = [
+ {title:"What We Treat",links:[{label:"Substance Use",to:"/what-we-treat/substance-use"},{label:"Primary Mental Health",to:"/what-we-treat/primary-mental-health"},{label:"Co-Occurring Conditions",to:"/what-we-treat/co-occurring-conditions"}]},
   {
     title: "Facility",
     links: [
       { label: "About Us", to: "/about" },
       { label: "Our Team", to: "/team" },
       { label: "Licensing & Accreditation", to: "/licensing" },
+      { label: "Support Beyond Treatment", to: "/support-beyond-treatment" },
       { label: "Contact & Location", to: "/contact" },
     ],
   },
   {
-    title: "Treatment",
+    title: "Levels of Care",
     links: [
       { label: "Programs Overview", to: "/treatment" },
       { label: "Partial Hospitalization (PHP)", to: "/treatment/php" },
@@ -121,7 +110,7 @@ export const hero = {
   headlineTop: "Small by Design.",
   headlineAccent: "Personal by Nature.",
   body:
-    "An intentionally small behavioral health program offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging beside Philippe Park in Safety Harbor, Florida. A more personal approach to substance use recovery and co-occurring mental health needs.",
+    "An intentionally small behavioral health program offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging beside Philippe Park in Safety Harbor, Florida. A personal approach to primary mental health, substance use and co-occurring concerns.",
   primaryCta: { label: "Speak With Admissions", to: "/speak-with-admissions" },
   secondaryCta: { label: "Verify Insurance", to: "/verify-insurance" },
   facts: [
@@ -135,8 +124,8 @@ export const statistics = {
   eyebrow: "Clinically Led. Personally Delivered.",
   items: [
     {
-      value: "Twice-Weekly",
-      label: "Individual therapy alongside daily group therapy",
+      value: "Individual",
+      label: "Therapy shaped around your needs",
     },
     {
       value: "Low",
@@ -144,7 +133,7 @@ export const statistics = {
     },
     {
       value: "PHP · IOP · OP",
-      label: "A continuum of individualized care",
+      label: "Levels of care — confirm current availability",
     },
     {
       value: "En-Suite",
@@ -178,7 +167,7 @@ export const approach = {
     {
       number: "01",
       title: "Clinical Excellence",
-      body: "Our commitment to clinical excellence ensures that every individual receives sophisticated, evidence-based care tailored precisely to their clinical needs. Guided by seasoned medical and addiction specialists, our multidisciplinary team delivers a low client-to-clinician ratio that allows for true therapeutic depth. Each client engages in two individual therapy sessions every week with a primary clinician and, alongside group therapy, fostering a strong therapeutic alliance — facilitating deep emotional work and allowing treatment strategies to dynamically evolve as progress is made.",
+      body: "Our commitment to clinical excellence ensures that every individual receives sophisticated, evidence-based care tailored precisely to their clinical needs. Guided by seasoned medical and addiction specialists, our multidisciplinary team delivers a low client-to-clinician ratio that allows for true therapeutic depth. Individual therapy frequency is agreed with a primary clinician according to the program and clinical needs. A strong therapeutic alliance supports deep emotional work and allows treatment strategies to evolve as progress is made.",
     },
     {
       number: "02",
@@ -194,10 +183,10 @@ export const approach = {
 } as const;
 
 export const programs = {
-  eyebrow: "Treatment & Programs",
-  heading: "A Continuum of Care Built Around the Individual",
+  eyebrow: "Levels of Care",
+  heading: "Levels of Care, Shaped Around the Individual",
   intro:
-    "The appropriate level of care can change throughout recovery. SBH is structured to support treatment across PHP, IOP, and outpatient levels of care.",
+    "The appropriate level of care can change throughout recovery. PHP, IOP and outpatient describe different treatment intensities. Ask admissions about current scope and availability.",
   levels: [
     {
       code: "PHP",
@@ -241,7 +230,7 @@ export const therapies = {
 export const families = {
   eyebrow: "For Families",
   heading: "Recovery Rarely Happens in Isolation.",
-  body: "Where clinically appropriate, family participation may include therapy, education, communication, and guidance intended to help loved ones understand recovery and support healthy boundaries.",
+  body: "Where clinically appropriate, family participation, with appropriate consent, may include therapy, education, communication, and guidance intended to help loved ones understand recovery and support healthy boundaries.",
   cta: { label: "Speak With Admissions", to: "/speak-with-admissions" },
 } as const;
 
@@ -331,7 +320,7 @@ export const pageMeta = {
   home: {
     title: "Swiss Behavioral Health · Small by Design. Personal by Nature.",
     description:
-      "An intentionally small behavioral health program in Oldsmar, FL offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging beside Philippe Park in Safety Harbor, Florida.",
+      "Personalized primary mental health, substance use and co-occurring care in Oldsmar, Florida, with separate supportive lodging in Safety Harbor. Ask about current service availability.",
   },
   about: {
     title:
@@ -341,7 +330,7 @@ export const pageMeta = {
   },
   treatment: {
     title:
-      "Treatment & Programs · PHP, IOP & OP | Swiss Behavioral Health",
+      "Levels of Care · PHP, IOP & OP | Swiss Behavioral Health",
     description:
       "Swiss Behavioral Health offers a continuum of care across Partial Hospitalization (PHP), Intensive Outpatient (IOP), and Outpatient (OP) levels, with evidence-based, individualized therapies.",
   },

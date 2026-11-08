@@ -4,17 +4,18 @@ import { T, useTranslate } from "./locale";
 import { usePageHeading } from "./page-copy";
 
 import { Container } from "./ui/container";
-export function PageHero({ eyebrow, title, intro, }: {
+export function PageHero({ eyebrow, title, intro, showBrandMark = false }: {
     eyebrow: string;
     title: string;
     intro?: string;
+    showBrandMark?: boolean;
 }) {
     const translate = useTranslate();
     const edits = usePageHeading();
     eyebrow = edits.eyebrow ?? eyebrow;
     title = edits.title ?? title;
     intro = edits.intro ?? intro;
-    return (<section className="editorial-hero">
+    return (<section className={showBrandMark ? "editorial-hero editorial-hero--marked" : "editorial-hero"}>
       <Container>
         <nav aria-label={translate("Breadcrumb")}>
           <Link to="/"><T>{"Home"}</T></Link>
@@ -32,6 +33,5 @@ export function PageHero({ eyebrow, title, intro, }: {
             </div>)}</T>
         </div>
       </Container>
-      <span className="editorial-hero-ring" aria-hidden="true"/>
     </section>);
 }

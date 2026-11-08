@@ -1,3 +1,8 @@
+import { Gallery } from "./gallery";
+import SpeakWithAdmissions from "./speak-with-admissions";
+import VerifyInsurance from "./verify-insurance";
+import { CarePage } from "../care-page";
+import { SupportPage } from "../support-page";
 import About from "./about";
 import Team from "./team";
 import Licensing from "./licensing";
@@ -11,6 +16,8 @@ import Terms from "./terms";
 import { getProgram } from "../../data/programs";
 import { ProgramDetailPage } from "../program-detail-page";
 const pages = {
+  "page-speak-with-admissions": SpeakWithAdmissions,
+  "page-verify-insurance": VerifyInsurance,
   "page-about": About,
   "page-team": Team,
   "page-licensing": Licensing,
@@ -23,11 +30,16 @@ const pages = {
   "page-terms": Terms,
 };
 export function hasOriginalPage(id: string) {
-  return id in pages || ["page-php", "page-iop", "page-op"].includes(id);
+  return ["page-gallery-office", "page-gallery-lodging"].includes(id) || id === "page-what-we-treat" || id === "page-support-beyond-treatment" || id.startsWith("page-area-") || id in pages || ["page-php", "page-iop", "page-op"].includes(id);
 }
-export function OriginalPage({ id }: { id: string }) {
+export function OriginalPage({ id, preview }: { id: string; preview?: boolean }) {
+  if (id === "page-gallery-office" || id === "page-gallery-lodging")
+    return <Gallery location={id === "page-gallery-office" ? "office" : "lodging"} />;
+  if(id === "page-what-we-treat")return <CarePage/>;
+  if(id === "page-support-beyond-treatment")return <SupportPage/>;
+  if(id.startsWith("page-area-"))return <CarePage slug={id.replace("page-area-","")}/>;
   const Page = pages[id as keyof typeof pages];
-  if (Page) return <Page />;
+  if (Page) return <Page preview={preview} />;
   const program = getProgram(id.replace("page-", ""));
   return program ? <ProgramDetailPage program={program} /> : null;
 }

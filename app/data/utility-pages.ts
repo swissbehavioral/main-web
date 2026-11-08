@@ -1,0 +1,42 @@
+import { lodgingPhotos, officePhotos } from "./facility-photos";
+
+export const galleries = {
+  office: {
+    title: "Office photographs",
+    eyebrow: "The SBH Environment",
+    summary: "Main office · Oldsmar",
+    photos: officePhotos,
+  },
+  lodging: {
+    title: "Lodging photographs",
+    eyebrow: "Supportive lodging · Safety Harbor",
+    summary: "Supportive lodging is separately located in Safety Harbor, a short drive from the Oldsmar clinical office.",
+    photos: lodgingPhotos,
+  },
+} as const;
+
+export const verificationPage = {
+  title: "Verify Insurance",
+  eyebrow: "START A COVERAGE REVIEW",
+  summary: "Let’s look at your options.",
+  back: "Insurance & Payment",
+  formLabel: "Insurance verification",
+} as const;
+
+export const admissionsContactPage = {
+  title: "Speak with admissions",
+  eyebrow: "Admissions",
+  summary: "Ask about mental health, substance use, current services or supportive lodging. Choose how you would like to connect with our team.",
+  options: {
+    call: "Call Admissions",
+    chat: "Chat with admissions",
+    chatDetail: "Start live chat",
+    inquiry: "Send a General Inquiry",
+    inquiryDetail: "Tell us how to reach you.",
+    verify: "Verify Insurance",
+    verifyDetail: "Let’s look at your options.",
+  },
+  chatNote: "Chat replies depend on staff availability.",
+  privacyNote: "Use the dedicated insurance verification form for its requested patient and policy details. Please keep medical records, diagnoses and insurance identifiers out of general inquiries and chat.",
+  process: "How admissions works",
+} as const;

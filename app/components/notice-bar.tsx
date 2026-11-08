@@ -1,5 +1,5 @@
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
-import { T, useTranslate } from "./locale";
+import { T, useTranslate, LocaleLink as Link } from "./locale";
 import { useEffect, useState } from "react";
 import { notice, site } from "../data/site";
 import { IconX } from "./icons";
@@ -27,7 +27,7 @@ export function NoticeBar() {
           <span className="mr-2 font-semibold uppercase tracking-[0.18em] text-teal-300">
             <T>{notice.label}</T>
           </span>
-          <T>{notice.text}</T>
+          <Link to="/licensing" className="notice-status-link"><span className="notice-status-full"><T>{notice.text}</T></span><span className="notice-status-short"><T>{"Licensing in progress"}</T></span></Link>
           <span className="mx-2 text-cream/30"><T>{"\u00B7"}</T></span>
           <a href={`tel:${site.phone.href.replace("tel:", "")}`} className="font-semibold text-cream/90 underline-offset-4 hover:text-teal-300 hover:underline">
             <T>{site.phone.display}</T>

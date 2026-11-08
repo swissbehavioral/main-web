@@ -25,10 +25,17 @@ export const licensing = {
   items: [
     {
       authority: "Florida Department of Children and Families (DCF)",
-      scope: "Behavioral health & substance use treatment licensure",
+      scope: "Substance use treatment licensure",
       status: "pending",
       statusLabel: "Pending",
-      note: "Licensure application in progress. Treatment services will commence only once licensure is granted.",
+      note: "Substance use treatment licensing work is in progress. Contact SBH for the current program scope and status before arranging care.",
+    },
+    {
+      authority: "Florida Agency for Health Care Administration (AHCA)",
+      scope: "Primary mental health services — licensing work",
+      status: "in-progress",
+      statusLabel: "In progress",
+      note: "AHCA licensing work is in progress. This does not indicate an issued license or confirm that a particular service is available. Ask SBH about current assessment, therapy and planned psychiatric services.",
     },
     {
       authority: "LegitScript",

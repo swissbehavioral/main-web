@@ -1,6 +1,8 @@
+import { StaffProfile } from "../components/staff-profile";
+import { getStaffProfile } from "../lib/staff-profile";
 import { ResourcesExperience } from "../components/resources-experience";
 import { toResourcePost } from "../lib/resource-adapter";
-import { data, Link } from "react-router";
+import { data } from "react-router";
 import { requirePermission } from "../lib/auth.server";
 import { getContentRecord, listPublishedPosts } from "../lib/content.server";
 import { privateHeaders } from "../lib/security.server";
@@ -12,8 +14,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   await requirePermission(request, "content");
   const record = await getContentRecord(params.id);
   if (!record) throw data("Content not found", { status: 404 });
+  const memberId = new URL(request.url).searchParams.get("member");
+  const member = record.id === "page-team" && memberId ? getStaffProfile(record.draft, memberId) : undefined;
+  if (memberId && !member) throw data("Profile not found", { status: 404 });
   return data(
     {
+      member,
       doc: { ...record.draft, customized: true },
       posts:
         record.path === "/resources"
@@ -30,7 +36,7 @@ export function meta() {
   ];
 }
 export default function Preview({
-  loaderData: { doc, posts },
+  loaderData: { doc, posts, member },
 }: Route.ComponentProps) {
   return (
     <div className="cms-private-preview">
@@ -38,7 +44,7 @@ export default function Preview({
         Private saved draft. Visitors see the published version.
       </div>
       <div className="public-body">
-        {doc.kind === "post" ? (
+        {member ? <StaffProfile member={member} /> : doc.kind === "post" ? (
           <article className="management-card article-reading">
             <p>{doc.category}</p>
             <h1 className="cms-preview-title">{doc.title}</h1>

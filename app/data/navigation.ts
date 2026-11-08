@@ -10,55 +10,16 @@ export interface NavigationCard {
 }
 
 export const navigationPanels = {
-  explore: {
-    label: "Explore",
-    heading: "A more personal path forward",
-    caption: "Get to know Swiss Behavioral Health",
-    cards: [
-      {
-        title: "Our approach",
-        description:
-          "An intentionally small setting. Care shaped around the individual.",
-        to: "/about",
-        art: "approach",
-        label: "Small by design",
-      },
-      {
-        title: "Treatment programs",
-        description: "Explore PHP, IOP and outpatient levels of care.",
-        to: "/treatment",
-        art: "treatment",
-        label: "A continuum of care",
-      },
-      {
-        title: "Getting started",
-        description:
-          "What to expect from your first conversation with admissions.",
-        to: "/admissions",
-        art: "admissions",
-        label: "One step at a time",
-      },
-      {
-        title: "Resources & answers",
-        description: "Helpful reading and clear answers to common questions.",
-        to: "/resources",
-        art: "resources",
-        label: "A little more clarity",
-      },
-    ],
-  },
+ care: {label:"What We Treat",heading:"Care shaped around your needs",caption:"Mental health, substance use, or both",cards:[
+ {title:"Substance Use",description:"Personalized care for alcohol and drug use concerns.",to:"/what-we-treat/substance-use",art:"treatment",label:"What We Treat"},
+ {title:"Primary Mental Health",description:"Adult assessment and individual therapy; no substance use diagnosis required.",to:"/what-we-treat/primary-mental-health",art:"approach",label:"What We Treat"},
+ {title:"Co-Occurring Conditions",description:"Care planning for mental health and substance use concerns together.",to:"/what-we-treat/co-occurring-conditions",art:"treatment",label:"What We Treat"},
+ ]},
   treatment: {
-    label: "Treatment",
+    label: "Levels of Care",
     heading: "Find your level of care",
     caption: "Treatment & programs",
     cards: [
-      {
-        title: "Programs overview",
-        description: "Understand the continuum and how care can adapt.",
-        to: "/treatment",
-        art: "treatment",
-        label: "PHP · IOP · OP",
-      },
       {
         title: "Partial hospitalization",
         description:
@@ -91,6 +52,13 @@ export const navigationPanels = {
     caption: "About Swiss Behavioral Health",
     cards: [
       {
+        title: "Support Beyond Treatment",
+        description: "Our developing collaboration with OJV and community connection.",
+        to: "/support-beyond-treatment",
+        art: "approach",
+        label: "Continuing support",
+      },
+      {
         title: "Our story & approach",
         description: "Why personal attention is at the heart of our program.",
         to: "/about",
@@ -110,13 +78,6 @@ export const navigationPanels = {
         to: "/licensing",
         art: "resources",
         label: "Clarity & transparency",
-      },
-      {
-        title: "Contact & location",
-        description: "Find us in Oldsmar and connect with our admissions team.",
-        to: "/contact",
-        art: "admissions",
-        label: "Tampa Bay, Florida",
       },
     ],
   },

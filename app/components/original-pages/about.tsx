@@ -11,7 +11,7 @@ export default function About() {
     const copy = usePageText();
     const site = usePageData(base_site);
     return (<main id="main-content">
-      <PageHero eyebrow="About Swiss Behavioral Health" title={translate("Small by Design. Personal by Nature.")} intro={`${site.descriptor}. An intentionally small behavioral health program offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging beside Philippe Park in Safety Harbor, Florida.`}/>
+      <PageHero showBrandMark eyebrow="About Swiss Behavioral Health" title={translate("Small by Design. Personal by Nature.")} intro={`${site.descriptor}. An intentionally small behavioral health program offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging beside Philippe Park in Safety Harbor, Florida.`}/>
       <AboutSection />
       <ApproachSection />
       <LeadershipSection />

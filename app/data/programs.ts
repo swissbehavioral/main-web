@@ -1,7 +1,8 @@
+import {programs as sharedPrograms} from "./site";
 /**
  * Levels of care — overview data (§Exhibit A #5) and per-program page content
  * (#6–9). Program pages must reflect the levels the Client is actually
- * licensed for (Exhibit A). Current licensed set: PHP, IOP, OP.
+ * licensed for (Exhibit A). Current service availability must be confirmed with SBH.
  *
  * Clinical definitions below are standard, publicly documented descriptions of
  * each level of care. They are educational and deliberately avoid inventing
@@ -23,15 +24,15 @@ export interface ProgramDetail {
   family: string;
   faqs: { q: string; a: string }[];
   /** Whether the Client has confirmed licensure for this level of care. */
-  licensed: boolean;
+  availability: "confirm-with-admissions";
 }
 
 export const programs = {
-  eyebrow: "Treatment & Programs",
-  heading: "A Continuum of Care Built Around the Individual",
+  eyebrow: "Levels of Care",
+  heading: sharedPrograms.heading,
   intro:
-    "The appropriate level of care can change throughout recovery. SBH is structured to support treatment across PHP, IOP, and outpatient levels of care.",
-  note: "Program pages reflect the levels of care Swiss Behavioral Health is licensed to provide. Additional levels will be published only once licensure is confirmed.",
+    sharedPrograms.intro,
+  note: "Licensing work is in progress. Primary mental health PHP and IOP are not currently advertised as available. Confirm current program scope and availability with admissions.",
 } as const;
 
 export const programLevels: ProgramDetail[] = [
@@ -57,10 +58,10 @@ export const programLevels: ProgramDetail[] = [
       "People needing daily structure while remaining in supportive lodging",
     ],
     includes: [
-      "Two individual therapy sessions per week with a primary clinician",
+      "Individual therapy with frequency agreed according to the program and clinical needs",
       "Daily group therapy",
       "Family therapy and psychoeducation where clinically appropriate",
-      "Medication management and clinical monitoring as indicated",
+      "Clinical review and appropriate coordination; psychiatric services are planned subject to availability",
       "Wellness programming, including movement, mindfulness and recreation",
     ],
     family:
@@ -79,7 +80,7 @@ export const programLevels: ProgramDetail[] = [
         a: "Swiss Behavioral Health offers 14-bed supportive lodging with en-suite bathrooms beside Philippe Park in Safety Harbor, Florida, subject to availability and clinical appropriateness.",
       },
     ],
-    licensed: true,
+    availability: "confirm-with-admissions",
   },
   {
     code: "IOP",
@@ -103,7 +104,7 @@ export const programLevels: ProgramDetail[] = [
       "People who are medically stable and do not require daily oversight",
     ],
     includes: [
-      "Two individual therapy sessions per week with a primary clinician",
+      "Individual therapy with frequency agreed according to the program and clinical needs",
       "Group therapy focused on coping skills and recovery planning",
       "Relapse prevention and psychoeducation",
       "Family support where clinically appropriate",
@@ -125,7 +126,7 @@ export const programLevels: ProgramDetail[] = [
         a: "Yes. The appropriate level of care can change throughout recovery, and treatment is adjusted as clinically indicated.",
       },
     ],
-    licensed: true,
+    availability: "confirm-with-admissions",
   },
   {
     code: "OP",
@@ -174,7 +175,7 @@ export const programLevels: ProgramDetail[] = [
         a: "Yes. Outpatient is commonly used as continued care once a more intensive program has been completed.",
       },
     ],
-    licensed: true,
+    availability: "confirm-with-admissions",
   },
 ];
 

@@ -18,7 +18,7 @@ export function FacilityExperience() {
    <div className="lodging-experience">
     <div className="lodging-gallery"><FacilityPreview photos={lodgingPhotos} to="/gallery/lodging" label="View lodging gallery"/></div>
 
-    <div><SectionHeading eyebrow={facility.lodgingEyebrow} title={facility.lodgingTitle} description={facility.lodgingText}/><p className="lodging-distance"><T>{"The supportive lodging facility is a two-minute drive from the main Swiss Behavioral Health office."}</T></p><p className="lodging-note"><T>{facility.lodgingNote}</T></p><ButtonLink to="/speak-with-admissions" variant="outline-dark"><T>{facility.askLodging}</T></ButtonLink></div>
+    <div><SectionHeading eyebrow={facility.lodgingEyebrow} title={facility.lodgingTitle} description={facility.lodgingText}/><p className="lodging-distance"><T>{"Supportive lodging is separately located in Safety Harbor, a short drive from the Oldsmar clinical office."}</T></p><p className="lodging-note"><T>{facility.lodgingNote}</T></p><ButtonLink to="/speak-with-admissions" variant="outline-dark"><T>{facility.askLodging}</T></ButtonLink></div>
    </div>
   </Container>
  </section>;

@@ -23,7 +23,12 @@ const labelClasses =
 const errorClasses = "mt-1.5 text-xs font-medium text-navy-700";
 const reasons = [
   "Admissions",
-  "Treatment & Programs",
+  "Primary Mental Health",
+  "Substance Use",
+  "Co-Occurring Conditions",
+  "Levels of Care",
+  "Supportive Lodging",
+  "Support Beyond Treatment",
   "Insurance / Payment",
   "General Question",
 ] as const;

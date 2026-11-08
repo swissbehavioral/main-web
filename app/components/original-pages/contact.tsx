@@ -1,3 +1,4 @@
+import {CareEntryLinks,CoverageScope} from "../care-experience";
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
 import { T, useTranslate } from "../locale";
 import { usePageData, usePageText } from "../page-copy";
@@ -20,6 +21,7 @@ export default function Contact() {
     const site = usePageData(base_site);
     return (<main id="main-content">
       <PageHero eyebrow={contact.eyebrow} title={translate(contact.heading)} intro={contact.body}/>
+      <CareEntryLinks/>
 
       <ContactSection withHeading={false} source="/contact"/>
 

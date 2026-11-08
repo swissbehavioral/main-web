@@ -134,7 +134,7 @@ export default function LeadDetail({
           Changes saved.
         </p>
       )}
-      <div className={`management-columns lead-detail-layout ${d.insurance?"has-insurance":""}`}>
+      <div className={`management-columns lead-detail-layout ${d.insurance || d.insuranceError ? "has-insurance" : ""}`}>
         <section className="management-card lead-contact-panel">
           <h3>Contact & submission</h3>
           <dl className="management-details">
@@ -169,36 +169,34 @@ export default function LeadDetail({
           )}
           <small>Reference: {l.id}</small>
         </section>
-        {d.insurance && <section className="management-card lead-policy-panel">
-          {d.insurance && (
-            <>
-              <h3>Insurance review details</h3>
-              <dl className="management-details">
-                {Object.entries(insuranceFields).map(([key, label]) => (
-                  <div key={key}>
-                    <dt>{label}</dt>
-                    <dd>
-                      {d.insurance?.[key as keyof typeof insuranceFields] ||
-                        "Not provided"}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="management-help">
-                Coverage review authorized:{" "}
-                {d.insurance.coverageAuthorization ? "Yes" : "Not recorded"}
-                {d.insurance.authorizationAt
-                  ? ` · ${new Date(d.insurance.authorizationAt).toLocaleString()}`
-                  : ""}
+        {(d.insurance || d.insuranceError) && (
+          <section className="management-card lead-policy-panel">
+            <h3>Insurance review details</h3>
+            {d.insurance ? (
+              <>
+                <dl className="management-details">
+                  {Object.entries(insuranceFields).map(([key, label]) => (
+                    <div key={key}>
+                      <dt>{label}</dt>
+                      <dd>{d.insurance?.[key as keyof typeof insuranceFields] || "Not provided"}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="management-help">
+                  Coverage review authorized:{" "}
+                  {d.insurance.coverageAuthorization ? "Yes" : "Not recorded"}
+                  {d.insurance.authorizationAt
+                    ? ` · ${new Date(d.insurance.authorizationAt).toLocaleString()}`
+                    : ""}
+                </p>
+              </>
+            ) : (
+              <p role="alert">
+                Protected insurance details are temporarily unavailable. Contact your administrator before processing this request.
               </p>
-            </>
-          )}
-          {d.insuranceError && (
-            <p role="alert">
-              Protected insurance details are temporarily unavailable. Contact your administrator before processing this request.
-            </p>
-          )}
-        </section>}
+            )}
+          </section>
+        )}
         <section className="management-card lead-workflow-panel">
           <h3>Lead workflow</h3>
           <Form method="post" key={l.updatedAt} className="management-form">

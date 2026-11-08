@@ -79,8 +79,8 @@ export function ContactSection({ withHeading = true, source = "/", }: {
             <div className="mt-6 flex items-start gap-3 rounded-lg border border-navy-900/10 bg-sand p-4 text-sm text-navy-900/75">
               <IconClock className="mt-0.5 h-5 w-5 shrink-0 text-teal-600"/>
               <p>
-                <T>{copy("Admissions conversations are confidential. Please avoid sending medical records, diagnoses, insurance IDs, or other sensitive health information through this website.")}</T>
-                <T>{site.emergencyNote}</T>
+                <T>{copy("Admissions conversations are confidential. Keep medical records, diagnoses and insurance identifiers out of general inquiries and chat. Use the dedicated insurance verification form only for the patient and policy details requested there.")}</T>
+                {" "}<T>{site.emergencyNote}</T>
               </p>
             </div>
           </div>

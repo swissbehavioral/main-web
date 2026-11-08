@@ -46,7 +46,7 @@ export function ContractPage({ doc, preview = false, }: {
     const translate = useTranslate();
     if (hasOriginalPage(doc.id))
         return (<PageCopyProvider doc={doc}>
-        <OriginalPage id={doc.id}/>
+        <OriginalPage id={doc.id} preview={preview} />
       </PageCopyProvider>);
     const form = doc.path === "/insurance"
         ? "insurance"

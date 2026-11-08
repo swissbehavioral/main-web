@@ -21,12 +21,12 @@ export function SiteFooter() {
       </section>
       <footer className="site-footer bg-navy-950 text-cream">
       {/* Link columns */}
-      <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_0.9fr_1fr_1.1fr]">
+      <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         {/* Brand + contact (address is shown site-wide for compliance) */}
         <div>
           <Logo variant="footer" className="footer-brand-logo"/>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream/65">
-            <T>{site.descriptor}</T><T>{". An intentionally small behavioral health program offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging."}</T></p>
+            <T>{site.descriptor}</T><T>{". Individual attention in a deliberately small setting. Clinical care in Oldsmar; separate 14-bed supportive lodging in Safety Harbor for suitable program participants."}</T></p>
 
           <ul className="mt-6 space-y-4 text-sm text-cream/70">
             <li className="flex items-start gap-3">

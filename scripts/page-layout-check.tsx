@@ -93,6 +93,15 @@ export function checkPageLayouts() {
     ];
     assert(validatePageStructure(seed, reordered).length);
   }
+  const programSeed = pageSeeds.find(seed => seed.id === "page-php")!;
+  const malformedSchedule = structuredClone(programSeed);
+  malformedSchedule.body[2].text = "A schedule without its label";
+  assert.match(validatePageStructure(programSeed, malformedSchedule).join(" "), /schedule field/);
+  const oversized = structuredClone(programSeed);
+  oversized.body[0].text = "x".repeat(2201);
+  assert.match(validatePageStructure(programSeed, oversized).join(" "), /Shorten content field/);
+  assert.deepEqual(validatePageStructure(programSeed, oversized, oversized), [], "Existing long copy must remain editable");
+
   const teamSeed=pageSeeds.find(seed=>seed.id==='page-team')!;
   for(const member of team.members) {
     assert.equal(getStaffProfile(teamSeed,member.id)?.bio,member.bio,'Profile must preserve the complete supplied biography');
@@ -114,6 +123,6 @@ export function checkPageLayouts() {
     `Editable blocks must appear inside their designed sections:\n${missing.join("\n")}`,
   );
   console.log(
-    "PASS: all 15 designed pages preserve markup when published or edited; every editable text field renders; structural changes rejected.",
+    `PASS: all ${pageSeeds.filter(doc=>designedPageIds.has(doc.id)).length} designed pages preserve markup when published or edited; every editable text field renders; structural changes rejected.`,
   );
 }

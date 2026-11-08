@@ -1,3 +1,4 @@
+import {migrateCareContent} from "./care-migration";
 import {appendRestoredSections,updateInsurancePolicy} from "./content-migrations";
 import { validatePageStructure } from "./page-copy";
 import { randomUUID } from "node:crypto";
@@ -35,7 +36,7 @@ const seedRecord = (doc: ContentDocument): ContentRecord => ({
 });
 function withRestoredSections(record:ContentRecord):ContentRecord {
  const seed=contentSeeds.find(doc=>doc.id===record.id);
- return {...record,draft:updateInsurancePolicy(appendRestoredSections(record.draft,seed)),published:record.published?updateInsurancePolicy(appendRestoredSections(record.published,seed)):null};
+ return {...record,draft:updateInsurancePolicy(appendRestoredSections(migrateCareContent(record.draft,seed),seed)),published:record.published?updateInsurancePolicy(appendRestoredSections(migrateCareContent(record.published,seed),seed)):null};
 }
 function decode(row: ContentRow): ContentRecord {
   return withRestoredSections({
@@ -175,12 +176,12 @@ export async function saveContent(
   actor: string,
 ): Promise<ContentRecord> {
   const seed = contentSeeds.find((seed) => seed.id === doc.id);
-  if (seed) {
-    const errors = validatePageStructure(seed, doc);
-    if (errors.length) throw new Response(errors.join(" "), { status: 400 });
-  }
   return serialize(async () => {
     const current = await getContentRecord(doc.id);
+    if (seed) {
+      const errors = validatePageStructure(seed, doc, current?.draft);
+      if (errors.length) throw new Response(errors.join(" "), { status: 400 });
+    }
     if (current && current.updatedAt !== expectedRevision)
       throw new Response(
         "Someone else updated this document. Copy your changes, reload, and try again.",

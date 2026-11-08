@@ -1,3 +1,4 @@
+import {TreatmentAreas,SupportSection} from "../care-experience";
 import { FacilityExperience } from "../facility-experience";
 import { LeadershipSection } from "../leadership-section";
 import { LocaleLink as Link } from "../locale";
@@ -26,7 +27,7 @@ function FaqTeaser() {
     const faqs = usePageData(base_faqs);
     const picks = [
         faqs[0].items[0],
-        faqs[1].items[1],
+        faqs.find(group=>group.id === "mental-health")!.items[0],
         faqs[2].items[0],
         faqs[0].items[3],
     ];
@@ -77,6 +78,7 @@ export default function Home() {
     const faqs = usePageData(base_faqs);
     return (<main id="main-content">
       <Hero />
+      <TreatmentAreas />
       <Statistics />
       <AboutSection />
       <ApproachSection />
@@ -85,6 +87,7 @@ export default function Home() {
       <TherapiesSection />
       <FacilityExperience />
       <FamiliesSection />
+      <SupportSection />
       <InsuranceSection />
       <AdmissionsSteps />
       <FaqTeaser />
