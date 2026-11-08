@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import {listLeads} from "../lib/leads.server";
 import {listConversations} from "../lib/chat.server";
 import {staffDeletionError} from "../lib/staff-deletion";
@@ -16,9 +17,9 @@ import { sameOrigin, privateHeaders } from "../lib/security.server";
 import { isEmail } from "../lib/validation";
 import type { Route } from "./+types/admin.staff";
 export async function loader({ request }: Route.LoaderArgs) {
-  await requirePermission(request, "staff");
+  const identity = await requirePermission(request, "staff");
   return data(
-    { staff: await listStaff(), enabled: appwriteAuthEnabled },
+    { staff: await listStaff(), enabled: appwriteAuthEnabled, actorId: identity.id },
     { headers: privateHeaders },
   );
 }
@@ -60,7 +61,9 @@ export async function action({ request }: Route.ActionArgs) {
           "Staff account created. Share the credentials through your approved secure channel.",
       });
     }
-    const id = String(form.get("id"));
+    const id = String(form.get("id") || "");
+    if (!id || !["name", "update", "password", "delete"].includes(intent))
+      return data({ error: "Choose a staff account and action." }, { status: 400 });
     const user = await getUsers().get({ userId: id });
     if (!roleFromLabels(user.labels))
       return data({ error: "Staff account not found." }, { status: 404 });
@@ -68,7 +71,26 @@ export async function action({ request }: Route.ActionArgs) {
       const name=String(form.get('name')||'').trim();if(name.length<2||name.length>128)return data({error:'Enter a name of 2–128 characters.'},{status:400});
       await getUsers().updateName({userId:id,name});return data({success:'Staff name updated.'});
     }
-    // Existing administrators are protected from accidental removal and concurrent last-admin changes.
+    if (intent === "delete") {
+      const confirmation = {
+        actorId: identity.id,
+        targetId: id,
+        email: user.email,
+        confirmation: String(form.get("confirmEmail") || ""),
+        confirmed: form.get("confirmDelete") === "on",
+      };
+      const invalid = staffDeletionError({ ...confirmation, assigned: false });
+      if (invalid) return data({ error: invalid }, { status: 400 });
+      const [leads, chats] = await Promise.all([listLeads(), listConversations(identity)]);
+      const error = staffDeletionError({
+        ...confirmation,
+        assigned: leads.some(lead => lead.assignedTo === id) || chats.some(chat => chat.assignedTo === id),
+      });
+      if (error) return data({ error }, { status: 400 });
+      await getUsers().delete({ userId: id });
+      return data({ success: "Staff account deleted. The account can no longer sign in." });
+    }
+    // Keep role changes and password resets for existing administrators protected.
     if (id === identity.id || user.labels.includes("sbhadmin"))
       return data(
         {
@@ -77,13 +99,6 @@ export async function action({ request }: Route.ActionArgs) {
         },
         { status: 400 },
       );
-    if(intent==='delete') {
-      const [leads,chats]=await Promise.all([listLeads(),listConversations(identity)]);
-      const error=staffDeletionError({actorId:identity.id,targetId:id,role:roleFromLabels(user.labels)!,email:user.email,confirmation:String(form.get('confirmEmail')||''),confirmed:form.get('confirmDelete')==='on',assigned:leads.some(lead=>lead.assignedTo===id)||chats.some(chat=>chat.assignedTo===id)});
-      if(error)return data({error},{status:400});
-      await getUsers().deleteSessions({userId:id});await getUsers().delete({userId:id});
-      return data({success:'Staff account deleted. Existing sessions have been revoked.'});
-    }
     if (intent === "update") {
       if (!STAFF_ROLES.includes(role))
         return data({ error: "Choose a valid role." }, { status: 400 });
@@ -118,12 +133,17 @@ export async function action({ request }: Route.ActionArgs) {
     }
     return data({ error: "Unknown action." }, { status: 400 });
   } catch (e) {
+    const code = (e as { code?: number }).code;
     return data(
       {
         error:
-          (e as { code: number }).code === 409
+          code === 409
             ? "An account with this email already exists."
-            : "The account could not be updated. Please try again or contact the account owner.",
+            : code === 401 || code === 403
+              ? "The staff service rejected this operation. Ask the account owner to check the Appwrite API key permissions."
+              : code === 404
+                ? "The account or its assignment records could not be found. Refresh the page and try again."
+                : "The staff action could not be completed. Please try again or contact the account owner.",
       },
       { status: 400 },
     );
@@ -134,36 +154,26 @@ export default function Staff({
   actionData,
 }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
+  const [query, setQuery] = useState("");
+  const search = query.trim().toLowerCase();
+  const matches = d.staff.filter(member =>
+    `${member.name} ${member.email} ${roleLabels[member.role]}`.toLowerCase().includes(search),
+  );
+  const feedback = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (actionData) feedback.current?.focus();
+  }, [actionData]);
   return (
     <div className="management staff-workbench">
-      <div className="management-heading">
-        <div>
-          <h2>Staff & access</h2>
-          <p>Create accounts, assign roles, manage access, and remove unused accounts.</p>
+      {actionData && (
+        <div ref={feedback} tabIndex={-1}>
+          {"error" in actionData && <p role="alert" className="management-error">{actionData.error}</p>}
+          {"success" in actionData && <p role="status" className="management-success">{actionData.success}</p>}
         </div>
-      </div>
-      {actionData && "error" in actionData && (
-        <p role="alert" className="management-error">
-          {actionData.error}
-        </p>
       )}
-      {actionData && "success" in actionData && (
-        <p role="status" className="management-success">
-          {actionData.success}
-        </p>
-      )}
-      <div className="management-card">
-        <p>
-          <strong>Administrator:</strong> full access, staff management, and
-          website content publishing. <strong>Manager:</strong> all leads,
-          assignments, export, deletion, chat, and website content publishing.{" "}
-          <strong>Representative:</strong> assigned leads and chats, plus the
-          unassigned chat queue. <strong>Viewer:</strong> read-only access.
-        </p>
-      </div>
       {d.enabled && (
-        <section className="management-card staff-create" id="create-staff">
-          <h3>Create a staff account</h3>
+        <details className="management-card staff-create" id="create-staff">
+          <summary>Create a staff account</summary>
           <Form method="post" className="management-form">
             <input type="hidden" name="intent" value="create" />
             <label>
@@ -199,24 +209,43 @@ export default function Staff({
               Create account
             </button>
             <p className="management-help">
-              Verification indicates whether the account’s email address has been confirmed.
+              Use at least 12 characters for the initial password.
             </p>
           </Form>
-        </section>
+        </details>
       )}
-      <div className="staff-grid">
-        {d.staff.map((s) => (
-          <section className="management-card" key={s.id}>
-            <h3>{s.name || s.email}</h3>
-            <p>{s.email}</p>
+      <section className="staff-directory" aria-labelledby="staff-directory-title">
+        <header className="staff-directory-toolbar">
+          <div>
+            <h2 id="staff-directory-title">Staff directory</h2>
+            <p>{matches.length} of {d.staff.length} accounts</p>
+          </div>
+          <label>
+            Find staff
+            <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name, email or role" />
+          </label>
+        </header>
+        <div className="staff-directory-labels" aria-hidden="true"><span>Account</span><span>Role</span><span>Access</span><span /></div>
+        {matches.map(s => (
+          <details className="staff-directory-entry" key={s.id} name="staff-account">
+            <summary>
+              <span className="staff-identity">
+                <strong>{s.name || s.email}</strong>
+                <small>{s.email}{s.id === d.actorId && " · You"}</small>
+              </span>
+              <span className="staff-role">{roleLabels[s.role]}</span>
+              <span className="staff-state">{s.active ? "Active" : "Disabled"}</span>
+              <span className="staff-manage-label">Manage<span aria-hidden="true">⌄</span></span>
+            </summary>
+            <div className="staff-account-actions">
+              <p className="management-help">Email {s.verified ? "verified" : "not verified"}</p>
             <details className="staff-name-editor"><summary>Edit name</summary><Form method="post" className="management-form"><input type="hidden" name="id" value={s.id}/><label>Full name<input name="name" defaultValue={s.name} required minLength={2} maxLength={128}/></label><button className="admin-button secondary" name="intent" value="name" disabled={busy}>Save name</button></Form></details>
-            <p className="management-help">
-              {s.active ? "Active" : "Disabled"} · Email{" "}
-              {s.verified ? "verified" : "not verified"}
-            </p>
+            {s.role !== "admin" && (
+              <details>
+                <summary>Change role or access</summary>
             <Form method="post" className="management-form">
               <input type="hidden" name="id" value={s.id} />
-              <fieldset disabled={busy || s.role === "admin"}>
+              <fieldset disabled={busy}>
                 <label>
                   Role
                   <select name="role" defaultValue={s.role}>
@@ -244,8 +273,10 @@ export default function Staff({
                 </button>
               </fieldset>
             </Form>
+              </details>
+            )}
             {s.role !== "admin" && (
-              <><details>
+              <details>
                 <summary>Reset password</summary>
                 <Form method="post" className="management-form">
                   <input type="hidden" name="id" value={s.id} />
@@ -269,11 +300,25 @@ export default function Staff({
                     Reset password
                   </button>
                 </Form>
-              </details><details className="staff-delete-panel"><summary>Delete staff account</summary><p className="management-help">Permanent removal. Reassign this person’s leads and chats first. Their sign-in access will be removed.</p><Form method="post" className="management-form"><input type="hidden" name="id" value={s.id}/><label>Type {s.email} to confirm<input name="confirmEmail" type="email" required autoComplete="off"/></label><label className="check-label"><input type="checkbox" name="confirmDelete" required/>I understand this account will be permanently deleted.</label><button className="admin-button danger" name="intent" value="delete" disabled={busy}>Delete staff account</button></Form></details></>
+              </details>
             )}
-          </section>
+            {d.enabled && s.id !== d.actorId && (
+              <details className="staff-delete-panel"><summary>Delete staff account</summary><p className="management-help">Permanent removal. Reassign this person’s leads and chats first. Their sign-in access will be removed.</p><Form method="post" className="management-form"><input type="hidden" name="intent" value="delete"/><input type="hidden" name="id" value={s.id}/><label>Type {s.email} to confirm<input name="confirmEmail" type="email" required autoComplete="off"/></label><label className="check-label"><input type="checkbox" name="confirmDelete" required/>I understand this account will be permanently deleted.</label><button className="admin-button danger" type="submit" disabled={busy}>Delete staff account</button></Form></details>
+            )}
+            </div>
+          </details>
         ))}
-      </div>
+        {!matches.length && <p className="management-empty">No staff accounts match your search.</p>}
+      </section>
+      <details className="management-card staff-role-guide">
+        <summary>Role permissions</summary>
+        <dl>
+          <div><dt>Administrator</dt><dd>Full access, including staff and website content</dd></div>
+          <div><dt>Manager</dt><dd>Manage leads, assignments, exports, chat, and website content</dd></div>
+          <div><dt>Representative</dt><dd>Work assigned leads and chats, plus the unassigned chat queue</dd></div>
+          <div><dt>Viewer</dt><dd>Read-only access</dd></div>
+        </dl>
+      </details>
     </div>
   );
 }

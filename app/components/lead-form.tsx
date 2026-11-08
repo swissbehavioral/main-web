@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 const InsuranceDateField = lazy(() =>
   import("./date-field").then((module) => ({ default: module.DateField })),
 );
@@ -52,7 +52,18 @@ export function LeadForm({
   const result = fetcher.data;
   const errors: FieldErrors = result?.ok === false ? (result.errors ?? {}) : {};
   const submitting = fetcher.state !== "idle";
-  if (result?.ok) {
+  const insuranceReceived = variant === "insurance" && result?.ok === true;
+  const receiptHeading = useRef<HTMLHeadingElement>(null);
+  const submissionScroll = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!insuranceReceived) return;
+    receiptHeading.current?.focus({ preventScroll: true });
+    if (submissionScroll.current !== null) {
+      window.scrollTo({ top: submissionScroll.current, behavior: "instant" });
+    }
+  }, [insuranceReceived]);
+
+  if (result?.ok && !insuranceReceived) {
     return (
       <div
         className={cn(
@@ -65,9 +76,7 @@ export function LeadForm({
         </span>
         <h3 className="mt-5 font-display text-2xl font-semibold text-navy-950">
           <T>
-            {variant === "insurance"
-              ? "Verification request received."
-              : "Inquiry sent."}
+            Inquiry sent.
           </T>
         </h3>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-navy-900/70">
@@ -92,6 +101,14 @@ export function LeadForm({
     <fetcher.Form
       method="post"
       action="/api/lead"
+      preventScrollReset
+      onSubmit={event => {
+        if (insuranceReceived || submitting) {
+          event.preventDefault();
+        } else if (variant === "insurance") {
+          submissionScroll.current = window.scrollY;
+        }
+      }}
       className={cn(
         "rounded-xl border border-navy-900/10 bg-white/70 p-6 shadow-sm shadow-navy-950/5 sm:p-8",
         className,
@@ -102,6 +119,7 @@ export function LeadForm({
           : "General inquiry",
       )}
     >
+      <fieldset disabled={insuranceReceived} className="lead-form-fields min-w-0 border-0 p-0">
       <input type="hidden" name="kind" value={variant} />
       <input type="hidden" name="source" value={source} />
       {/* Honeypot — bots fill this, humans never see it */}
@@ -514,19 +532,35 @@ export function LeadForm({
         ) : null}
       </T>
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-7 py-3.5 text-base font-semibold text-white shadow-sm shadow-teal-900/20 transition-colors hover:bg-teal-800 disabled:cursor-wait disabled:opacity-70"
-      >
-        <T>
-          {submitting
-            ? "Sending…"
-            : variant === "insurance"
-              ? "Request verification"
-              : contact.form.submitLabel}
-        </T>
-      </button>
+      </fieldset>
+      <div className="mt-6">
+        {insuranceReceived ? (
+          <section className="rounded-xl border border-teal-600/30 bg-teal-50 p-4 text-navy-950">
+            <h3 ref={receiptHeading} tabIndex={-1} className="flex items-center gap-2 font-semibold">
+              <IconCheckCircle aria-hidden="true" className="h-5 w-5 shrink-0 text-teal-700" />
+              <T>Verification request received.</T>
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed">
+              <T>Thank you for reaching out. Our admissions team will follow up using the contact details you provided. This confirms receipt of your request; insurance coverage is confirmed separately after review.</T>
+            </p>
+            {result.id && <p className="mt-2 text-sm"><T>Reference: </T>{result.id}</p>}
+          </section>
+        ) : (
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-7 py-3.5 text-base font-semibold text-white shadow-sm shadow-teal-900/20 transition-colors hover:bg-teal-800 disabled:cursor-wait disabled:opacity-70"
+          >
+            <T>
+              {submitting
+                ? "Sending…"
+                : variant === "insurance"
+                  ? "Request verification"
+                  : contact.form.submitLabel}
+            </T>
+          </button>
+        )}
+      </div>
     </fetcher.Form>
   );
 }

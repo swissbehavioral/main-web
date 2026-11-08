@@ -1,6 +1,6 @@
 import { useTranslate, useLocale } from "./locale";
 import { es, enUS } from "react-day-picker/locale";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { facilityToday, isCalendarDate } from "../lib/calendar";
 import { Calendar } from "./ui/calendar";
@@ -39,10 +39,22 @@ export function DateField({
   const [value, setValue] = useState(defaultValue),
     [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() =>
-    localDate(isCalendarDate(defaultValue) ? defaultValue : facilityToday()),
+    localDate(isCalendarDate(defaultValue) && (!maxDate || defaultValue <= maxDate)
+      ? defaultValue
+      : maxDate || facilityToday()),
   );
+  useEffect(() => {
+    const error = value && !isCalendarDate(value)
+      ? t("Enter a valid date as YYYY-MM-DD.")
+      : maxDate && value > maxDate
+        ? t("Choose today or an earlier date.")
+        : "";
+    input.current?.setCustomValidity(error);
+  }, [value, maxDate, t]);
   function choose(date?: Date) {
-    setValue(date ? dateString(date) : "");
+    const next = date ? dateString(date) : "";
+    if (maxDate && next > maxDate) return;
+    setValue(next);
     input.current?.setCustomValidity("");
     setOpen(false);
   }
@@ -77,13 +89,9 @@ export function DateField({
               onChange={(event) => {
                 const next = event.target.value;
                 setValue(next);
-                event.target.setCustomValidity(
-                  next &&
-                    (!isCalendarDate(next) || (!!maxDate && next > maxDate))
-                    ? t("Enter a valid date as YYYY-MM-DD.")
-                    : "",
-                );
-                if (isCalendarDate(next)) setMonth(localDate(next));
+                if (isCalendarDate(next) && (!maxDate || next <= maxDate)) {
+                  setMonth(localDate(next));
+                }
               }}
             />
             <PopoverTrigger asChild>
@@ -115,7 +123,7 @@ export function DateField({
             captionLayout="dropdown"
             month={month}
             onMonthChange={setMonth}
-            selected={isCalendarDate(value) ? localDate(value) : undefined}
+            selected={isCalendarDate(value) && (!maxDate || value <= maxDate) ? localDate(value) : undefined}
             onSelect={choose}
             startMonth={new Date(1900, 0)}
             endMonth={maxDate ? localDate(maxDate) : new Date(2100, 11)}
@@ -126,7 +134,7 @@ export function DateField({
             <Button
               type="button"
               variant="ghost"
-              onClick={() => choose(localDate(facilityToday()))}
+              onClick={() => choose(localDate(maxDate || facilityToday()))}
             >
               {t("Today")}
             </Button>
@@ -146,7 +154,7 @@ export function DateField({
       <span id={`${id}-hint`} className="sr-only">
         {t(
           maxDate
-            ? "Enter YYYY-MM-DD or choose a date of birth."
+            ? "Enter YYYY-MM-DD or choose a date on or before today."
             : "Enter YYYY-MM-DD or open the calendar. Filter dates use America/New_York.",
         )}
       </span>

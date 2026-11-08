@@ -1,16 +1,18 @@
+import { showDesktopNotification } from "./desktop-notification";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useMatches } from "react-router";
 import {
   shouldShowDesktopAlert,
   unreadEvents,
+  type AlertKind,
   type WorkspaceEvent,
 } from "./admin-alerts";
 const empty = { inquiry: 0, insurance: 0, chat: 0 };
 export function useAdminAlerts(userId: string) {
   const location = useLocation(),
     navigate = useNavigate(),
-    current = useRef(location);
-  current.current = location;
+    navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
   const readable = useMatches()
     .flatMap((match) => {
       const data = match.data as
@@ -21,7 +23,7 @@ export function useAdminAlerts(userId: string) {
           }
         | undefined;
       return [
-        ...(data?.leads || []).map((lead) => `/admin/leads/${lead.id}`),
+        ...(Array.isArray(data?.leads) ? data.leads : []).map((lead) => `/admin/leads/${lead.id}`),
         ...(data?.lead ? [`/admin/leads/${data.lead.id}`] : []),
         ...(data?.selected
           ? [`/admin/chat?id=${encodeURIComponent(data.selected.$id)}`]
@@ -35,6 +37,7 @@ export function useAdminAlerts(userId: string) {
     [permission, setPermission] = useState("default"),
     [enabled, setEnabled] = useState(false),
     [problem, setProblem] = useState(false),
+    [deliveryStatus, setDeliveryStatus] = useState(""),
     [notice, setNotice] = useState<WorkspaceEvent | null>(null);
   const refresh = useRef<() => void>(() => {}),
     key = `sbh-alerts:${userId}`;
@@ -43,8 +46,9 @@ export function useAdminAlerts(userId: string) {
       running = false,
       baseline: Set<string> | null = null;
     let lastEvents: WorkspaceEvent[] = [];
-    const controller = new AbortController(),
-      tabId = crypto.randomUUID();
+    const ready = new Set<AlertKind>();
+    const pending = new Map<string, WorkspaceEvent>();
+    const controller = new AbortController();
     const read = (suffix: string, fallback: any) => {
       try {
         return (
@@ -63,13 +67,14 @@ export function useAdminAlerts(userId: string) {
       "Notification" in window ? Notification.permission : "unsupported",
     );
     setEnabled(read(":enabled", false));
+    const inBackground = () => document.hidden || !document.hasFocus();
     const title = () => {
       const base = document.title.replace(/^\(\d+ new\) /, "");
       const total = Object.values(
         read(":counts", empty) as typeof empty,
       ).reduce((a, b) => a + b, 0);
       document.title =
-        document.hidden && total ? `(${total} new) ${base}` : base;
+        inBackground() && total ? `(${total} new) ${base}` : base;
     };
     const update = async () => {
       if (running || stopped) return;
@@ -83,11 +88,14 @@ export function useAdminAlerts(userId: string) {
         if (!response.ok) throw Error("Unavailable");
         const payload = await response.json();
         if (stopped) return;
-        setProblem(false);
-        const events = payload.events as WorkspaceEvent[],
-          seen = read(":seen", {}) as Record<string, string>,
-          path = current.current.pathname;
-        if (!document.hidden) {
+        const delayed = new Set<AlertKind>(payload.delayed ?? []);
+        setProblem(delayed.size > 0);
+        const events = [
+          ...(payload.events as WorkspaceEvent[]),
+          ...lastEvents.filter(event => delayed.has(event.kind)),
+        ];
+        const seen = read(":seen", {}) as Record<string, string>;
+        if (!inBackground()) {
           let changed = false;
           for (const event of events)
             if (
@@ -106,7 +114,6 @@ export function useAdminAlerts(userId: string) {
                   .slice(0, 2000),
               ),
             );
-          write(":active", { id: tabId, until: Date.now() + 25000 });
         }
         lastEvents = events;
         const unread = unreadEvents(events, seen),
@@ -116,62 +123,68 @@ export function useAdminAlerts(userId: string) {
         write(":counts", next);
         title();
         const arrivals = baseline
-          ? events.filter((event) => !baseline!.has(event.id))
+          ? events.filter(event => !baseline!.has(event.id) && ready.has(event.kind))
           : [];
-        const fresh = baseline
-          ? unread.filter((event) => !baseline!.has(event.id))
-          : [];
-        baseline = new Set(events.map((event) => event.id));
-        if (arrivals.length)
+        for (const kind of ["chat", "insurance", "inquiry"] as const) {
+          if (!delayed.has(kind)) ready.add(kind);
+        }
+        baseline = new Set(events.map(event => event.id));
+        if (arrivals.length) {
           window.dispatchEvent(new Event("sbh-workspace-update"));
-        if (fresh.length) {
-          const newest = fresh.sort((a, b) => b.at.localeCompare(a.at))[0];
-          setNotice(newest);
-          if (
-            "Notification" in window &&
-            shouldShowDesktopAlert({
-              hidden: document.hidden,
-              enabled: read(":enabled", false),
-              permission: Notification.permission,
-              activeUntil: read(":active", { until: 0 }).until,
-              now: Date.now(),
-            })
-          ) {
-            const send = () => {
-              if (read(":delivered", []).includes(newest.id)) return;
-              write(":delivered", [
-                ...read(":delivered", []).slice(-199),
-                newest.id,
-              ]);
-              const labels = {
-                chat: "New chat activity",
-                insurance: "New insurance inquiry",
-                inquiry: "New website inquiry",
-              };
-              let alert: Notification;
-              try {
-                alert = new Notification("Swiss Behavioral Health", {
-                  body: labels[newest.kind],
-                  tag: `sbh-${newest.kind}`,
-                  icon: "/logos/SBH_Isotipo_Color.svg",
-                });
-              } catch {
-                return;
-              }
-              alert.onclick = () => {
-                window.focus();
-                navigate(newest.to);
-                alert.close();
-              };
-            };
-            if (navigator.locks)
-              void navigator.locks
-                .request(key + ":delivery", { ifAvailable: true }, (lock) => {
-                  if (lock) send();
-                })
-                .catch(() => {});
-            else send();
+          const unreadIds = new Set(unread.map(event => event.id));
+          const latestUnread = arrivals.filter(event => unreadIds.has(event.id))
+            .sort((a, b) => b.at.localeCompare(a.at))[0];
+          if (latestUnread) setNotice(latestUnread);
+        }
+
+        const canSend = () => "Notification" in window && shouldShowDesktopAlert({
+          enabled: read(":enabled", false),
+          permission: Notification.permission,
+        });
+        if (!canSend()) {
+          pending.clear();
+          return;
+        }
+        for (const event of arrivals) pending.set(event.id, event);
+        for (const id of pending.keys()) {
+          if (!baseline.has(id)) pending.delete(id);
+        }
+        if (!pending.size) return;
+
+        const send = async () => {
+          const delivered = new Set<string>(read(":delivered", []));
+          const labels = {
+            chat: "New chat activity",
+            insurance: "New insurance inquiry",
+            inquiry: "New website inquiry",
+          };
+          for (const event of pending.values()) {
+            if (stopped || !canSend()) return;
+            if (delivered.has(event.id)) {
+              pending.delete(event.id);
+              continue;
+            }
+            try {
+              await showDesktopNotification({
+                body: labels[event.kind],
+                to: event.to,
+                onClick: () => void navigateRef.current(event.to),
+              });
+              delivered.add(event.id);
+              write(":delivered", [...delivered].slice(-200));
+              pending.delete(event.id);
+              if (!stopped) setDeliveryStatus("");
+            } catch {
+              if (!stopped) setDeliveryStatus("The browser couldn’t show the alert. Check notification settings or use the dashboard badges.");
+              break;
+            }
           }
+        };
+        // Serialize across staff tabs and keep the batch pending until accepted.
+        if (navigator.locks) {
+          await navigator.locks.request(key + ":delivery", { signal: controller.signal }, send);
+        } else {
+          await send();
         }
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -187,8 +200,7 @@ export function useAdminAlerts(userId: string) {
     void update();
     const timer = setInterval(() => void update(), 15000);
     const change = () => {
-      if (document.hidden && read(":active", {}).id === tabId)
-        write(":active", { id: tabId, until: 0 });
+      setPermission("Notification" in window ? Notification.permission : "unsupported");
       title();
       void update();
     };
@@ -208,25 +220,26 @@ export function useAdminAlerts(userId: string) {
     };
     document.addEventListener("visibilitychange", change);
     window.addEventListener("focus", change);
+    window.addEventListener("blur", change);
     window.addEventListener("online", change);
     window.addEventListener("storage", sync);
     return () => {
-      if (read(":active", {}).id === tabId)
-        write(":active", { id: tabId, until: 0 });
       stopped = true;
       controller.abort();
       clearInterval(timer);
       document.removeEventListener("visibilitychange", change);
       window.removeEventListener("focus", change);
+      window.removeEventListener("blur", change);
       window.removeEventListener("online", change);
       window.removeEventListener("storage", sync);
       document.title = document.title.replace(/^\(\d+ new\) /, "");
     };
-  }, [userId, navigate, key]);
+  }, [key]);
   useEffect(() => {
     refresh.current();
   }, [location.pathname, location.search, readable]);
   async function toggle() {
+    setDeliveryStatus("");
     if (!("Notification" in window)) {
       setPermission("unsupported");
       return;
@@ -254,6 +267,7 @@ export function useAdminAlerts(userId: string) {
     permission,
     enabled,
     toggle,
+    deliveryStatus,
     problem,
     notice,
     dismiss: () => setNotice(null),

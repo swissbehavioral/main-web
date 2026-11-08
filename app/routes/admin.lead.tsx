@@ -66,7 +66,9 @@ export async function action({ request, params }: Route.ActionArgs) {
       deletedBy: intent === "delete" ? identity.id : "",
     });
     return redirect(
-      intent === "delete" ? "/admin?status=deleted" : `/admin/leads/${lead.id}`,
+      intent === "delete"
+        ? `/admin/${lead.kind === "insurance" ? "insurance" : "leads"}?status=deleted`
+        : `/admin/leads/${lead.id}`,
     );
   }
   if (intent !== "save") throw new Response("Invalid action", { status: 400 });

@@ -9,14 +9,11 @@ import {
   isAppwriteConfigured,
   Query,
 } from "../lib/appwrite.server";
-import { leadEvents, type WorkspaceEvent } from "../lib/admin-alerts";
-export async function loader({ request }: { request: Request }) {
-  const identity = await requireAdmin(request);
-  const [leads, conversations] = await Promise.all([
-    listLeads(),
-    isAppwriteConfigured() ? listConversations(identity) : [],
-  ]);
-  const events: WorkspaceEvent[] = leadEvents(leads, identity);
+import { leadEvents, type AlertKind, type WorkspaceEvent } from "../lib/admin-alerts";
+async function chatEvents(identity: Awaited<ReturnType<typeof requireAdmin>>) {
+  if (!isAppwriteConfigured()) return [];
+  const conversations = await listConversations(identity);
+  const events: WorkspaceEvent[] = [];
   const open = conversations.filter((c) => c.status === "open");
   // Bounded parallel reads, restricted to conversations this staff member may read.
   for (let i = 0; i < open.length; i += 8)
@@ -41,8 +38,17 @@ export async function loader({ request }: { request: Request }) {
         });
       }),
     );
-  return data(
-    { events, checkedAt: new Date().toISOString() },
-    { headers: privateHeaders },
-  );
+  return events;
+}
+
+export async function loader({ request }: { request: Request }) {
+  const identity = await requireAdmin(request);
+  const [leads, chat] = await Promise.allSettled([listLeads(), chatEvents(identity)]);
+  const events: WorkspaceEvent[] = [];
+  const delayed: AlertKind[] = [];
+  if (leads.status === "fulfilled") events.push(...leadEvents(leads.value, identity));
+  else delayed.push("inquiry", "insurance");
+  if (chat.status === "fulfilled") events.push(...chat.value);
+  else delayed.push("chat");
+  return data({ events, delayed }, { headers: privateHeaders });
 }

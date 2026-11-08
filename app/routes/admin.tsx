@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { useAdminAlerts } from "../lib/use-admin-alerts";
 import { adminBackLink } from "../lib/admin-navigation";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
-import { MessageSquare, FileText, ShieldCheck } from "lucide-react";
+import { MessageSquare, FileText, ShieldCheck, LayoutDashboard, Users, UserRoundCog } from "lucide-react";
 import { Logo } from "../components/logo";
-import { IconArrowUpRight, IconUsers } from "../components/icons";
+import { IconArrowUpRight } from "../components/icons";
 import {
   Form,
   Link,
@@ -70,7 +70,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         !document.hidden &&
         revalidator.state === "idle" &&
         navigation.state === "idle" &&
-        ["/admin", "/admin/insurance", "/admin/chat"].includes(path)
+        ["/admin", "/admin/leads", "/admin/insurance", "/admin/chat"].includes(path)
       )
         void revalidator.revalidate();
     };
@@ -108,7 +108,8 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         .find(Boolean),
   );
   const contentWorkspace = path.startsWith("/admin/content");
-  const title = path.startsWith("/admin/chat")
+  const home = /^\/admin\/?$/.test(path);
+  const title = home ? "Dashboard home" : path.startsWith("/admin/chat")
     ? "Conversations"
     : path.startsWith("/admin/staff")
       ? "Staff & access"
@@ -123,28 +124,31 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         <Link to="/admin" aria-label="Admissions workspace home">
           <Logo variant="footer" />
         </Link>
-        <p className="sidebar-label">ADMISSIONS WORKSPACE</p>
+        <p className="sidebar-label">Admissions workspace</p>
         <nav aria-label="Admin sections">
           <NavLink to="/admin" end className="sidebar-nav">
-            <IconUsers className="h-5 w-5" />
+            <LayoutDashboard aria-hidden="true" /> Home
+          </NavLink>
+          <NavLink to="/admin/leads" className="sidebar-nav">
+            <Users aria-hidden="true" />
             Leads & inquiries{badge(alerts.counts.inquiry)}
           </NavLink>
           <NavLink to="/admin/insurance" className="sidebar-nav">
-            <ShieldCheck className="h-5 w-5" />
+            <ShieldCheck aria-hidden="true" />
             Insurance inquiries{badge(alerts.counts.insurance)}
           </NavLink>
           <NavLink to="/admin/chat" className="sidebar-nav">
-            <MessageSquare className="h-5 w-5" /> Live chat{" "}
+            <MessageSquare aria-hidden="true" /> Live chat{" "}
             {badge(alerts.counts.chat)}
           </NavLink>
           {can(identity.role, "content") && (
             <NavLink to="/admin/content" className="sidebar-nav">
-              <FileText className="h-5 w-5" /> Pages & blog <span>→</span>
+              <FileText aria-hidden="true" /> Pages & blog
             </NavLink>
           )}
           {can(identity.role, "staff") && (
             <NavLink to="/admin/staff" className="sidebar-nav">
-              <ShieldCheck className="h-5 w-5" /> Staff & access <span>→</span>
+              <UserRoundCog aria-hidden="true" /> Staff & access
             </NavLink>
           )}
         </nav>
@@ -161,35 +165,20 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
                 ? "Desktop alerts are unavailable in this browser. Tab and section badges remain active."
                 : alerts.enabled
                   ? "Alerts are on while this workspace is open."
-                  : "Get alerts while working in another tab."}
+                  : "Get desktop alerts for new chats and inquiries while the dashboard is open."}
           </small>
+          {alerts.deliveryStatus && <small role="status">{alerts.deliveryStatus}</small>}
           {alerts.problem && (
             <small role="status">
               Updates delayed. Retrying automatically.
             </small>
           )}
         </div>
-        <div className="sidebar-note">
-          <span className="sidebar-note-rule" />
-          <p>
-            A thoughtful first response.
-            <br />A personal next step.
-          </p>
-        </div>
-        <Link
-          to="/"
-          className="sidebar-site"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Opens the public website in a new tab; you stay signed in here"
-        >
-          Public website (new tab) <IconArrowUpRight className="h-4 w-4" />
-        </Link>
       </aside>
       <main id="main-content" className="admin-main">
         <header className="admin-topbar">
           <p>
-            Workspace <span>/</span> Admissions
+            Swiss Behavioral Health <span>/</span> Admissions
           </p>
           <span
             className={`connection-badge ${provider === "appwrite" && !health.reachable ? "connection-warning" : ""}`}
@@ -204,11 +193,10 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
                 : "Connection issue"
               : "Workspace"}
           </span>
-          <Form method="get" action={path.startsWith("/admin/insurance")?"/admin/insurance":"/admin"} className="workspace-quick-search"><input name="q" type="search" placeholder="Search inquiries…" aria-label="Search inquiries"/><button type="submit">Search</button></Form>
           <details className="workspace-profile"><summary><span className="workspace-profile-avatar">{(identity.name||roleLabels[identity.role]).slice(0,1).toUpperCase()}</span><span><strong>{identity.name||roleLabels[identity.role]}</strong><small>{roleLabels[identity.role]}</small></span><span aria-hidden="true">⌄</span></summary><div><p>Signed in as {identity.name||roleLabels[identity.role]}</p><Form method="post" action="/admin/logout"><button type="submit">Sign out</button></Form></div></details>
         </header>
         <div
-          className={`admin-content ${["/admin", "/admin/insurance"].includes(path) ? "lead-directory-page" : ""} ${path.startsWith("/admin/chat")?"chat-workspace-page":""}`}
+          className={`admin-content ${["/admin/leads", "/admin/insurance"].includes(path) ? "lead-directory-page" : ""} ${path.startsWith("/admin/chat")?"chat-workspace-page":""}`}
         >
           {back ? (
             <Link className="admin-context-back" to={back.to}>
@@ -218,11 +206,11 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
           ) : null}
           <div className="admin-page-heading">
             <div>
-              <p className="brand-eyebrow">{contentWorkspace ? "WEBSITE CONTENT" : "ADMISSIONS MANAGEMENT"}</p>
+              <p className="workspace-kicker">{contentWorkspace ? "Website content" : "Admissions"}</p>
               <h1>{title}</h1>
-              {!contentWorkspace && <p>A clear view of every conversation and its next step.</p>}
+              {home && <p>Review admissions activity and open the queue that needs attention.</p>}
             </div>
-            {!contentWorkspace && <Link
+            {path === "/admin/insurance" && <Link
               to={
                 path.startsWith("/admin/insurance")
                   ? "/verify-insurance"

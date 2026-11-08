@@ -21,3 +21,13 @@ test('CSV escapes quotes, newlines, and spreadsheet formulas',()=>{
 test('Insurance validation mirrors required UI fields and rejects invalid contact details',()=>{
  const valid={kind:'insurance',name:'QA User',email:'',phone:'2025550100',insurer:'Test insurer',message:'',consent:true};assert.deepEqual(validateLead(valid),{});assert(validateLead({...valid,phone:''}).phone);assert(validateLead({...valid,insurer:''}).insurer);assert(validateLead({...valid,consent:false}).consent);assert(validateLead({...valid,email:'bad'}).email);assert(validateLead({...valid,phone:'bad'}).phone);
 });
+test('Directory and CSV share lead scope and insurance follow-up filters', () => {
+  const records = [
+    lead,
+    {...lead, id: 'follow-up', verificationStatus: 'needs_information'},
+    {...lead, id: 'verified', verificationStatus: 'verified'},
+    {...lead, id: 'inquiry', kind: 'inquiry'},
+  ];
+  assert.deepEqual(filterLeads(records, new URLSearchParams('scope=leads')).map(item => item.id), ['inquiry']);
+  assert.deepEqual(filterLeads(records, new URLSearchParams('kind=insurance&verification=to_review')).map(item => item.id), ['one', 'follow-up']);
+});

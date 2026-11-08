@@ -5,9 +5,11 @@ export function isCalendarDate(value: string) {
     Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
   );
 }
-export function dateRangeError(from: string, to: string) {
+export function dateRangeError(from: string, to: string, today = facilityToday()) {
   if ((from && !isCalendarDate(from)) || (to && !isCalendarDate(to)))
     return "Enter valid dates in YYYY-MM-DD format.";
+  if (from > today || to > today)
+    return "Received dates cannot be in the future.";
   if (from && to && from > to)
     return "From date must be on or before Through date.";
   return "";

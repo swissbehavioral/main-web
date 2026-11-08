@@ -14,6 +14,7 @@ export function filterLeads(leads: Lead[], params: URLSearchParams) {
     day: "2-digit",
   });
   return leads.filter((l) => {
+    if (params.get("scope") === "leads" && l.kind === "insurance") return false;
     if (status === "all" ? l.status === "deleted" : l.status !== status)
       return false;
     for (const [key, value] of [
@@ -22,6 +23,10 @@ export function filterLeads(leads: Lead[], params: URLSearchParams) {
       ["verification", l.verificationStatus || "pending"],
     ]) {
       const filter = params.get(key);
+      if (key === "verification" && filter === "to_review") {
+        if (l.kind !== "insurance" || value === "verified" || value === "not_eligible") return false;
+        continue;
+      }
       if (filter && filter !== "all" && filter !== value) return false;
     }
     const parts = formatter.formatToParts(new Date(l.createdAt));

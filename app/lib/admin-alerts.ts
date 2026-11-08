@@ -35,17 +35,6 @@ export function unreadEvents(
   );
 }
 
-export function shouldShowDesktopAlert(input: {
-  hidden: boolean;
-  enabled: boolean;
-  permission: string;
-  activeUntil: number;
-  now: number;
-}) {
-  return (
-    input.hidden &&
-    input.enabled &&
-    input.permission === "granted" &&
-    input.activeUntil < input.now
-  );
+export function shouldShowDesktopAlert(input: { enabled: boolean; permission: string }) {
+  return input.enabled && input.permission === "granted";
 }

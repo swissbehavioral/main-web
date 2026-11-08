@@ -38,3 +38,11 @@ test("Invalid date filters return no records instead of silently broadening expo
     1,
   );
 });
+
+test("Received dates allow the current Eastern day and reject future bounds", () => {
+  const today = facilityToday(new Date("2026-11-09T02:00:00Z"));
+  assert.equal(today, "2026-11-08");
+  assert.equal(dateRangeError(today, today, today), "");
+  assert.match(dateRangeError("2026-11-09", "", today), /future/);
+  assert.match(dateRangeError("", "2026-11-09", today), /future/);
+});

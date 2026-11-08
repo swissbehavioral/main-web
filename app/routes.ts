@@ -17,7 +17,8 @@ export default [
   route("admin/login", "routes/admin.login.tsx"),
   route("admin/logout", "routes/admin.logout.tsx"),
   route("admin", "routes/admin.tsx", [
-    index("routes/admin.dashboard.tsx"),
+    index("routes/admin.overview.tsx"),
+    route("leads", "routes/admin.dashboard.tsx"),
     route("insurance", "routes/admin.insurance.tsx"),
     route("leads/:id", "routes/admin.lead.tsx"),
     route("staff", "routes/admin.staff.tsx"),

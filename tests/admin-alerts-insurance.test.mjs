@@ -84,21 +84,10 @@ test("Notification snapshots expose no contact or insurance data and isolate age
   );
 });
 
-test("Desktop alerts require permission, background activity, opt-in, and no active staff tab", () => {
-  const state = {
-    hidden: true,
-    enabled: true,
-    permission: "granted",
-    activeUntil: 0,
-    now: 100,
-  };
+test("Desktop alerts require opt-in and browser permission", () => {
+  const state = { enabled: true, permission: "granted" };
   assert(shouldShowDesktopAlert(state));
-  for (const change of [
-    { hidden: false },
-    { enabled: false },
-    { permission: "denied" },
-    { permission: "default" },
-    { activeUntil: 101 },
-  ])
-    assert.equal(shouldShowDesktopAlert({ ...state, ...change }), false);
+  assert(!shouldShowDesktopAlert({ ...state, enabled: false }));
+  assert(!shouldShowDesktopAlert({ ...state, permission: "denied" }));
+  assert(!shouldShowDesktopAlert({ ...state, permission: "default" }));
 });
