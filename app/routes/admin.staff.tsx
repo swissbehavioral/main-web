@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {listLeads} from "../lib/leads.server";
 import {listConversations} from "../lib/chat.server";
 import {staffDeletionError} from "../lib/staff-deletion";
 import { readFormData } from "../lib/security.server";
-import { Form, data, useNavigation } from "react-router";
+import { Form, data, useFetcher, useNavigation } from "react-router";
 import { requirePermission } from "../lib/auth.server";
 import { appwriteAuthEnabled, getUsers } from "../lib/appwrite.server";
 import { createStaff, listStaff } from "../lib/staff.server";
@@ -150,6 +150,50 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 }
+function StaffCredentialForm({
+  intent,
+  staffId,
+  label,
+  pendingLabel,
+  disabled,
+  children,
+}: {
+  intent: "create" | "password";
+  staffId?: string;
+  label: string;
+  pendingLabel: string;
+  disabled: boolean;
+  children: ReactNode;
+}) {
+  const fetcher = useFetcher<typeof action>();
+  const formRef = useRef<HTMLFormElement>(null);
+  const pending = fetcher.state !== "idle";
+  const result = fetcher.data;
+  useEffect(() => {
+    if (!pending && result && "success" in result) formRef.current?.reset();
+  }, [pending, result]);
+
+  return (
+    <fetcher.Form ref={formRef} method="post" className="management-form staff-credential-form" aria-busy={pending}>
+      <input type="hidden" name="intent" value={intent} />
+      {staffId && <input type="hidden" name="id" value={staffId} />}
+      {children}
+      <button
+        className={intent === "create" ? "admin-button" : "admin-button secondary"}
+        type="submit"
+        disabled={disabled || pending}
+      >
+        {pending ? pendingLabel : label}
+      </button>
+      {!pending && result && (
+        "success" in result
+          ? <p className="management-success" role="status">{result.success}</p>
+          : <p className="management-error" role="alert">{result.error}</p>
+      )}
+    </fetcher.Form>
+  );
+}
+
 export default function Staff({
   loaderData: d,
   actionData,
@@ -175,8 +219,7 @@ export default function Staff({
       {d.enabled && (
         <details className="management-card staff-create" id="create-staff">
           <summary>Create a staff account</summary>
-          <Form method="post" className="management-form">
-            <input type="hidden" name="intent" value="create" />
+          <StaffCredentialForm intent="create" label="Create account" pendingLabel="Creating account…" disabled={busy}>
             <label>
               Full name
               <input name="name" required maxLength={128} />
@@ -206,13 +249,8 @@ export default function Staff({
                 ))}
               </select>
             </label>
-            <button className="admin-button" disabled={busy}>
-              Create account
-            </button>
-            <p className="management-help">
-              Use at least 12 characters for the initial password.
-            </p>
-          </Form>
+            <p className="management-help">Use at least 12 characters for the initial password.</p>
+          </StaffCredentialForm>
         </details>
       )}
       <section className="staff-directory" aria-labelledby="staff-directory-title">
@@ -272,16 +310,13 @@ export default function Staff({
                   </section>}
                   {canReset && <section aria-label="Reset password">
                     <h3>Reset password</h3>
-                    <Form method="post" className="management-form">
-                      <input type="hidden" name="id" value={s.id} />
-                      <input type="hidden" name="intent" value="password" />
+                    <StaffCredentialForm intent="password" staffId={s.id} label="Reset password" pendingLabel="Resetting password…" disabled={busy}>
                       <label>
                         New password
                         <input name="password" type="password" required minLength={12} maxLength={256} autoComplete="new-password" />
                       </label>
                       <p className="management-help">Use at least 12 characters. Resetting the password signs this account out.</p>
-                      <button className="admin-button secondary" type="submit" disabled={busy}>Reset password</button>
-                    </Form>
+                    </StaffCredentialForm>
                   </section>}
                 </div>
               ) : (
