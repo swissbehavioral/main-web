@@ -25,7 +25,6 @@ export default function PrivacyPage() {
       <section className="bg-cream">
         <Container className="pt-8 text-sm text-navy-950">
           <CookieSettingsButton />
-          <p className="mt-4"><T>{"The sbh_language cookie remembers your English or Spanish preference for one year. It contains no inquiry or chat information."}</T></p>
           <p className="mt-4">
             <a className="underline" href="#notice-of-privacy-practices">
               <T>{copy("Healthcare privacy notice")}</T>

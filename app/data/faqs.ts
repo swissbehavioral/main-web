@@ -1,3 +1,4 @@
+import { careStatus, treatmentAreas } from "./care";
 /**
  * FAQ (§Exhibit A #13). Grouped, plain-English answers drawn from the site's
  * own admissions, treatment and insurance content. General information only —
@@ -44,7 +45,7 @@ export const faqs: FaqGroup[] = [
     items: [
       {
         q: "What levels of care do you offer?",
-        a: "PHP, IOP and outpatient describe treatment intensity. Confirm current program scope and availability with admissions. Primary mental health PHP and IOP are not currently advertised as available.",
+        a: "Our substance use programs include partial hospitalization (PHP), intensive outpatient (IOP) and outpatient care. Admissions can explain the differences and confirm availability.",
       },
       {
         q: "How many therapy sessions will I have?",
@@ -100,14 +101,32 @@ export const faqs: FaqGroup[] = [
       },
     ],
   },
-  {id:"mental-health",title:"Mental Health & Continuing Support",items:[
-   {q:"Do I need a substance use diagnosis?",a:"No. Adults can ask about primary mental health assessment and individual therapy for depression, anxiety, trauma-related concerns, grief or emotional difficulties without a substance use diagnosis. Contact admissions for current availability."},
-   {q:"Is primary mental health PHP or IOP available?",a:"Primary mental health PHP and IOP are not currently advertised as available. The initial focus is adult assessment and individual outpatient therapy; confirm current availability with SBH."},
-   {q:"Are psychiatric assessment and medication management available?",a:"These services are planned, subject to confirmed provider availability and applicable licensing. They are not currently advertised as available."},
-   {q:"Does OJV provide clinical treatment?",a:"No. SBH leads clinical care. The developing collaboration with Operation Jack’s Village concerns suitable nonclinical resources, education and community connections. Specific adult activities and aftercare arrangements are still being agreed."},
-   {q:"Where are treatment and lodging located?",a:"Clinical treatment takes place in Oldsmar. Supportive lodging is separately located in Safety Harbor for suitable program participants, subject to availability. Lodging is not required for individual outpatient therapy."},
-  ]},
-
+  {
+    id: "continuing-care",
+    title: "Detox, co-occurring concerns and continuing care",
+    items: [
+      {
+        q: "What if I also have anxiety or depression?",
+        a: treatmentAreas[1].summary,
+      },
+      {
+        q: "What if I need detox before treatment?",
+        a: "Admissions can help you connect with a detox partner. The partner evaluates your needs and provides detox care. With your permission, we can plan the next step together.",
+      },
+      {
+        q: "Are psychiatric assessment and medication management available?",
+        a: careStatus.psychiatry,
+      },
+      {
+        q: "How do I plan for support after treatment?",
+        a: "You and your clinical team can discuss continuing care, family involvement and community resources before your program ends.",
+      },
+      {
+        q: "Where are treatment and lodging located?",
+        a: careStatus.locations,
+      },
+    ],
+  },
 ];
 
 /** Flat list — used for FAQPage structured data. */

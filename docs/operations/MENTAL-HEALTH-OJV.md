@@ -1,5 +1,7 @@
 # Primary Mental Health and OJV amendment
 
+Historical record. Use the [December review](SBH-DECEMBER-REVIEW.md) for the current service scope.
+
 Local implementation prepared 7 November 2026. Review against `docs/plans/PRIMARY-MENTAL-HEALTH-OJV-IMPLEMENTATION.md`.
 
 ## Public experience

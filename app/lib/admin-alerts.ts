@@ -6,6 +6,27 @@ export interface WorkspaceEvent {
   at: string;
   to: string;
 }
+export function openWorkspacePaths(data: { lead?: { id: string }; selected?: { $id: string } } | undefined) {
+  return [
+    ...(data?.lead ? [`/admin/leads/${encodeURIComponent(data.lead.id)}`] : []),
+    ...(data?.selected ? [`/admin/chat?id=${encodeURIComponent(data.selected.$id)}`] : []),
+  ];
+}
+export type OpenWorkspaceRecord = {
+  lead?: { id: string };
+  selected?: { $id: string } | null;
+  messagesUnavailable?: boolean;
+  messages?: { $id: string }[];
+};
+/** A chat event is read only when that exact message is present in loaded history. */
+export function isWorkspaceEventOpen(event: WorkspaceEvent, data: OpenWorkspaceRecord) {
+  if (data.lead && event.to === `/admin/leads/${encodeURIComponent(data.lead.id)}`) return true;
+  if (!data.selected || data.messagesUnavailable !== false || !data.messages || event.to !== `/admin/chat?id=${encodeURIComponent(data.selected.$id)}`) return false;
+  return event.id === `chat:${data.selected.$id}` || data.messages.some(message => event.id === `message:${message.$id}`);
+}
+export function newWorkspaceArrivals(events: WorkspaceEvent[], baseline: Set<string> | null, ready: Set<AlertKind>, startedAt: number) {
+  return events.filter(event => !baseline?.has(event.id) && (ready.has(event.kind) || Date.parse(event.at) > startedAt));
+}
 export function leadEvents(
   leads: Lead[],
   identity: { id: string; role: string },
@@ -35,6 +56,27 @@ export function unreadEvents(
   );
 }
 
+/** Recheck the shared read state immediately before showing a queued alert. */
+export function shouldDeliverWorkspaceAlert(event: WorkspaceEvent, seen: Record<string, string>, foreground: boolean, records: OpenWorkspaceRecord[]) {
+  return unreadEvents([event], seen).length > 0 && !(foreground && records.some(record => isWorkspaceEventOpen(event, record)));
+}
+
+/** Retain only unread arrivals, including retries awaiting browser delivery. */
+export function updatePendingAlerts(pending: Map<string, WorkspaceEvent>, arrivals: WorkspaceEvent[], unread: WorkspaceEvent[]) {
+  const unreadIds = new Set(unread.map(event => event.id));
+  for (const event of arrivals) if (unreadIds.has(event.id)) pending.set(event.id, event);
+  for (const id of pending.keys()) if (!unreadIds.has(id)) pending.delete(id);
+}
+
 export function shouldShowDesktopAlert(input: { enabled: boolean; permission: string }) {
   return input.enabled && input.permission === "granted";
+}
+
+export function saveDesktopAlertPreference(key: string, enabled: boolean) {
+  try {
+    localStorage.setItem(key + ":enabled", JSON.stringify(enabled));
+    return true;
+  } catch {
+    return false;
+  }
 }

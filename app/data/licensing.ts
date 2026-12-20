@@ -32,10 +32,10 @@ export const licensing = {
     },
     {
       authority: "Florida Agency for Health Care Administration (AHCA)",
-      scope: "Primary mental health services — licensing work",
+      scope: "AHCA license application",
       status: "in-progress",
       statusLabel: "In progress",
-      note: "AHCA licensing work is in progress. This does not indicate an issued license or confirm that a particular service is available. Ask SBH about current assessment, therapy and planned psychiatric services.",
+      note: "The AHCA application is in progress. A license has not been issued. Contact Admissions to confirm currently available services.",
     },
     {
       authority: "LegitScript",

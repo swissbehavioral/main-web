@@ -1,14 +1,39 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import {officePhotos,lodgingPhotos} from '../app/data/facility-photos.ts';
-test('Office and lodging galleries reference real, separate WebP assets with captions',async()=>{
- const all=[...officePhotos,...lodgingPhotos];
- assert.equal(new Set(all.map(p=>p.src)).size,all.length);
- for(const [photos,folder] of [[officePhotos,'office'],[lodgingPhotos,'lodging']])for(const photo of photos){
-  assert(photo.src.startsWith(`/images/${folder}/`));assert(!/\s/.test(photo.src));assert(photo.caption.length>0);assert(photo.width>0 && photo.height>0);
-  const bytes=await readFile(new URL('../public'+photo.src,import.meta.url));
-  assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
- }
- assert(officePhotos.some(photo=>photo.src==='/images/office/office-building-exterior.webp'));
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { photos, officePhotos, lodgingPhotos } from "../app/data/facility-photos.ts";
+
+test("The two tours keep separate locations and follow the SBH photo guide", () => {
+  assert.deepEqual(officePhotos, [photos.entrance, photos.admissions, photos.counseling, photos.group, photos.circle]);
+  assert.deepEqual(lodgingPhotos, [photos.grounds, photos.bedroom, photos.breakfast, photos.recreation, photos.quiet]);
+  assert.equal(new Set(Object.values(photos).map(photo => photo.src)).size, 15);
+  for (const photo of officePhotos) assert.match(photo.src, /^\/images\/office\//);
+  for (const photo of lodgingPhotos) assert.match(photo.src, /^\/images\/lodging\//);
+});
+
+test("All responsive sizes are real, uncropped WebP files with bilingual descriptions", async () => {
+  const es = JSON.parse(await readFile(new URL("../app/locales/es.json", import.meta.url), "utf8"));
+  for (const photo of Object.values(photos)) {
+    assert(photo.caption && es[photo.caption.toLowerCase()], photo.caption);
+    const portrait = photo === photos.help || photo === photos.path;
+    assert.equal(photo.height > photo.width, portrait);
+    assert(photo.srcSet.includes(`${photo.src} ${photo.width}w`));
+    let lastWidth = 0;
+    for (const candidate of photo.srcSet.split(", ")) {
+      const [path, descriptor] = candidate.split(" ");
+      assert.match(path, /^\/images\/[a-z]+\/\d\d-[a-z-]+-\d+\.webp$/);
+      const data = await readFile(new URL("../public" + path, import.meta.url));
+      assert.equal(data.toString("ascii", 0, 4), "RIFF");
+      assert.equal(data.toString("ascii", 8, 16), "WEBPVP8 ");
+      // The two dimensions follow the key frame marker in lossy VP8.
+      const width = data.readUInt16LE(26) & 0x3fff;
+      const height = data.readUInt16LE(28) & 0x3fff;
+      assert.equal(descriptor, width + "w", path);
+      assert(width > lastWidth && width <= 1920, path);
+      assert(Math.abs(height - (photo.height / photo.width) * width) < 2, path);
+      if (path === photo.src) assert.equal(height, photo.height);
+      if (photo === photos.circle && width <= 960) assert(data.length < 80 * 1024, path);
+      lastWidth = width;
+    }
+  }
 });

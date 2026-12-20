@@ -3,6 +3,8 @@ import { getStaffProfile } from "../lib/staff-profile";
 import { ResourcesExperience } from "../components/resources-experience";
 import { toResourcePost } from "../lib/resource-adapter";
 import { data } from "react-router";
+import { useEffect } from "react";
+import { savedPreviewAnchor } from "../lib/page-editor-sections";
 import { requirePermission } from "../lib/auth.server";
 import { getContentRecord, listPublishedPosts } from "../lib/content.server";
 import { privateHeaders } from "../lib/security.server";
@@ -14,12 +16,15 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   await requirePermission(request, "content");
   const record = await getContentRecord(params.id);
   if (!record) throw data("Content not found", { status: 404 });
-  const memberId = new URL(request.url).searchParams.get("member");
+  const search = new URL(request.url).searchParams;
+  const memberId = search.get("member");
   const member = record.id === "page-team" && memberId ? getStaffProfile(record.draft, memberId) : undefined;
   if (memberId && !member) throw data("Profile not found", { status: 404 });
   return data(
     {
       member,
+      previewAnchor: savedPreviewAnchor(record.id, search.get("section")),
+      live: !!record.published && !record.archived,
       doc: { ...record.draft, customized: true },
       posts:
         record.path === "/resources"
@@ -36,12 +41,16 @@ export function meta() {
   ];
 }
 export default function Preview({
-  loaderData: { doc, posts, member },
+  loaderData: { doc, posts, member, live, previewAnchor },
 }: Route.ComponentProps) {
+  useEffect(() => {
+    if (previewAnchor && !window.location.hash && window.scrollY === 0)
+      document.getElementById(previewAnchor)?.scrollIntoView({ behavior: "instant" });
+  }, [previewAnchor]);
   return (
     <div className="cms-private-preview">
       <div className="draft-preview-banner">
-        Private saved draft. Visitors see the published version.
+        {live ? "Private saved draft. Visitors see the published version." : "Private saved draft. This content is not currently published."}
       </div>
       <div className="public-body">
         {member ? <StaffProfile member={member} /> : doc.kind === "post" ? (

@@ -24,6 +24,11 @@ export function isPhone(value: string): boolean {
   return /^[+()\d][\d\s().-]{6,19}$/.test(value);
 }
 
+export function contactHref(kind: "email" | "phone", value: string) {
+  if (kind === "email") return isEmail(value) ? `mailto:${encodeURIComponent(value)}` : undefined;
+  return isPhone(value) ? `tel:${value.replace(/[^+\d]/g, "")}` : undefined;
+}
+
 export interface FieldErrors {
   [field: string]: string;
 }

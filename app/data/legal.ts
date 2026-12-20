@@ -111,7 +111,7 @@ export const privacyDoc: LegalDoc = {
             "sbh_chat_session \u2014 first-party, HttpOnly visitor session cookie set when you open chat, lasting up to 7 days. It connects your browser to your chat history. Closing the chat does not delete the session or stored messages.",
             "sbh_admin_session \u2014 first-party, HttpOnly staff authentication cookie lasting up to 8 hours. It is used for staff sign-in, not ordinary browsing.",
             "sbh-alerts:* — staff notification preferences, unread record references and acknowledgment timestamps stored in this browser profile. They do not contain message bodies, dates of birth or insurance identifiers. Desktop alerts are optional and require browser permission.",
-            "sbh-notice-dismissed \u2014 sessionStorage preference used after you dismiss the website notice; it lasts for the browser tab session.",
+            "The sbh_language cookie remembers your English or Spanish preference for one year. It contains no inquiry or chat information.",
             "Google Maps \u2014 optional external media. No map iframe is loaded until you accept optional media or use the explicit allow-and-load button. Once loaded, Google receives connection information and may use cookies under its own policy.",
             "Website fonts are hosted on this website; loading them does not send a request to Google Fonts."
           ]

@@ -1,3 +1,4 @@
+import { careStatus } from "../data/care";
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
 import {AvailabilityNote} from "./care-experience";
 import { T, useTranslate } from "./locale";
@@ -54,7 +55,7 @@ export function ProgramDetailPage({ program: baseProgram, }: {
           <aside className="rounded-xl border border-navy-900/10 bg-sand p-7 sm:p-8">
             <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-teal-600">
               <IconClock className="h-4 w-4"/>
-              <T>{copy("At a glance")}</T>
+              <T>{copy("A typical week")}</T>
             </p>
             <dl className="mt-5 space-y-4">
               <T>{program.typicalSchedule.map((row) => (<div key={row.label} className="border-b border-navy-900/10 pb-4 last:border-0 last:pb-0">
@@ -66,7 +67,7 @@ export function ProgramDetailPage({ program: baseProgram, }: {
                   </dd>
                 </div>))}</T>
             </dl>
-            <p className="mt-5 text-xs italic leading-relaxed text-navy-900/55">
+            <p className="mt-5 text-sm leading-relaxed text-navy-900/80">
               <T>{program.scheduleNote}</T>
             </p>
             <div className="mt-6 flex flex-col gap-3">
@@ -80,6 +81,19 @@ export function ProgramDetailPage({ program: baseProgram, }: {
               </ButtonLink>
             </div>
           </aside>
+        </Container>
+      </section>
+
+      <section className="program-next" aria-labelledby="changing-care">
+        <Container>
+          <div>
+            <h2 id="changing-care"><T>Moving between levels of care</T></h2>
+            <p><T>{program.transition}</T></p>
+          </div>
+          <div>
+            <h2><T>Getting to treatment</T></h2>
+            <p><T>{copy(careStatus.locations)}</T></p>
+          </div>
         </Container>
       </section>
 

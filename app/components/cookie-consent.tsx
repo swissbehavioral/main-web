@@ -1,5 +1,5 @@
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
-import { T, useTranslate } from "./locale";
+import { T, useTranslate, LocaleLink as Link } from "./locale";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { CONSENT_COOKIE, CONSENT_DAYS, parseCookiePreference } from "../lib/cookie-consent";
 const CookieContext = createContext({ externalMedia: false, openSettings: () => { }, allowMedia: () => { } });
@@ -45,10 +45,9 @@ export function CookieConsentProvider({ children, enabled }: {
     return <CookieContext.Provider value={{ externalMedia, openSettings: () => { setDraftMedia(externalMedia); setExpanded(true); setVisible(true); }, allowMedia: () => save(true) }}>
     <T>{children}</T>
     <T>{enabled && visible && <aside className="cookie-notice" aria-labelledby="cookie-title" aria-label={translate("Cookie choices")}>
-      <span className="cookie-eyebrow"><T>{"Your privacy, your choice"}</T></span>
-      <h2 id="cookie-title"><T>{"A little clarity about cookies."}</T></h2>
-      <p><T>{"We use essential storage for your preferences and services you request, such as chat. Optional Google Maps embeds stay off until you allow them. No advertising or analytics trackers are currently installed. "}</T><a href="/privacy#cookies"><T>{"Read our privacy & cookie policy"}</T></a><T>{"."}</T></p>
-      <T>{expanded && <div className="cookie-details"><p><strong><T>{"Essential \u2014 always active:"}</T></strong><T>{" cookie choices (180 days), chat session when opened (7 days), staff sign-in (8 hours), and the notice dismissal for this browser session."}</T></p><label><input type="checkbox" checked={draftMedia} onChange={event => setDraftMedia(event.target.checked)}/><T>{" Allow external media (Google Maps)"}</T></label><p><T>{"Google receives connection information when a map loads and may use its own cookies. Turning this off removes the embed; it cannot erase cookies Google already stored. Site fonts are hosted on this website."}</T></p></div>}</T>
+      <h2 id="cookie-title"><T>Cookie preferences</T></h2>
+      <p><T>Essential cookies support chat and your preferences. Google Maps stays off unless you allow it.</T>{" "}<Link to="/privacy#cookies"><T>Privacy &amp; cookies</T></Link></p>
+      <T>{expanded && <div className="cookie-details"><p><strong><T>{"Essential \u2014 always active:"}</T></strong><T>{" cookie choices (180 days), language preference (one year), chat session when opened (7 days) and staff sign-in (8 hours)."}</T></p><label><input type="checkbox" checked={draftMedia} onChange={event => setDraftMedia(event.target.checked)}/><T>{" Allow external media (Google Maps)"}</T></label><p><T>{"Google receives connection information when a map loads and may use its own cookies. Turning this off removes the embed; it cannot erase cookies Google already stored. Site fonts are hosted on this website."}</T></p></div>}</T>
       <T>{storageError && <p role="status"><T>{"Your browser blocked saving this choice. It applies for this visit; you may be asked again after reloading."}</T></p>}</T>
       <div className="cookie-actions"><button type="button" onClick={() => save(true)}><T>{"Accept optional"}</T></button><button type="button" onClick={() => save(false)}><T>{"Reject optional"}</T></button><T>{expanded ? <button type="button" onClick={() => save(draftMedia)}><T>{"Save preferences"}</T></button> : <button type="button" onClick={() => setExpanded(true)}><T>{"Manage preferences"}</T></button>}</T></div>
       <T>{storageError && <button type="button" onClick={() => setVisible(false)}><T>{"Continue with this choice"}</T></button>}</T>

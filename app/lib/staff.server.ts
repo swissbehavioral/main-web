@@ -16,8 +16,13 @@ export async function validateAssignee(id: string) {
   const staff = (await listStaff()).find(s => s.id === id && s.active && s.role !== "viewer");
   if (!staff) throw new Response("Select an active representative or manager.", { status: 400 });
 }
+export class StaffCreationCleanupError extends Error {}
 export async function createStaff(input: { name: string; email: string; password: string; role: StaffRole }) {
   const user = await getUsers().create({ userId: ID.unique(), email: input.email, password: input.password, name: input.name });
   try { await getUsers().updateLabels({ userId: user.$id, labels: [`sbh${input.role}`] }); }
-  catch (e) { await getUsers().delete({ userId: user.$id }); throw e; }
+  catch (e) {
+    try { await getUsers().delete({ userId: user.$id }); }
+    catch (cleanup) { if ((cleanup as { code?: number }).code !== 404) throw new StaffCreationCleanupError(); }
+    throw e;
+  }
 }

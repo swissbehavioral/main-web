@@ -1,10 +1,9 @@
 import {
   ArrowUpRightIcon,
-  BrainIcon,
   HandHeartIcon,
   IntersectIcon,
 } from "@phosphor-icons/react/ssr";
-import { treatmentAreas } from "../data/care";
+import { careOverview, detox, treatmentAreas } from "../data/care";
 import { CareMasthead } from "./care-masthead";
 import { AvailabilityNote } from "./care-experience";
 import { T, LocaleLink as Link, useTranslate } from "./locale";
@@ -14,7 +13,6 @@ import { Container } from "./ui/container";
 
 const treatmentVisuals = {
   "substance-use": { icon: HandHeartIcon, layout: "path" },
-  "primary-mental-health": { icon: BrainIcon, layout: "spread" },
   "co-occurring-conditions": { icon: IntersectIcon, layout: "paired" },
 } as const;
 
@@ -27,8 +25,8 @@ export function CarePage({ slug }: { slug?: string }) {
   const translate = useTranslate();
   const visual = area ? treatmentVisuals[area.slug] : undefined;
   const title = heading.title ?? area?.title ?? "What We Treat";
-  const eyebrow = heading.eyebrow ?? (area ? "What We Treat" : "Personalized mental health & substance use care");
-  const intro = heading.intro ?? area?.summary ?? "A deliberately small setting, individual attention and care shaped around the person.";
+  const eyebrow = heading.eyebrow ?? (area ? "What We Treat" : careOverview.eyebrow);
+  const intro = heading.intro ?? area?.summary ?? careOverview.summary;
 
   return (
     <main id="main-content" className="care-editorial">
@@ -66,6 +64,11 @@ export function CarePage({ slug }: { slug?: string }) {
                     : <span className="care-chapter-marker" aria-hidden="true" />}
                   <h2><T>{sectionTitle}</T></h2>
                   <p><T>{body}</T></p>
+                  {area.slug === "substance-use" && index === 1 && (
+                    <Link className="detox-inline-link" to={detox.path}>
+                      <T>{detox.label}</T><ArrowUpRightIcon size={16} aria-hidden="true" />
+                    </Link>
+                  )}
                 </section>
               ))}
             </div>
@@ -74,7 +77,7 @@ export function CarePage({ slug }: { slug?: string }) {
           <section id="care-explore" className="care-editorial-directory" aria-labelledby="care-directory-heading">
             <div className="care-section-heading">
               <h2 id="care-directory-heading"><T>Care starts with what you need.</T></h2>
-              <p><T>Mental health, substance use, or both. A substance use diagnosis is not required to ask about individual mental health care.</T></p>
+              <p><T>{careOverview.intro}</T></p>
             </div>
             <div className="care-editorial-cards">
               {areas.map((item) => {
@@ -107,7 +110,7 @@ export function CarePage({ slug }: { slug?: string }) {
             <ButtonLink to="/speak-with-admissions"><T>Speak with admissions</T></ButtonLink>
             <Link to="/treatment"><T>Understand levels of care</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
             <Link to="/team"><T>Meet our team</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
-            <Link to={area?.slug === "primary-mental-health" || area?.slug === "co-occurring-conditions" ? "/faq#mental-health" : "/faq#treatment"}><T>Questions about this care</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
+            <Link to={area?.slug === "co-occurring-conditions" ? "/faq#continuing-care" : "/faq#treatment"}><T>Questions about this care</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
             <Link to="/support-beyond-treatment"><T>Support Beyond Treatment</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
           </div>
         </section>

@@ -1,4 +1,6 @@
-import { ChatsCircleIcon, EnvelopeSimpleIcon, PhoneCallIcon, ShieldCheckIcon } from "@phosphor-icons/react/ssr";
+import { photos } from "../../data/facility-photos";
+import { FacilityImage } from "../facility-image";
+import { ChatsCircleIcon, EnvelopeSimpleIcon, ShieldCheckIcon } from "@phosphor-icons/react/ssr";
 import { admissionsContactPage as base } from "../../data/utility-pages";
 import { site } from "../../data/site";
 import { openLiveChat } from "../live-chat";
@@ -21,7 +23,7 @@ export default function SpeakWithAdmissions({ preview = false }: { preview?: boo
         </header>
         <div className="admissions-contact-options">
           <a href={site.phone.href} className="admissions-contact-option admissions-contact-call">
-            <PhoneCallIcon size={34} weight="duotone" aria-hidden="true" />
+            <FacilityImage photo={photos.admissions} className="admissions-contact-photo" sizes="(max-width: 600px) 25vw, 140px" />
             <div><h2><T>{copy.options.call}</T></h2><p>{site.phone.display}</p></div>
             <span aria-hidden="true">↗</span>
           </a>
@@ -33,7 +35,7 @@ export default function SpeakWithAdmissions({ preview = false }: { preview?: boo
             </span>
             <span aria-hidden="true">↗</span>
           </button>
-          <Link to="/contact" className="admissions-contact-option">
+          <Link to="/contact#general-inquiry" className="admissions-contact-option">
             <EnvelopeSimpleIcon size={34} weight="duotone" aria-hidden="true" />
             <div><h2><T>{copy.options.inquiry}</T></h2><p><T>{copy.options.inquiryDetail}</T></p></div>
             <span aria-hidden="true">↗</span>

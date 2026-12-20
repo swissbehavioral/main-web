@@ -1,3 +1,5 @@
+import { photos } from "../../data/facility-photos";
+import { FacilityImage } from "../facility-image";
 import {CareEntryLinks,CoverageScope} from "../care-experience";
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
 import { T, useTranslate } from "../locale";
@@ -32,6 +34,7 @@ export default function Contact() {
             <h2 id="location-heading" className="font-display text-2xl font-semibold sm:text-3xl">
               <T>{copy("Find us")}</T>
             </h2>
+            <FacilityImage photo={photos.entrance} className="directions-photo" sizes="(max-width: 1023px) 94vw, 36vw" />
             <p className="mt-4 flex items-start gap-3 text-sm leading-relaxed text-navy-900/75 sm:text-base">
               <IconMapPin className="mt-0.5 h-5 w-5 shrink-0 text-teal-600"/>
               <T>{site.address.full}</T>

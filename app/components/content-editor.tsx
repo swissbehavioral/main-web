@@ -1,34 +1,52 @@
 import { safeArticleUrl } from "../lib/article-links";
+import { contentPendingMessage, contentSaveMessage, isContentEditField } from "../lib/content-feedback";
+import { useUnsavedChanges } from "../lib/use-unsaved-changes";
+import { contentPreviewUrl, sanitizeLibrarySearch } from "../lib/admin-navigation";
 import { designedPageIds, pageBlockLimit } from "../lib/page-copy";
 import { pageSeeds } from "../data/content-seeds";
-import { pageEditorSections, pageFieldLabel } from "../lib/page-editor-sections";
-import { team } from "../data/team";
+import { callSectionLabel, galleryFieldPhoto, pageEditorSections, pageFieldLabel, savedPreviewAnchor } from "../lib/page-editor-sections";
+import { hasStaffProfile, team } from "../data/team";
 import { useRef, useState } from "react";
-import { Form, Link, useNavigation, useSearchParams } from "react-router";
+import { Form, Link, useLocation, useNavigation, useOutletContext, useSearchParams } from "react-router";
 import type { ContentRecord, ContentBlock } from "../lib/content.types";
 import { BLOCK_TYPES, blockLabels } from "../lib/content.types";
 import { ContentBlocks } from "./content-blocks";
 export function ContentEditor({
   record,
+  staffId,
   errors = [],
+  sessionExpired = false,
+  conflict = false,
   saved = false,
+  savedAction = null,
 }: {
   record: ContentRecord;
+  staffId: string;
   errors?: string[];
+  sessionExpired?: boolean;
+  conflict?: boolean;
   saved?: boolean;
+  savedAction?: string | null;
 }) {
   const [invalidMessage,setInvalidMessage]=useState("");
   const [editorView,setEditorView] = useState("write");
   const [blockQuery, setBlockQuery] = useState("");
   const [linkTarget, setLinkTarget] = useState<number | null>(null), [linkLabel,setLinkLabel] = useState(""), [linkUrl,setLinkUrl] = useState(""), [linkError,setLinkError]=useState("");
   const [seoTitle,setSeoTitle]=useState(record.draft.seoTitle || ""), [seoDescription,setSeoDescription]=useState(record.draft.metaDescription || ""), [slug,setSlug]=useState(record.path.replace("/resources/", ""));
+  const [title, setTitle] = useState(record.draft.title || ""), [summary, setSummary] = useState(record.draft.summary || "");
   const fixedLayout = designedPageIds.has(record.id);
   const seed = fixedLayout ? pageSeeds.find(page => page.id === record.id) : undefined;
   const sections = fixedLayout ? pageEditorSections(record.id) : [];
   const [params] = useSearchParams();
+  const location = useLocation();
+  const workspace = useOutletContext<{ sessionExpired: boolean } | undefined>();
   const [sectionId, setSectionId] = useState(params.get("section") || "");
   const selectedSection = sections.find(section => section.id === sectionId) ?? sections[0];
-  const profile = record.id === "page-team" && team.members.find(member => member.verified && member.id === selectedSection?.id);
+  const profile = record.id === "page-team" && team.members.find(member => hasStaffProfile(member) && member.id === selectedSection?.id);
+  const editingSteps = selectedSection?.label === callSectionLabel;
+  const previewAnchor = savedPreviewAnchor(record.id, selectedSection?.id);
+  const previewUrl = contentPreviewUrl(record.id, selectedSection?.id, params.get("library") || "", profile ? profile.id : undefined)
+    + (previewAnchor ? "#" + previewAnchor : "");
   const query = blockQuery.trim().toLowerCase();
   const [blocks, setBlocks] = useState<ContentBlock[]>(
       record.draft.body.map((block, index) =>
@@ -39,8 +57,16 @@ export function ContentEditor({
     ),
     [preview, setPreview] = useState(false),
     [dirty, setDirty] = useState(false);
-  const busy = useNavigation().state !== "idle";
+  const navigation = useNavigation();
+  const blockKeys = useRef(record.draft.body.map((_, index) => index));
+  const nextBlockKey = useRef(record.draft.body.length);
+  const [blockAnnouncement, setBlockAnnouncement] = useState("");
+  const [removedBlock, setRemovedBlock] = useState<{ block: ContentBlock; key: number; index: number } | null>(null);
+  const busy = navigation.state !== "idle";
+  const pendingIntent = navigation.formMethod === "POST" ? navigation.formData?.get("intent") : null;
+  useUnsavedChanges(dirty || (linkTarget !== null && !!(linkLabel.trim() || linkUrl.trim())));
   const form = useRef<HTMLFormElement>(null);
+  const focusingInvalid = useRef(false);
   function update(index: number, patch: Partial<ContentBlock>) {
     setDirty(true);
     setBlocks((items) =>
@@ -49,10 +75,18 @@ export function ContentEditor({
   }
   function move(index: number, offset: number) {
     setDirty(true);
+    const key = blockKeys.current[index];
+    [blockKeys.current[index], blockKeys.current[index + offset]] = [blockKeys.current[index + offset], blockKeys.current[index]];
+    setBlockAnnouncement(`Block moved to position ${index + offset + 1} of ${blocks.length}.`);
     setBlocks((items) => {
       const next = [...items];
       [next[index], next[index + offset]] = [next[index + offset], next[index]];
       return next;
+    });
+    requestAnimationFrame(() => {
+      const block = form.current?.querySelector<HTMLElement>(`[data-block-key="${key}"]`);
+      const direction = offset < 0 ? "up" : "down";
+      (block?.querySelector<HTMLButtonElement>(`[data-move="${direction}"]:not(:disabled)`) ?? block?.querySelector<HTMLElement>("summary"))?.focus();
     });
   }
   const matchingFields = blocks.flatMap((block, index) => {
@@ -83,36 +117,39 @@ export function ContentEditor({
             <button
               className="admin-button secondary"
               type="button"
-              onClick={() => setPreview(!preview)}
+              aria-expanded={preview}
+              aria-controls={preview ? "current-block-preview" : undefined}
+              onClick={() => { if (!preview) setEditorView("write"); setPreview(!preview); }}
             >
               {preview ? "Hide block preview" : "Preview current blocks"}
             </button>
           )}
           {record.updatedAt !== "new" && (
             <Link
-              to={`/admin/content/${record.id}/preview${profile ? `?member=${profile.id}` : ""}`}
+              to={previewUrl}
               target="_blank"
               rel="noreferrer"
             >
-              Preview saved draft ↗
+              Preview saved draft <span className="sr-only">(opens in a new tab)</span>↗
             </Link>
           )}
         </div>
       </div>
       {invalidMessage && <p role="alert" className="management-error">{invalidMessage}</p>}
+      {pendingIntent && <p role="status" className="management-help">{contentPendingMessage(pendingIntent)}</p>}
+      {dirty && record.updatedAt !== "new" && <p className="management-help">The saved draft preview does not include your unsaved changes.</p>}
       {errors.length > 0 && (
         <div role="alert" className="management-error">
           {errors.map((e) => (
-            <p key={e}>{e}</p>
+            <p key={e}>{sessionExpired && workspace?.sessionExpired ? "Your changes were not saved. Your edits are still here." : e}</p>
           ))}
+          {sessionExpired && !workspace?.sessionExpired && <p><Link to={`/admin/login?redirectTo=${encodeURIComponent(location.pathname + location.search)}`}>Sign in again</Link></p>}
+          {conflict && record.updatedAt !== "new" && <p><Link to={previewUrl} target="_blank" rel="noopener noreferrer">Review the latest saved draft in a new tab ↗<span className="sr-only"> (opens in a new tab)</span></Link></p>}
         </div>
       )}
       {saved && !dirty && (
         <p role="status" className="management-success">
-          Changes saved.{" "}
-          {record.published
-            ? "The public site uses the last published version."
-            : "This article is private until published."}
+          {contentSaveMessage(savedAction, !!record.published)}
         </p>
       )}
       <nav className="editor-workflow" aria-label="Editor sections"><button type="button" aria-pressed={editorView==="write"} onClick={()=>setEditorView("write")}>{record.kind==="post"?"Write article":"Page text"}</button><button type="button" aria-pressed={editorView==="settings"} onClick={()=>setEditorView("settings")}>{record.kind==="post"?"Article details & SEO":"Search settings"}</button></nav>
@@ -120,21 +157,42 @@ export function ContentEditor({
         method="post"
         ref={form}
         className="cms-editor"
+        aria-busy={busy}
+        onSubmit={event => {
+          if (linkTarget !== null) {
+            event.preventDefault();
+            setEditorView("write");
+            setInvalidMessage("Add or cancel the pending link before saving or publishing.");
+            requestAnimationFrame(() => {
+              const field = form.current?.querySelector<HTMLInputElement>(".cms-link-controls input");
+              const panel = field?.closest("details");
+              if (panel) panel.open = true;
+              field?.focus();
+            });
+          }
+        }}
         onInvalidCapture={(event) => {
           event.preventDefault();
-          const field = event.target as HTMLElement;
+          if (focusingInvalid.current) return;
+          focusingInvalid.current = true;
+          const field = event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
           const panel = field.closest("details");
           if (panel) panel.open = true;
           setEditorView(field.closest(".cms-edit-details") ? "settings" : "write");
-          setInvalidMessage("Complete the required fields before saving or publishing.");
+          setInvalidMessage(field.validationMessage || "Check the highlighted field before saving or publishing.");
+          requestAnimationFrame(() => {
+            field.focus();
+            focusingInvalid.current = false;
+          });
         }}
-        onChange={() => {setDirty(true);setInvalidMessage("");}}
-        onSubmit={() => setDirty(false)}
+        onChange={event => {if (isContentEditField((event.target as Element).getAttribute("name") || "")) setDirty(true);setInvalidMessage("");}}
       >
         <input type="hidden" name="editorSection" value={selectedSection?.id ?? ""} />
+        <input type="hidden" name="library" value={sanitizeLibrarySearch(params.get("library") || "")} />
         <input type="hidden" name="revision" value={record.updatedAt} />
+        <input type="hidden" name="staffId" value={staffId} />
         <input type="hidden" name="body" value={JSON.stringify(blocks)} />
-        <div className="cms-editor-main">
+        <div className="cms-editor-main" inert={busy}>
           <div hidden={editorView!=="write"}>
           <details className="cms-page-intro" open={!fixedLayout}>
             <summary>{fixedLayout ? "Page title & introduction" : "Article title & introduction"}</summary>
@@ -145,8 +203,10 @@ export function ContentEditor({
                 name="title"
                 required
                 maxLength={180}
-                defaultValue={record.draft.title}
+                aria-describedby="content-title-count"
+                value={title} onChange={event => setTitle(event.target.value)}
               />
+              <small id="content-title-count">{title.length} / 180 characters</small>
             </label>
             <label>
               Introduction / excerpt
@@ -154,8 +214,10 @@ export function ContentEditor({
                 name="summary"
                 rows={3}
                 maxLength={1000}
-                defaultValue={record.draft.summary}
+                aria-describedby="content-summary-count"
+                value={summary} onChange={event => setSummary(event.target.value)}
               />
+              <small id="content-summary-count">{summary.length} / 1,000 characters</small>
             </label>
             <div className="cms-fields">
               <label>
@@ -173,10 +235,11 @@ export function ContentEditor({
                     name="slug"
                     required
                     pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                    aria-describedby="article-slug-help"
                     value={slug} onChange={e=>setSlug(e.target.value)}
                     readOnly={!!record.published}
                   />
-                  <small>
+                  <small id="article-slug-help">
                     Lowercase words separated by hyphens. Published URLs are
                     protected.
                   </small>
@@ -207,21 +270,45 @@ export function ContentEditor({
                 <span>{matchingFields.length} {matchingFields.length === 1 ? "field" : "fields"}</span>
               </div>
               {matchingFields.length === 0 && <p className="management-empty">No matching text. Try a different search.</p>}
-              {matchingFields.map(({ block, original, label, section, index }) => {
-                const limit = pageBlockLimit(original, record.draft.body[index]);
-                return (
-                  <div className="cms-section-field" key={block.slot ?? index}>
-                    <label htmlFor={`page-field-${index}`}>{query && section ? `${section.label} · ` : ""}{label}</label>
-                    <textarea id={`page-field-${index}`} value={block.text} maxLength={limit}
-                      rows={limit <= 240 ? 2 : 4} onChange={event => update(index, { text: event.target.value })} />
-                    <small>{original.text.includes("\n") ? `Keep ${original.text.split("\n").length} lines · ` : ""}{block.text.length} / {limit}</small>
-                  </div>
-                );
-              })}
+              <div className={!query && editingSteps ? "cms-step-pairs" : undefined}>
+                {matchingFields.map(({ block, original, label, section, index }) => {
+                  const limit = pageBlockLimit(original, record.draft.body[index]);
+                  const photo = galleryFieldPhoto(record.id, index);
+                  return (
+                    <div className={photo ? "cms-section-field cms-photo-field" : "cms-section-field"} key={block.slot ?? index}>
+                      {photo && (
+                        <img src={photo.src} srcSet={photo.srcSet} sizes="(max-width: 600px) 92px, 148px"
+                          width={photo.width} height={photo.height} loading="lazy" decoding="async"
+                          alt={original.text} />
+                      )}
+                      <label htmlFor={`page-field-${index}`}>{query && section ? `${section.label} · ` : ""}{label}</label>
+                      <textarea id={`page-field-${index}`} value={block.text} maxLength={limit}
+                        rows={photo ? 3 : limit <= 240 ? 2 : 4}
+                        aria-describedby={`page-limit-${index}`}
+                        onChange={event => update(index, { text: event.target.value })} />
+                      <small id={`page-limit-${index}`}>{original.text.includes("\n") ? `Keep ${original.text.split("\n").length} lines · ` : ""}{block.text.length} / {limit}</small>
+                    </div>
+                  );
+                })}
+              </div>
             </section>
-          ) : <div className="management-heading"><h3>Content blocks</h3><span>{blocks.length} / 80</span></div>}
+          ) : <div className="management-heading"><h3>Content blocks</h3><span>{blocks.length} / 80 blocks</span></div>}
+          {!fixedLayout && <p className="sr-only" role="status" aria-live="polite">{blockAnnouncement}</p>}
+          {!fixedLayout && removedBlock && <div className="management-help" role="status">
+            <span>Block removed. You can restore the most recently removed block before leaving this editor.</span>{" "}
+            <button type="button" className="admin-button secondary" disabled={busy || linkTarget !== null || blocks.length >= 80} onClick={() => {
+              const index = Math.min(removedBlock.index, blocks.length);
+              blockKeys.current.splice(index, 0, removedBlock.key);
+              setBlocks(items => [...items.slice(0, index), removedBlock.block, ...items.slice(index)]);
+              setBlockAnnouncement(`Block restored at position ${index + 1} of ${blocks.length + 1}.`);
+              setRemovedBlock(null);
+              requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`[data-block-key="${removedBlock.key}"] summary`)?.focus());
+            }}>Undo removal</button>
+            {blocks.length >= 80 && <span> The article is at the 80-block limit.</span>}
+            {linkTarget !== null && <span> Finish or cancel the pending link first.</span>}
+          </div>}
           {!fixedLayout && blocks.map((block, index) => (
-            <details className="cms-block" key={index} open>
+            <details className="cms-block" key={blockKeys.current[index]} data-block-key={blockKeys.current[index]} open>
               <summary className="cms-block-summary"><span>{String(index+1).padStart(2,"0")} · {blockLabels[block.type]}</span><strong>{block.text.slice(0,100) || "Empty block"}</strong></summary>
               <div className="cms-block-toolbar">
                 <label>
@@ -246,16 +333,18 @@ export function ContentEditor({
                 {!fixedLayout && <div>
                   <button
                     type="button"
+                    data-move="up"
                     aria-label={`Move block ${index + 1} up`}
-                    disabled={fixedLayout || index === 0}
+                    disabled={fixedLayout || linkTarget !== null || index === 0}
                     onClick={() => move(index, -1)}
                   >
                     ↑
                   </button>
                   <button
                     type="button"
+                    data-move="down"
                     aria-label={`Move block ${index + 1} down`}
-                    disabled={fixedLayout || index === blocks.length - 1}
+                    disabled={fixedLayout || linkTarget !== null || index === blocks.length - 1}
                     onClick={() => move(index, 1)}
                   >
                     ↓
@@ -263,18 +352,28 @@ export function ContentEditor({
                   <button
                     type="button"
                     aria-label={`Remove block ${index + 1}`}
-                    disabled={fixedLayout}
+                    disabled={fixedLayout || linkTarget !== null}
                     onClick={() => {
+                      if (block.text.trim() && !window.confirm("Remove this content block?")) return;
                       setDirty(true);
+                      const nextKey = blockKeys.current[index + 1] ?? blockKeys.current[index - 1];
+                      setRemovedBlock({ block, key: blockKeys.current[index], index });
+                      blockKeys.current.splice(index, 1);
+                      setBlockAnnouncement(`Block ${index + 1} removed. ${blocks.length - 1} blocks remain.`);
                       setBlocks((items) => items.filter((_, i) => i !== index));
+                      requestAnimationFrame(() => {
+                        const target = nextKey === undefined ? form.current?.querySelector<HTMLElement>(".cms-add-block") : form.current?.querySelector<HTMLElement>(`[data-block-key="${nextKey}"] summary`);
+                        target?.focus();
+                      });
                     }}
                   >
                     Remove
                   </button>
                 </div>}
               </div>
-              {!fixedLayout && <button className="admin-button secondary" type="button" onClick={()=>{setLinkTarget(index);setLinkError("");}}>Insert a link</button>}
-              {linkTarget===index && <div className="cms-link-controls"><label>Link text<input value={linkLabel} onChange={e=>setLinkLabel(e.target.value)} /></label><label>Destination URL<input type="url" value={linkUrl} onChange={e=>setLinkUrl(e.target.value)} placeholder="https://…" /></label><button type="button" className="admin-button secondary" onClick={()=>{const url=safeArticleUrl(linkUrl.trim());if(!url || !linkLabel.trim() || /[\[\]\n]/.test(linkLabel) || /[()\s]/.test(url)){setLinkError("Enter link text and a valid website URL.");return;}update(index,{text:`${block.text} [${linkLabel.trim()}](${url})`});setLinkTarget(null);setLinkLabel("");setLinkUrl("");}}>Add link</button><button type="button" onClick={()=>setLinkTarget(null)}>Cancel</button>{linkError&&<p role="alert">{linkError}</p>}</div>}
+              {!fixedLayout && <button className="admin-button secondary" type="button" disabled={linkTarget !== null} onClick={()=>{setLinkTarget(index);setLinkError("");}}>Insert a link</button>}
+              {linkTarget===index && <p className="management-help">Add or cancel this link before moving or removing blocks, saving, or publishing.</p>}
+              {linkTarget===index && <div className="cms-link-controls"><label>Link text<input aria-invalid={!!linkError} aria-describedby={linkError ? "link-error" : undefined} value={linkLabel} onChange={e=>{setLinkLabel(e.target.value);setLinkError("");}} /></label><label>Destination URL<input aria-invalid={!!linkError} aria-describedby={linkError ? "link-error" : undefined} type="text" inputMode="url" value={linkUrl} onChange={e=>{setLinkUrl(e.target.value);setLinkError("");}} placeholder="https://… or /page" /></label><button type="button" className="admin-button secondary" onClick={()=>{const url=safeArticleUrl(linkUrl.trim());if(!url || !linkLabel.trim() || /[\[\]\n]/.test(linkLabel) || /[()\s]/.test(url)){setLinkError("Enter link text and a valid website URL or page path.");return;}update(index,{text:`${block.text} [${linkLabel.trim()}](${url})`});setLinkTarget(null);setInvalidMessage("");setLinkLabel("");setLinkUrl("");}}>Add link</button><button type="button" onClick={()=>{setLinkTarget(null);setInvalidMessage("");setLinkLabel("");setLinkUrl("");setLinkError("");}}>Cancel</button>{linkError&&<p id="link-error" role="alert">{linkError}</p>}</div>}
               <label className="sr-only" htmlFor={`block-${index}`}>
                 Block {index + 1} text
               </label>
@@ -298,13 +397,18 @@ export function ContentEditor({
             disabled={fixedLayout || blocks.length >= 80}
             onClick={() => {
               setDirty(true);
+              const key = nextBlockKey.current++;
+              blockKeys.current.push(key);
+              setBlockAnnouncement(`Block ${blocks.length + 1} added.`);
               setBlocks((items) => [...items, { type: "paragraph", text: "" }]);
+              requestAnimationFrame(() => form.current?.querySelector<HTMLTextAreaElement>(`[data-block-key="${key}"] textarea`)?.focus());
             }}
           >
             + Add content block
           </button>}
+          {!fixedLayout && blocks.length >= 80 && <p className="management-help">This article has reached the limit of 80 content blocks.</p>}
           {preview && (
-            <section className="management-card cms-live-preview">
+            <section id="current-block-preview" className="management-card cms-live-preview">
               <h3>Current block preview</h3>
               <p className="management-help">
                 This preview renders your unsaved blocks. Use “Preview saved
@@ -379,21 +483,25 @@ export function ContentEditor({
           )}
           <section className="management-card management-form seo-settings">
             <h3>Search & sharing</h3>
-            <label>SEO title<input name="seoTitle" maxLength={180} value={seoTitle} onChange={e=>setSeoTitle(e.target.value)} placeholder={record.draft.title || "Article title"} /></label>
-            <div className="search-result-preview"><small>swissbehavioralhealth.com{record.kind==="post"?`/resources/${slug}`:record.path}</small><strong>{seoTitle || record.draft.title || "Article title"}</strong><p>{seoDescription || record.draft.summary || "Add a search description."}</p></div>
+            <p id="seo-fallback-help" className="management-help">Leave these fields blank to use the {record.kind === "post" ? "article" : "page"} title and introduction.</p>
+            <label>SEO title<input name="seoTitle" maxLength={180} value={seoTitle} onChange={e=>setSeoTitle(e.target.value)} placeholder={title || "Article title"} aria-describedby="seo-fallback-help seo-title-count" /><small id="seo-title-count">{seoTitle.length} / 180 characters</small></label>
+            <p className="management-help">Search preview; search engines may display it differently.</p>
+            <div className="search-result-preview" role="group" aria-label="Search result preview"><small>www.swissbehavioralhealth.com{record.kind==="post"?`/resources/${slug}`:record.path}</small><strong>{seoTitle || (title ? `${title} | Swiss Behavioral Health` : "Article title")}</strong><p>{seoDescription || summary || "Add a search description."}</p></div>
             <label>
               SEO description
               <textarea
                 name="metaDescription"
                 maxLength={300}
                 rows={4}
+                aria-describedby="seo-fallback-help seo-description-count"
                 value={seoDescription} onChange={e=>setSeoDescription(e.target.value)}
               />
+              <small id="seo-description-count">{seoDescription.length} / 300 characters</small>
             </label>
           </section>
           </div>
         </div>
-        <aside className="cms-settings">
+        <aside className="cms-settings" inert={busy}>
           <section className="management-card management-form">
             <h3>Publishing</h3>
             <p className="management-help">
@@ -410,7 +518,7 @@ export function ContentEditor({
               value="save"
               disabled={busy}
             >
-              {busy ? "Saving…" : "Save draft"}
+              {pendingIntent === "save" ? "Saving…" : "Save draft"}
             </button>
             <label className="check-label">
               <input type="checkbox" name="confirmPublish" />I have reviewed
@@ -422,8 +530,9 @@ export function ContentEditor({
               value="publish"
               disabled={busy || record.archived}
             >
-              Publish changes
+              {pendingIntent === "publish" ? "Publishing…" : "Publish changes"}
             </button>
+            {record.archived && <p className="management-help">Restore this article before publishing changes.</p>}
             {record.kind === "post" && record.updatedAt !== "new" && (
               <>
                 <label className="check-label">
@@ -437,7 +546,7 @@ export function ContentEditor({
                     className="admin-button secondary"
                     disabled={busy}
                   >
-                    Unpublish article
+                    {pendingIntent === "unpublish" ? "Unpublishing…" : "Unpublish article"}
                   </button>
                 )}
                 <button
@@ -446,7 +555,7 @@ export function ContentEditor({
                   className="admin-button secondary"
                   disabled={busy}
                 >
-                  {record.archived ? "Restore article" : "Archive article"}
+                  {pendingIntent === "restore" ? "Restoring…" : pendingIntent === "archive" ? "Archiving…" : record.archived ? "Restore article" : "Archive article"}
                 </button>
               </>
             )}

@@ -14,6 +14,12 @@ import {
 import { contentSeeds } from "../data/content-seeds";
 import type { ContentDocument, ContentRecord } from "./content.types";
 const collectionId = "content";
+// Retain stored drafts without exposing withdrawn pages through lookups or the sitemap.
+const withdrawn = new Map([
+  ["page-additional-program", "/treatment/additional-program"],
+  ["page-area-primary-mental-health", "/what-we-treat/primary-mental-health"],
+]);
+const withdrawnPaths = new Set(withdrawn.values());
 const localFile = path.join(
   process.env.CONTENT_DIR || path.join(process.cwd(), "storage"),
   "content.json",
@@ -79,12 +85,12 @@ export async function listContentRecords(): Promise<ContentRecord[]> {
   } else stored = await readLocal();
   const records = new Map(contentSeeds.map((s) => [s.id, seedRecord(s)]));
   for (const record of stored) records.set(record.id, record);
-  return [...records.values()].filter(record => record.id !== "page-additional-program");
+  return [...records.values()].filter(record => !withdrawn.has(record.id) && !withdrawnPaths.has(record.path));
 }
 export async function getContentRecord(
   id: string,
 ): Promise<ContentRecord | undefined> {
-  if (id === "page-additional-program") return undefined;
+  if (withdrawn.has(id)) return undefined;
   if (isAppwriteConfigured()) {
     try {
       return decode(
@@ -107,7 +113,7 @@ export async function getContentRecord(
 async function readPublishedContent(
   urlPath: string,
 ): Promise<ContentDocument | undefined> {
-  if (urlPath === "/treatment/additional-program") return undefined;
+  if (withdrawnPaths.has(urlPath)) return undefined;
   const seed = contentSeeds.find((s) => s.path === urlPath);
   if (seed) {
     const record = await getContentRecord(seed.id);
@@ -126,7 +132,7 @@ const publishedPageCache = new Map<string, ContentDocument>();
 export async function getPublishedContent(
   urlPath: string,
 ): Promise<ContentDocument | undefined> {
-  if (urlPath === "/treatment/additional-program") return undefined;
+  if (withdrawnPaths.has(urlPath)) return undefined;
   const seed = contentSeeds.find(
     (doc) => doc.path === urlPath && doc.kind === "page",
   );

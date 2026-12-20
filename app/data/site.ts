@@ -1,3 +1,4 @@
+import { careStatus, detox } from "./care";
 import { navigationPanels } from "./navigation";
 /**
  * Swiss Behavioral Health — content hub.
@@ -10,7 +11,7 @@ import { navigationPanels } from "./navigation";
 export const site = {
   name: "Swiss Behavioral Health",
   shortName: "SBH",
-  descriptor: "Personalized Mental Health & Substance Use Care in Oldsmar, FL",
+  descriptor: "Personalized Substance Use Treatment for Adults in Oldsmar, FL",
   region: "Tampa Bay",
   tagline: "Small by Design. Personal by Nature.",
   phone: {
@@ -39,7 +40,7 @@ export const site = {
 
 export const notice = {
   label: "Notice",
-  text: "Licensing in progress — ask about current services",
+  text: careStatus.notice,
 } as const;
 
 export interface NavChild {
@@ -72,7 +73,10 @@ export const navItems: NavItem[] = [
 
 /** Footer sitemap — every public page, for navigation and internal linking. */
 export const footerNav: { title: string; links: NavChild[] }[] = [
- {title:"What We Treat",links:[{label:"Substance Use",to:"/what-we-treat/substance-use"},{label:"Primary Mental Health",to:"/what-we-treat/primary-mental-health"},{label:"Co-Occurring Conditions",to:"/what-we-treat/co-occurring-conditions"}]},
+  {
+    title: navigationPanels.care.label,
+    links: navigationPanels.care.cards.map(({ title, to }) => ({ label: title, to })),
+  },
   {
     title: "Facility",
     links: [
@@ -87,6 +91,7 @@ export const footerNav: { title: string; links: NavChild[] }[] = [
     title: "Levels of Care",
     links: [
       { label: "Programs Overview", to: "/treatment" },
+      { label: detox.label, to: detox.path },
       { label: "Partial Hospitalization (PHP)", to: "/treatment/php" },
       { label: "Intensive Outpatient (IOP)", to: "/treatment/iop" },
       { label: "Outpatient (OP)", to: "/treatment/op" },
@@ -110,7 +115,7 @@ export const hero = {
   headlineTop: "Small by Design.",
   headlineAccent: "Personal by Nature.",
   body:
-    "An intentionally small behavioral health program offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging beside Philippe Park in Safety Harbor, Florida. A personal approach to primary mental health, substance use and co-occurring concerns.",
+    "An intentionally small behavioral health program offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging beside Philippe Park in Safety Harbor, Florida. Personalized substance use treatment for adults, including those with co-occurring mental health concerns.",
   primaryCta: { label: "Speak With Admissions", to: "/speak-with-admissions" },
   secondaryCta: { label: "Verify Insurance", to: "/verify-insurance" },
   facts: [
@@ -230,6 +235,7 @@ export const therapies = {
 export const families = {
   eyebrow: "For Families",
   heading: "Recovery Rarely Happens in Isolation.",
+  conversation: "Choose a quiet moment and start with what you’ve noticed. You might ask, “Would you like me to sit with you while you call?” Then give your loved one time to answer.",
   body: "Where clinically appropriate, family participation, with appropriate consent, may include therapy, education, communication, and guidance intended to help loved ones understand recovery and support healthy boundaries.",
   cta: { label: "Speak With Admissions", to: "/speak-with-admissions" },
 } as const;
@@ -242,41 +248,41 @@ export const insurance = {
 
 export const admissions = {
   eyebrow: "Admissions",
-  heading: "Taking the First Step",
+  heading: "What Happens When You Call",
   intro:
-    "Beginning treatment should feel clear, confidential, and personal from the first conversation.",
+    "You can call for yourself or a loved one. We’ll listen, answer your questions and talk through what to do next.",
   steps: [
     {
       number: "01",
-      title: "Contact SBH",
-      body: "Request a confidential conversation with the Admissions team.",
+      title: "Tell us what’s happening",
+      body: "In a confidential conversation, share what you’re concerned about and what kind of support you’re looking for.",
     },
     {
       number: "02",
-      title: "Initial Conversation",
-      body: "Discuss current needs and whether SBH may be an appropriate fit.",
+      title: "Discuss whether detox is needed first",
+      body: "If detox may be needed, we can help connect you with a detox partner for evaluation and care.",
     },
     {
       number: "03",
-      title: "Insurance or Payment",
-      body: "Review verification or payment options when applicable.",
+      title: "Review insurance or payment",
+      body: "We can help you check your benefits and discuss payment options.",
     },
     {
       number: "04",
-      title: "Determine Next Steps",
-      body: "Identify the appropriate level of care and recommended next step.",
+      title: "Find the right level of care",
+      body: "An assessment helps determine whether PHP, IOP or outpatient care fits your needs.",
     },
     {
       number: "05",
-      title: "Coordinate Start",
-      body: "Coordinate the beginning of services when SBH is appropriate.",
+      title: "Plan your start",
+      body: "If SBH is a clinical fit, we’ll discuss your schedule, where to go and whether separate supportive lodging is appropriate.",
     },
   ],
   callout: {
     title: "Ready to talk?",
     body: "Call or send a general inquiry.",
     primaryCta: { label: "Call Admissions", href: "tel:+16562323504" },
-    secondaryCta: { label: "Send a General Inquiry", to: "/contact" },
+    secondaryCta: { label: "Send a General Inquiry", to: "/contact#general-inquiry" },
   },
 } as const;
 
@@ -317,10 +323,14 @@ export const footer = {
 } as const;
 
 export const pageMeta = {
+  "detox-coordination": {
+    title: "Detox Coordination Before Treatment | Swiss Behavioral Health",
+    description: "Admissions can connect you with a detox partner for evaluation and care, then help plan your next steps at Swiss Behavioral Health with your permission.",
+  },
   home: {
     title: "Swiss Behavioral Health · Small by Design. Personal by Nature.",
     description:
-      "Personalized primary mental health, substance use and co-occurring care in Oldsmar, Florida, with separate supportive lodging in Safety Harbor. Ask about current service availability.",
+      "Personalized substance use treatment for adults in Oldsmar, Florida, including care for co-occurring concerns. Separate supportive lodging in Safety Harbor.",
   },
   about: {
     title:
@@ -332,7 +342,7 @@ export const pageMeta = {
     title:
       "Levels of Care · PHP, IOP & OP | Swiss Behavioral Health",
     description:
-      "Swiss Behavioral Health offers a continuum of care across Partial Hospitalization (PHP), Intensive Outpatient (IOP), and Outpatient (OP) levels, with evidence-based, individualized therapies.",
+      "Explore PHP, IOP and outpatient substance use treatment for adults in Oldsmar, plus help connecting with a detox partner when needed.",
   },
   insurance: {
     title: "Insurance & Payment | Swiss Behavioral Health",
@@ -340,9 +350,9 @@ export const pageMeta = {
       "Understand your insurance and payment options before treatment begins. Speak directly with Swiss Behavioral Health Admissions for the most current information.",
   },
   admissions: {
-    title: "Admissions · Taking the First Step | Swiss Behavioral Health",
+    title: "Admissions · What Happens When You Call | Swiss Behavioral Health",
     description:
-      "Beginning treatment should feel clear, confidential, and personal from the first conversation. Learn how to start the admissions process with Swiss Behavioral Health.",
+      "Learn what happens when you call Swiss Behavioral Health about substance use treatment, detox coordination, insurance and next steps.",
   },
   contact: {
     title: "Contact · Speak With Swiss Behavioral Health",

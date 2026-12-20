@@ -16,7 +16,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       status: 400,
       headers: { "Cache-Control": "no-store, private" },
     });
-  const [leads, staff] = await Promise.all([listLeads(), listStaff()]);
+  const [leads, staff] = await Promise.all([listLeads(), listStaff().catch(() => [])]);
   const filtered = filterLeads(leads, new URL(request.url).searchParams);
   return new Response(
     leadsCsv(

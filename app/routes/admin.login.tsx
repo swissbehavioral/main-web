@@ -38,12 +38,21 @@ export async function action({ request }: Route.ActionArgs) {
   const password = String(form.get("password") ?? "");
   const redirectTo = String(form.get("redirectTo") ?? "/admin");
 
-  rateLimit(`login:${email.toLowerCase()}`, 10, 600000);
+  try {
+    rateLimit(`login:${email.toLowerCase()}`, 10, 600000);
+  } catch (error) {
+    if (error instanceof Response && error.status === 429) {
+      const retryAfter = Number(error.headers.get("Retry-After")) || 600;
+      const minutes = Math.max(1, Math.ceil(retryAfter / 60));
+      return data({ error: `Too many attempts. Please try again in about ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`, email }, { status: 429, headers: { ...privateHeaders, "Retry-After": String(retryAfter) } });
+    }
+    throw error;
+  }
   const result = await verifyAdminCredentials(email, password);
   if (!result.ok || !result.identity) {
     return data(
-      { error: result.message ?? "Invalid credentials." },
-      { status: 401 },
+      { error: result.message ?? "Invalid credentials.", email },
+      { status: 401, headers: privateHeaders },
     );
   }
 
@@ -62,7 +71,7 @@ export default function AdminLogin({
 }: Route.ComponentProps) {
   const { provider, redirectTo } = loaderData;
   const navigation = useNavigation();
-  const submitting = navigation.state === "submitting";
+  const submitting = navigation.state !== "idle";
   return (
     <main id="main-content" className="admin-login">
       <aside className="login-brand">
@@ -102,7 +111,7 @@ export default function AdminLogin({
               {actionData.error}
             </p>
           ) : null}
-          <Form method="post" className="mt-9 space-y-5">
+          <Form method="post" className="mt-9 space-y-5" aria-busy={submitting}>
             <input type="hidden" name="redirectTo" value={redirectTo} />
             <div>
               <label htmlFor="admin-email">
@@ -114,6 +123,8 @@ export default function AdminLogin({
                 name="email"
                 type="email"
                 autoComplete="username"
+                defaultValue={actionData?.email || ""}
+                readOnly={submitting}
                 required={provider === "appwrite"}
                 placeholder="you@example.com"
               />
@@ -125,6 +136,7 @@ export default function AdminLogin({
                 name="password"
                 type="password"
                 autoComplete="current-password"
+                readOnly={submitting}
                 required
                 placeholder="Enter your password"
               />

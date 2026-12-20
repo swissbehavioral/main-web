@@ -1,3 +1,4 @@
+import { careStatus } from "./care";
 import {programs as sharedPrograms} from "./site";
 /**
  * Levels of care — overview data (§Exhibit A #5) and per-program page content
@@ -22,6 +23,7 @@ export interface ProgramDetail {
   whoFor: string[];
   includes: string[];
   family: string;
+  transition: string;
   faqs: { q: string; a: string }[];
   /** Whether the Client has confirmed licensure for this level of care. */
   availability: "confirm-with-admissions";
@@ -32,8 +34,10 @@ export const programs = {
   heading: sharedPrograms.heading,
   intro:
     sharedPrograms.intro,
-  note: "Licensing work is in progress. Primary mental health PHP and IOP are not currently advertised as available. Confirm current program scope and availability with admissions.",
+  note: careStatus.levels,
 } as const;
+
+const scheduleNote = "Ask Admissions to confirm your treatment days, times and transportation arrangements before you travel.";
 
 export const programLevels: ProgramDetail[] = [
   {
@@ -44,32 +48,32 @@ export const programLevels: ProgramDetail[] = [
     description:
       "Structured, intensive behavioral health treatment for individuals who require significant clinical support outside a hospital setting.",
     definition:
-      "A partial hospitalization program (PHP) is the most intensive form of outpatient care. It provides a full day of structured clinical programming while allowing the individual to return to supportive lodging or home in the evening. PHP is often used as a step-down from inpatient care, or as an alternative when a hospital stay is not clinically necessary.",
+      "PHP is our most structured outpatient option for adults seeking substance use treatment. You attend clinical programming during the day and return home or to separate supportive lodging, if arranged, in the evening.",
     typicalSchedule: [
-      { label: "Frequency", value: "Typically 5 days per week" },
-      { label: "Programming", value: "Approximately 5–6 hours per day" },
-      { label: "Setting", value: "Group-based with individual sessions" },
+      { label: "Weekly rhythm", value: "Structured treatment days with more clinical time than IOP" },
+      { label: "During treatment", value: "Group therapy, individual sessions and recovery planning" },
+      { label: "Between visits", value: "Practice new skills at home or in supportive lodging" },
     ],
-    scheduleNote:
-      "Typical structure for this level of care. Your specific schedule is confirmed by our clinical team during admissions.",
+    scheduleNote,
     whoFor: [
       "Individuals needing significant clinical support outside a hospital setting",
       "Those stepping down from a higher level of care",
-      "People needing daily structure while remaining in supportive lodging",
+      "Adults who benefit from structured treatment days and can return home or to separate lodging afterward",
     ],
     includes: [
       "Individual therapy with frequency agreed according to the program and clinical needs",
-      "Daily group therapy",
+      "Group therapy focused on recovery skills",
       "Family therapy and psychoeducation where clinically appropriate",
-      "Clinical review and appropriate coordination; psychiatric services are planned subject to availability",
+      "Clinical review and coordination with other providers when appropriate",
       "Wellness programming, including movement, mindfulness and recreation",
     ],
     family:
       "Where clinically appropriate, family members are engaged through structured family therapy sessions, psychoeducation and guided communication strategies.",
+    transition: "As your needs change, you and your clinical team can review whether moving to IOP or outpatient care makes sense. The decision is based on your progress and the support you need.",
     faqs: [
       {
         q: "Is PHP the same as inpatient or residential treatment?",
-        a: "No. PHP provides intensive clinical programming without requiring an overnight hospital stay. You return to supportive lodging or home in the evening.",
+        a: "No. PHP takes place during the day. You return home or to separate supportive lodging, if arranged, in the evening.",
       },
       {
         q: "How long does PHP last?",
@@ -77,7 +81,7 @@ export const programLevels: ProgramDetail[] = [
       },
       {
         q: "Does PHP include lodging?",
-        a: "Swiss Behavioral Health offers 14-bed supportive lodging with en-suite bathrooms beside Philippe Park in Safety Harbor, Florida, subject to availability and clinical appropriateness.",
+        a: "Lodging is arranged separately. Ask Admissions about eligibility, availability and costs for our 14-bed setting beside Philippe Park in Safety Harbor.",
       },
     ],
     availability: "confirm-with-admissions",
@@ -90,14 +94,13 @@ export const programLevels: ProgramDetail[] = [
     description:
       "Structured therapy and recovery planning with greater independence and flexibility as clinically appropriate.",
     definition:
-      "An intensive outpatient program (IOP) delivers structured group therapy, individual therapy and recovery planning on a part-time schedule. It offers meaningful clinical intensity while allowing participants to maintain work, study, family responsibilities and community life.",
+      "IOP combines group and individual therapy with recovery planning for adults addressing substance use. Its part-time structure leaves more room than PHP for work, study and family responsibilities.",
     typicalSchedule: [
-      { label: "Frequency", value: "Typically 3 days per week" },
-      { label: "Programming", value: "Approximately 3 hours per session" },
-      { label: "Setting", value: "Group-based with individual sessions" },
+      { label: "Weekly rhythm", value: "Recurring, part-time sessions with time for daily responsibilities" },
+      { label: "During treatment", value: "Group work on coping skills, individual therapy and recovery planning" },
+      { label: "Between visits", value: "Try strategies in everyday situations and discuss how they worked at your next session" },
     ],
-    scheduleNote:
-      "Typical structure for this level of care. Your specific schedule is confirmed by our clinical team during admissions.",
+    scheduleNote,
     whoFor: [
       "Individuals who need structured support while maintaining daily responsibilities",
       "Those stepping down from PHP",
@@ -112,6 +115,7 @@ export const programLevels: ProgramDetail[] = [
     ],
     family:
       "Family participation may include therapy, education, communication and guidance intended to help loved ones understand recovery and support healthy boundaries.",
+    transition: "If you need less structure, your team may recommend outpatient care. If more support would help, you can discuss an assessment for PHP. Your plan can change as your needs change.",
     faqs: [
       {
         q: "Can I work or study while in IOP?",
@@ -136,17 +140,13 @@ export const programLevels: ProgramDetail[] = [
     description:
       "Ongoing therapy and clinical support for people who require a lower level of treatment intensity.",
     definition:
-      "An outpatient program (OP) provides ongoing therapy and clinical support at a lower intensity. It is often used for continued care after a more intensive program, or for individuals whose needs can be met with a lighter treatment schedule.",
+      "Outpatient care offers ongoing substance use treatment through scheduled appointments. It can be a starting point for adults who need less structure or a way to continue care after PHP or IOP.",
     typicalSchedule: [
-      { label: "Frequency", value: "Typically 1–2 sessions per week" },
-      { label: "Programming", value: "Approximately 1 hour per session" },
-      {
-        label: "Setting",
-        value: "Individual therapy, with groups as appropriate",
-      },
+      { label: "Weekly rhythm", value: "Appointments scheduled around clinical needs, with fewer treatment hours than IOP" },
+      { label: "During treatment", value: "Individual therapy, progress reviews and group or family sessions when appropriate" },
+      { label: "Between visits", value: "Work on personal goals and stay connected with support in the community" },
     ],
-    scheduleNote:
-      "Typical structure for this level of care. Your specific schedule is confirmed by our clinical team during admissions.",
+    scheduleNote,
     whoFor: [
       "Individuals transitioning down from IOP or PHP",
       "People needing continued clinical support with minimal time commitment",
@@ -161,6 +161,7 @@ export const programLevels: ProgramDetail[] = [
     ],
     family:
       "Family involvement is tailored to each individual and may include education and guidance where clinically appropriate.",
+    transition: "You and your clinician can review how often to meet, plan for continuing support or discuss an assessment for IOP or PHP if you need more structure.",
     faqs: [
       {
         q: "Is outpatient right for me?",
@@ -172,7 +173,7 @@ export const programLevels: ProgramDetail[] = [
       },
       {
         q: "Do you offer outpatient after a higher level of care?",
-        a: "Yes. Outpatient is commonly used as continued care once a more intensive program has been completed.",
+        a: "Outpatient care can follow PHP or IOP when the clinical team determines that fewer hours of structured support are appropriate.",
       },
     ],
     availability: "confirm-with-admissions",

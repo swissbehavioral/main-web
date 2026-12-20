@@ -1,4 +1,4 @@
-import {team} from "../data/team";
+import {hasStaffProfile, team} from "../data/team";
 import {data} from 'react-router';
 import {getPublishedContent} from '../lib/content.server';
 import {getStaffProfile} from '../lib/staff-profile';
@@ -6,7 +6,7 @@ import {localizedMeta,translateText,type Dictionary} from '../lib/locale';
 import {StaffProfile} from '../components/staff-profile';
 import type {Route} from './+types/team-profile';
 export async function loader({params}:Route.LoaderArgs) {
- if(!team.members.some(member=>member.id===params.member && member.verified))throw data('Profile not found',{status:404});
+ if(!team.members.some(member=>member.id===params.member && hasStaffProfile(member)))throw data('Profile not found',{status:404});
  const doc=await getPublishedContent('/team');
  const member=doc && getStaffProfile(doc,params.member);
  if(!member)throw data('Profile not found',{status:404});

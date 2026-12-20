@@ -1,5 +1,7 @@
 # Mental health and OJV requirements audit
 
+Historical record. The [December review](SBH-DECEMBER-REVIEW.md) supersedes this audit for publication.
+
 Reviewed 8 November 2026 against the client’s six-part brief. This records implementation, not a certification of clinical availability or permission to publish partner branding.
 
 | Requirement | Implementation evidence | Result |

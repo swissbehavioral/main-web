@@ -1,8 +1,8 @@
-import {CollaborationSignature} from "./care-experience";
+import { careStatus } from "../data/care";
 import { HeroSlideshow } from "./hero-slideshow";
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
 import { T, useTranslate } from "./locale";
-import { usePageDocument } from "./page-copy";
+import { usePageDocument, usePageText } from "./page-copy";
 import type { ContentDocument } from "../lib/content.types";
 import { IconArrowRight } from "./icons";
 import { ButtonLink } from "./ui/button";
@@ -12,6 +12,7 @@ export function Hero({ content }: {
 } = {}) {
     const translate = useTranslate();
     const page = usePageDocument();
+    const copy = usePageText();
     content = page ?? content;
     const title = content?.title ?? "Small by design. Personal by nature.";
     const split = title.match(/^(.+?[.!?])\s+([\s\S]+)$/);
@@ -33,16 +34,14 @@ export function Hero({ content }: {
             ? content.summary
             : "Individualized treatment. Meaningful connection. A smaller setting with the space to focus on you."}</T>
           </p>
-          <p className="hero-detail"><T>{"Personalized mental health and substance use care in Oldsmar, with separate supportive lodging in Safety Harbor for suitable participants."}</T></p>
+          <p className="hero-detail"><T>{copy(careStatus.locations)}</T></p>
           <div className="hero-actions">
-            <ButtonLink to="/speak-with-admissions" size="lg"><T>{"Speak with admissions "}</T><IconArrowRight className="h-4 w-4"/>
+            <ButtonLink to="/speak-with-admissions" size="lg"><T>{"Speak With Admissions"}</T><IconArrowRight className="h-4 w-4"/>
             </ButtonLink>
-            <ButtonLink to="/verify-insurance" variant="outline-dark" size="lg"><T>{"Verify insurance"}</T></ButtonLink>
+            <ButtonLink to="/verify-insurance" variant="outline-dark" size="lg"><T>{"Verify Insurance"}</T></ButtonLink>
           </div>
-          <p className="hero-location"><T>{"Oldsmar & Safety Harbor "}</T><span aria-hidden><T>{" / "}</T></span><T>{" A personal approach to recovery"}</T></p>
         </div>
         <aside className="hero-visual" aria-label={translate("Office photographs")}><HeroSlideshow /></aside>
-        <div className="hero-partnership"><CollaborationSignature /></div>
       </Container>
 
     </section>);

@@ -26,7 +26,7 @@ export const verificationPage = {
 export const admissionsContactPage = {
   title: "Speak with admissions",
   eyebrow: "Admissions",
-  summary: "Ask about mental health, substance use, current services or supportive lodging. Choose how you would like to connect with our team.",
+  summary: "Ask about substance use treatment, co-occurring mental health concerns, detox coordination or supportive lodging. Choose how you would like to connect with our team.",
   options: {
     call: "Call Admissions",
     chat: "Chat with admissions",

@@ -1,4 +1,4 @@
-import {team} from "../data/team";
+import {hasStaffProfile, team} from "../data/team";
 import { listContentRecords } from "../lib/content.server";
 import type { Route } from "./+types/sitemap";
 
@@ -21,7 +21,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     )
     .map((r) => r.path);
 
-  paths.push(...team.members.filter(member=>member.verified).map(member=>`/team/${member.id}`));
+  paths.push(...team.members.filter(hasStaffProfile).map(member=>`/team/${member.id}`));
   const escapeXml = (value:string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
   const urls = [...new Set(paths)]
     .flatMap(path => [

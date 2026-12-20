@@ -60,7 +60,9 @@ export async function startConversation(visitorId:string,name:string,email:strin
 }
 export async function updateConversation(c:Conversation,patch:{status?:string;assignedTo?:string}) {
   const updated=await getDatabases().updateDocument<Conversation>({databaseId:dbid,collectionId:'conversations',documentId:c.$id,data:patch});
-  await signalConversation(updated);return updated;
+  try { await signalConversation(updated); }
+  catch { console.error('[chat] Conversation saved; realtime signal delayed.'); }
+  return updated;
 }
 export async function sendMessage(c:Conversation,sender:{id:string;name:string;role:string},body:string,messageId:string) {
   if(!body.trim()||body.length>4000||!/^[-a-zA-Z0-9_]{1,36}$/.test(messageId)) throw new Response('Enter a message of 1–4,000 characters.',{status:400});
@@ -68,5 +70,5 @@ export async function sendMessage(c:Conversation,sender:{id:string;name:string;r
   try { await getDatabases().createDocument({databaseId:dbid,collectionId:'messages',documentId:messageId,data:{conversationId:c.$id,senderId:sender.id,senderName:sender.name.slice(0,128),senderRole:sender.role,body:body.trim()},permissions:[]}); }
   catch(e) {if((e as {code:number}).code!==409)throw e;const previous=await getDatabases().getDocument<ChatMessage>({databaseId:dbid,collectionId:'messages',documentId:messageId});if(previous.conversationId!==c.$id||previous.senderId!==sender.id||previous.body!==body.trim())throw new Response('Message identifier conflict',{status:409});}
   // Saving a message is authoritative. A missed signal is recovered by reconciliation polling.
-  try { await updateConversation(c,{status:'open'}); } catch { console.error('[chat] Message stored; realtime signal delayed.'); }
+  try { await updateConversation(c,{status:'open'}); } catch { console.error('[chat] Message stored; conversation update delayed.'); }
 }

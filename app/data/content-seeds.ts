@@ -1,5 +1,5 @@
 /** Editable starter content transcribed from the existing site's copy. */
-import {careStatus,treatmentAreas,support} from "./care";
+import {careOverview,careStatus,detox,treatmentAreas,support} from "./care";
 import { admissionsContactPage, galleries, verificationPage } from "./utility-pages";
 import { programLevels } from "./programs";
 import { resourcePosts } from "./resources";
@@ -47,6 +47,7 @@ const programBlocks = () => [
   h(programs.heading),
   p(programs.intro),
   ...programs.levels.flatMap((x) => [h(x.name), p(x.description)]),
+  h(detox.label), p(detox.summary),
 ];
 const legalBody = (doc: LegalDoc) =>
   doc.sections.flatMap((s) => [
@@ -86,32 +87,45 @@ function page(
   };
 }
 const careAreaBlocks = () => treatmentAreas.flatMap(area=>[h(area.title),p(area.summary)]);
-const supportBlocks = () => [h(support.title),p(support.summary),p(support.collaboration),...support.stages.flatMap(stage=>[h(stage.title),p(stage.owner),p(stage.body)]),p(support.overlap),p(support.boundary)];
+const supportBlocks = () => [h(support.title),p(support.summary),p(support.planning),...support.stages.flatMap(stage=>[h(stage.title),p(stage.owner),p(stage.body)]),p(support.overlap),p(support.boundary)];
 export const pageSeeds: ContentDocument[] = [
- page("what-we-treat","/what-we-treat","What We Treat","Personalized mental health & substance use care","A deliberately small setting, individual attention and care shaped around the person.",careAreaBlocks()),
+ page("what-we-treat","/what-we-treat","What We Treat",careOverview.eyebrow,careOverview.summary,careAreaBlocks()),
  ...treatmentAreas.map(area=>page("area-"+area.slug,"/what-we-treat/"+area.slug,area.title,"What We Treat",area.summary,area.sections.flatMap(([title,body])=>[h(title),p(body)]))),
- page("support-beyond-treatment","/support-beyond-treatment",support.title,"Continuing care & community",support.summary,supportBlocks()),
+ page("support-beyond-treatment","/support-beyond-treatment",support.title,"Continuing care & community",support.summary,[...supportBlocks(), h(support.communityTitle), h(support.peerTitle), p(support.peerExample)]),
+  page(
+    "detox-coordination",
+    detox.path,
+    detox.title,
+    "Before treatment",
+    detox.intro,
+    [h(detox.heading), p(detox.invitation), ...detox.steps.flatMap(step => [h(step.title), p(step.body)])],
+  ),
   page(
     "home",
     "/",
     "Small by design. Personal by nature.",
-    "Behavioral health · Tampa Bay, Florida",
+    careOverview.eyebrow,
     "Individualized treatment. Meaningful connection. A smaller setting with the space to focus on you.",
     [
-      ...statistics.items.map((x) => p(`${x.value}\n${x.label}`)),
-      ...aboutBlocks(),
-      ...pillars(),
-      ...programBlocks(),
-      h(therapies.heading),
-      p(therapies.intro),
-      h(families.heading),
-      p(families.body),
-      h(insurance.heading),
-      p(insurance.body),
+      p(careStatus.locations),
+      ...careAreaBlocks(),
       h(admissions.heading),
       p(admissions.intro),
       ...admissions.steps.flatMap((x) => [h(x.title), p(x.body)]),
-      ...leadershipBlocks(), ...facilityBlocks(), ...careAreaBlocks(), ...supportBlocks(),
+      ...programBlocks(),
+      ...statistics.items.map((x) => p(`${x.value}\n${x.label}`)),
+      ...aboutBlocks(),
+      ...pillars(),
+      ...leadershipBlocks(),
+      h(therapies.heading),
+      p(therapies.intro),
+      ...facilityBlocks(),
+      h(families.heading),
+      p(families.body),
+      p(families.conversation),
+      ...supportBlocks(),
+      h(insurance.heading),
+      p(insurance.body),
     ],
   ),
   page(
@@ -134,7 +148,7 @@ export const pageSeeds: ContentDocument[] = [
       p(team.pendingNotice),
       h("How our care team is structured"),
       ...team.disciplines.flatMap((x) => [h(x.title), p(x.body)]),
-      ...team.members.flatMap(member=>[h(member.name),p(member.role),p(member.credentials),p(member.bio)]),
+      ...team.members.flatMap(member=>[h(member.name),p(member.role),p(member.credentials),...(member.bio ? [p(member.bio)] : [])]),
     ],
     "Add verified staff names, credentials, license numbers, biographies, and approved photos.",
   ),
@@ -173,6 +187,7 @@ export const pageSeeds: ContentDocument[] = [
       p(therapies.intro),
       h(families.heading),
       p(families.body),
+      p(families.conversation),
       ...facilityBlocks(),
     ],
   ),
@@ -191,6 +206,8 @@ export const pageSeeds: ContentDocument[] = [
         list(x.whoFor),
         list(x.includes),
         p(x.family),
+        p(x.transition),
+        p(careStatus.locations),
         ...x.faqs.flatMap((f) => [h(f.q), p(f.a)]),
       ],
       "Confirm program details with SBH before approving any changes.",

@@ -1,5 +1,7 @@
 # Primary Mental Health and OJV — implementation plan
 
+Historical plan. The [December review](../operations/SBH-DECEMBER-REVIEW.md) supersedes these launch instructions.
+
 Prepared: 7 November 2026. Status: local implementation prepared following user approval; Appwrite records and deployment remain unchanged. See `../operations/MENTAL-HEALTH-OJV.md` for implementation and release notes.
 
 ## 1. Outcome and scope

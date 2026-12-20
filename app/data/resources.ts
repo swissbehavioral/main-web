@@ -83,17 +83,17 @@ export const resourcePosts: ResourcePost[] = [
       { type: "h", text: "Partial Hospitalization Program (PHP)" },
       {
         type: "p",
-        text: "The most intensive form of outpatient care. It provides a full day of structured clinical programming — typically five days a week — while allowing the person to return to supportive lodging or home in the evening.",
+        text: "PHP offers structured clinical programming during the day. Participants return home or to separately arranged supportive lodging in the evening.",
       },
       { type: "h", text: "Intensive Outpatient Program (IOP)" },
       {
         type: "p",
-        text: "A part-time but still structured schedule, often around three days a week. It offers meaningful clinical intensity while leaving room for work, study and family responsibilities.",
+        text: "IOP offers a structured, part-time schedule with more room for work, study and family responsibilities.",
       },
       { type: "h", text: "Outpatient Program (OP)" },
       {
         type: "p",
-        text: "Ongoing therapy at a lower intensity, often one or two sessions a week. Frequently used as continued care after a more intensive program.",
+        text: "Outpatient care provides ongoing therapy at a lower intensity. The frequency of appointments depends on individual needs.",
       },
       { type: "h", text: "Why levels of care change" },
       {

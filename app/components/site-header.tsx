@@ -209,8 +209,10 @@ export function SiteHeader() {
                     <IconArrowRight className="h-4 w-4"/>
                   </NavLink>))}</T>
             </div>
-            <Link className="mobile-insurance-action" to="/verify-insurance"><T>{"Verify insurance"}</T><IconArrowUpRight className="h-4 w-4"/>
-            </Link>
+            <div className="mobile-menu-actions">
+              <Link to="/speak-with-admissions"><T>Speak With Admissions</T><IconArrowUpRight className="h-4 w-4"/></Link>
+              <Link to="/verify-insurance"><T>Verify Insurance</T><IconArrowUpRight className="h-4 w-4"/></Link>
+            </div>
             <div className="mobile-nav-footer">
               <a href={site.phone.href}>
                 <IconPhone className="h-4 w-4"/>

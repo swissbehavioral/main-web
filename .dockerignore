@@ -10,3 +10,5 @@ context-vault
 docs
 *.log
 .DS_Store
+tmp
+output

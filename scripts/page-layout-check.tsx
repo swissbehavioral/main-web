@@ -1,12 +1,13 @@
 import { StaffProfile } from "../app/components/staff-profile";
 import { getStaffProfile } from "../app/lib/staff-profile";
-import { team } from "../app/data/team";
+import { hasStaffProfile, team } from "../app/data/team";
 import { ResourcesExperience } from "../app/components/resources-experience";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { HomeExperience } from "../app/components/home-experience";
 import { ContractPage } from "../app/components/contract-page";
+import { photos } from "../app/data/facility-photos";
 import { pageSeeds } from "../app/data/content-seeds";
 import {
   designedPageIds,
@@ -42,7 +43,45 @@ const structure = (html: string) =>
     ?.map((tag) =>
       tag.replace(/ aria-label="[^"]*"/g, "").replace(/ title="[^"]*"/g, "").replace(/ alt="[^"]*"/g, ""),
     );
+function checkPhotoPlacements() {
+  const page = (id: string) => render(pageSeeds.find(doc => doc.id === "page-" + id)!);
+  const home = page("home");
+  const admissions = page("admissions");
+  for (const html of [home, admissions]) {
+    const guide = html.match(/<section id="admissions"[\s\S]*?<\/section>/)?.[0];
+    assert(guide, "Admissions guide must render on both pages");
+    assert(guide.includes(photos.admissions.src) && guide.includes('href="tel:+16562323504"'));
+    assert.equal(guide.match(/<summary>/g)?.length, 5);
+    assert.equal(guide.match(/<details open=""/g)?.length, 1);
+    for (const to of ["/speak-with-admissions", "/treatment/detox-coordination", "/verify-insurance", "/treatment", "/contact#location-heading", "/contact#general-inquiry"]) {
+      assert(guide.includes('href="' + to + '"'), "Missing step link " + to);
+    }
+  }
+  assert(home.indexOf('id="admissions"') < home.indexOf('id="programs"'));
+  const hero = home.match(/<aside class="hero-visual"[\s\S]+?<\/aside>/)?.[0];
+  assert(hero && hero.includes(photos.circle.src));
+  assert.equal(hero.match(/<img /g)?.length, 3);
+  assert.equal(hero.match(/fetchPriority="high"/g)?.length, 1);
+  assert(photos.circle.srcSet && hero.includes(photos.circle.srcSet));
+  assert(home.includes(photos.family.src));
+  const contact = page("contact");
+  assert(contact.includes(photos.path.src) && contact.includes(photos.entrance.src));
+  assert(contact.includes('id="general-inquiry"'));
+  assert(page("speak-with-admissions").includes('href="/contact#general-inquiry"'));
+  assert.equal(contact.match(/class="location-diagram"/g)?.length, 1);
+  const support = page("support-beyond-treatment");
+  assert(support.includes(photos.peer.src) && support.includes(photos.community.src));
+  assert(page("detox-coordination").includes(photos.help.src));
+  assert(page("speak-with-admissions").includes(photos.admissions.src));
+  for (const location of ["office", "lodging"]) {
+    const html = page("gallery-" + location);
+    assert.equal(html.match(/<img /g)?.length, 5, "Only gallery thumbnails should render until opened");
+    assert(!html.match(/<dialog[^>]*>[\s\S]*?<img [\s\S]*?<\/dialog>/));
+  }
+}
+
 export function checkPageLayouts() {
+  checkPhotoPlacements();
   const missing: string[] = [];
   for (const seed of pageSeeds.filter((doc) => designedPageIds.has(doc.id))) {
     const baseline = render(seed);
@@ -104,6 +143,12 @@ export function checkPageLayouts() {
 
   const teamSeed=pageSeeds.find(seed=>seed.id==='page-team')!;
   for(const member of team.members) {
+    assert(render(teamSeed).includes(member.name), "Approved team members must be listed");
+    if (!hasStaffProfile(member)) {
+      assert.equal(getStaffProfile(teamSeed, member.id), undefined);
+      assert(!render(teamSeed).includes(`/team/${member.id}`), "No empty profile links");
+      continue;
+    }
     assert.equal(getStaffProfile(teamSeed,member.id)?.bio,member.bio,'Profile must preserve the complete supplied biography');
     assert(render(teamSeed).includes(`/team/${member.id}`),'Directory must link to dedicated profiles');
     assert(!render(teamSeed).includes('<dialog'),'Staff directory must not contain biography modals');
@@ -112,10 +157,10 @@ export function checkPageLayouts() {
   assert.equal(getStaffProfile(teamSeed,'unknown-profile'),undefined);
   assert.deepEqual(
     mapPageData(
-      { title: "Old", href: "Old", to: "Old", id: "Old" },
+      { title: "Old", src: "Old", srcSet: "Old", href: "Old", to: "Old", id: "Old" },
       () => "Edited",
     ),
-    { title: "Edited", href: "Old", to: "Old", id: "Old" },
+    { title: "Edited", src: "Old", srcSet: "Old", href: "Old", to: "Old", id: "Old" },
   );
   assert.deepEqual(
     missing,

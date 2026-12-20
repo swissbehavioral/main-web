@@ -1,3 +1,4 @@
+import { DetoxOverview } from "./detox-coordination";
 import { AvailabilityNote } from "./care-experience";
 import { T, LocaleLink as Link } from "./locale";
 import { usePageData, usePageText } from "./page-copy";
@@ -31,6 +32,7 @@ export function ProgramsSection({ withHeading = true }: { withHeading?: boolean 
               </article>
             ))}
           </div>
+          <DetoxOverview />
         </Container>
       </section>
     );
@@ -65,6 +67,7 @@ export function ProgramsSection({ withHeading = true }: { withHeading?: boolean 
           ))}
         </div>
 
+        <DetoxOverview />
         <div className="care-atlas-footer">
           <AvailabilityNote levels />
           <Link to="/treatment"><T>{copy("Explore treatment")}</T><span aria-hidden="true">↗</span></Link>

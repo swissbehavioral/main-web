@@ -1,10 +1,23 @@
-import {useTranslate} from './locale';
-import {officePhotos} from '../data/facility-photos';
-const photos=[officePhotos[0],officePhotos[1],officePhotos[2]];
-export function HeroSlideshow(){
- const t=useTranslate();
- return <div className="hero-photo-triptych" role="group" aria-label={t('Office photographs')}>
-  <figure className="hero-triptych-exterior"><img src={photos[0].src} alt={t(photos[0].caption)} width={photos[0].width} height={photos[0].height} loading="eager" fetchPriority="high" decoding="async"/></figure>
-  <div className="hero-triptych-interiors">{photos.slice(1).map(photo=><figure key={photo.src}><img src={photo.src} alt={t(photo.caption)} width={photo.width} height={photo.height} loading="lazy" decoding="async"/></figure>)}</div>
- </div>;
+import { photos } from "../data/facility-photos";
+import { FacilityImage } from "./facility-image";
+
+export function HeroSlideshow() {
+  return (
+    <div className="hero-photo-triptych">
+      <figure className="hero-triptych-primary">
+        <FacilityImage
+          photo={photos.circle}
+          sizes="(max-width: 760px) calc(100vw - 44px), (max-width: 1099px) 37vw, (max-width: 1799px) min(44vw, 550px), 40vw"
+          priority="high"
+        />
+      </figure>
+      <div className="hero-triptych-interiors">
+        {[photos.counseling, photos.group].map(photo => (
+          <figure key={photo.src}>
+            <FacilityImage photo={photo} priority="low" sizes="(max-width: 760px) 45vw, (max-width: 1099px) 18vw, (max-width: 1799px) min(22vw, 278px), 20vw" />
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
 }

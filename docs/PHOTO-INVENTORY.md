@@ -1,25 +1,36 @@
-# Supplied photo inventory — 26 October 2026
+# Swiss Behavioral Health photography
 
-The client identified the Waiting Area folder as the main office and Lodging Facility as separate supportive lodging, a two-minute drive away. Room captions describe visible furniture and spaces, without assigning unconfirmed clinical uses. No photos were generated, recolored or retouched. Original WebP files were renamed and moved without re-encoding.
+## December 2026 collection
 
-| Original | Descriptive path |
-| --- | --- |
-| Lodging Facility/Lodging Facility outside.webp | lodging/lodging-building-exterior.webp |
-| Lodging Facility/Lodging Facility Kitchen.webp | lodging/lodging-kitchen.webp |
-| Lodging Facility/Lodging Facility bed 1.webp | lodging/lodging-bedroom-two-beds.webp |
-| Lodging Facility/Lodging facility 2.webp | lodging/lodging-bedroom-one-bed.webp |
-| Lodging Facility/Lodging facility bed.webp | lodging/lodging-bedroom-two-beds-window-view.webp |
-| Waiting Area/swiss behavioral health outdoor 1.webp | office/office-building-exterior.webp |
-| Waiting Area/swiss behavioral health office.webp | office/office-consultation-room-sofa.webp |
-| Waiting Area/WhatsApp Image 2026-10-23 at 10.40.31 AM.webp | office/office-group-seating-room.webp |
-| Waiting Area/office table.webp | office/office-consultation-room-recliner.webp |
-| Waiting Area/conference.webp | office/office-meeting-room.webp |
-| Waiting Area/dinning table.webp | office/office-shared-table-area.webp |
-| Waiting Area/dt1.webp | office/office-shared-table-wide-view.webp |
-| Waiting Area/kitchen.webp | office/office-kitchenette.webp |
-| Waiting Area/teaching.webp | office/office-seating-room-window.webp |
-| Waiting Area/wa1.webp | office/office-group-room-entrance-view.webp |
+The three sheets in `SBH_Photo_Guide.pdf` determine the sequence below. The 15 originals stay outside the site. Files under `public/images` begin with their guide numbers and end with the encoded width, for example `office/01-group-circle-768.webp`.
 
-## Current display
+| No. | Source file | Placement | Framing and order |
+| --- | --- | --- | --- |
+| 01 | `Group Room.png` | Homepage · `/` | Lead image above two interior views. Keep the headline outside the photograph and the entire circle visible. |
+| 02 | `SBH-Main Building - Sunset.png` | Directions · `/contact#location-heading` | Show the Swiss sign and door number 209 above the Oldsmar address. This is also the office gallery opener and social preview. |
+| 03 | `IMG_1980.JPG` | Admissions · `/admissions` | Pair the two chairs with the admissions phone number here, on the homepage, and in the call option at /speak-with-admissions. |
+| 04 | `IMG_2022.JPG` | Individual counseling · `/#therapies` | Individual Therapy tab and the homepage collage. Keep the desk and seating in view. |
+| 05 | `IMG_1972.JPG` | Group sessions · `/#therapies` | Group Therapy tab and the homepage collage. Preserve both rows and the flip chart. |
+| 06 | `IMG_2244.JPG` | Lodging tour · `/gallery/lodging` | Open the Safety Harbor tour with the oak, gazebo and table. Also used in the lodging preview. |
+| 07 | `IMG_2157.JPG` | Accommodations · `/gallery/lodging` | Second photo in the tour. Show both beds. |
+| 08 | `Kitchen Table - Home.png` | Daily routines · `/gallery/lodging` | Show the breakfast setting after the bedroom. |
+| 09 | `Recreation Room 2.png` | Recreation · `/gallery/lodging` | Show the pool table before the quieter sitting area. |
+| 10 | `IMG_2112.JPG` | Personal time · `/gallery/lodging` | Conclude the lodging tour with the chair, table and plant. |
+| 11 | `IMG_2237.JPG` | Family support · `/#families` | Beside guidance on starting a conversation with a loved one. |
+| 12 | `Picnic Table 1.png` | Community · `/support-beyond-treatment` | Use the shaded gathering space with community referrals. |
+| 13 | `IMG_1993.JPG` | Peer support · `/support-beyond-treatment` | Pair the full quotation with a clearly hypothetical example of sharing an experience. |
+| 14 | `IMG_2043.JPG` | Getting help · `/treatment/detox-coordination#what-to-expect` | Keep the upright sign fully legible beside the invitation to call. |
+| 15 | `IMG_2241.JPG` | Next steps · `/contact#contact` | Place the upright path near the general inquiry form. |
 
-The hero uses three uncropped landscapes: the office exterior beside an offset column of two interior photographs. Swap the photo references in app/components/hero-slideshow.tsx to change it. Main sections display three previews per location; full collections at /gallery/office and /gallery/lodging use an image grid with an accessible full-image viewer. Photo descriptions are retained as alternative text only. The park video remains on the lodging gallery page.
+## Delivery
+
+- The office and lodging sets have eight widths each, from 240 to 1,920 pixels. Photos 11–13 range from 400 to 1,600 pixels. Portraits 14 and 15 range from 160 to 768 pixels wide, up to 1,368 pixels tall.
+- The source set totals 96,354,074 bytes. All 110 encoded files together total 7,773,268 bytes. Each browser chooses from the size options for a given slot. These totals describe the collection on disk.
+- Images retain their aspect ratios. Orientation is applied before resizing and source metadata is stripped. The group room gets high fetch priority on the homepage. Its two supporting images get low priority. The rest load lazily. Opening a gallery viewer requests the selected view only.
+- The existing Philippe Park video remains on the lodging page with a poster and no video preload. Staff portraits are separate. Kelly Caleb’s uniform and background were digitally edited from her supplied headshot. Confirm the portrait before public release.
+
+## Maintenance
+
+- `app/data/facility-photos.ts` holds filenames, English alternative text, dimensions and order. `app/locales/es.json` holds Spanish equivalents. `app/components/facility-image.tsx` handles responsive selection.
+- Clinical care takes place in Oldsmar. The separate lodging is in Safety Harbor. Keep the two galleries separate and keep descriptions in the accessibility text.
+- Run `node --test tests/facility-photos.test.mjs` to check encoded dimensions, text and gallery order. Run `node scripts/test-page-layout.mjs` to check placements and CMS editing.

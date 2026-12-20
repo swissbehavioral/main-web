@@ -1,3 +1,4 @@
+import { detox, treatmentAreas } from "../data/care";
 import { lazy, Suspense, useLayoutEffect, useRef } from "react";
 const InsuranceDateField = lazy(() =>
   import("./date-field").then((module) => ({ default: module.DateField })),
@@ -23,9 +24,8 @@ const labelClasses =
 const errorClasses = "mt-1.5 text-xs font-medium text-navy-700";
 const reasons = [
   "Admissions",
-  "Primary Mental Health",
-  "Substance Use",
-  "Co-Occurring Conditions",
+  ...treatmentAreas.map(area => area.title),
+  detox.label,
   "Levels of Care",
   "Supportive Lodging",
   "Support Beyond Treatment",

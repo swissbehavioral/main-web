@@ -42,7 +42,13 @@ async function chatEvents(identity: Awaited<ReturnType<typeof requireAdmin>>) {
 }
 
 export async function loader({ request }: { request: Request }) {
-  const identity = await requireAdmin(request);
+  let identity: Awaited<ReturnType<typeof requireAdmin>>;
+  try { identity = await requireAdmin(request); }
+  catch (error) {
+    if (error instanceof Response && error.status >= 300 && error.status < 400)
+      return data({ error: "Session expired" }, { status: 401, headers: privateHeaders });
+    throw error;
+  }
   const [leads, chat] = await Promise.allSettled([listLeads(), chatEvents(identity)]);
   const events: WorkspaceEvent[] = [];
   const delayed: AlertKind[] = [];
@@ -50,5 +56,5 @@ export async function loader({ request }: { request: Request }) {
   else delayed.push("inquiry", "insurance");
   if (chat.status === "fulfilled") events.push(...chat.value);
   else delayed.push("chat");
-  return data({ events, delayed }, { headers: privateHeaders });
+  return data({ events, delayed, userId: identity.id }, { headers: privateHeaders });
 }

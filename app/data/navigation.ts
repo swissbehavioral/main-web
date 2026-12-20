@@ -1,3 +1,4 @@
+import { careOverview, detox, treatmentAreas } from "./care";
 /** Public navigation content. Destinations refer to existing site routes. */
 export type NavigationArt =
   "approach" | "treatment" | "admissions" | "resources";
@@ -10,16 +11,30 @@ export interface NavigationCard {
 }
 
 export const navigationPanels = {
- care: {label:"What We Treat",heading:"Care shaped around your needs",caption:"Mental health, substance use, or both",cards:[
- {title:"Substance Use",description:"Personalized care for alcohol and drug use concerns.",to:"/what-we-treat/substance-use",art:"treatment",label:"What We Treat"},
- {title:"Primary Mental Health",description:"Adult assessment and individual therapy; no substance use diagnosis required.",to:"/what-we-treat/primary-mental-health",art:"approach",label:"What We Treat"},
- {title:"Co-Occurring Conditions",description:"Care planning for mental health and substance use concerns together.",to:"/what-we-treat/co-occurring-conditions",art:"treatment",label:"What We Treat"},
- ]},
+  care: {
+    label: "What We Treat",
+    heading: "Care shaped around your needs",
+    caption: careOverview.eyebrow,
+    cards: treatmentAreas.map(area => ({
+      title: area.title,
+      description: area.summary,
+      to: `/what-we-treat/${area.slug}`,
+      art: "treatment",
+      label: "What We Treat",
+    } satisfies NavigationCard)),
+  },
   treatment: {
     label: "Levels of Care",
     heading: "Find your level of care",
     caption: "Treatment & programs",
     cards: [
+      {
+        title: detox.label,
+        description: "Help connecting with a detox partner before treatment.",
+        to: detox.path,
+        art: "admissions",
+        label: "Before treatment",
+      },
       {
         title: "Partial hospitalization",
         description:
@@ -53,7 +68,7 @@ export const navigationPanels = {
     cards: [
       {
         title: "Support Beyond Treatment",
-        description: "Our developing collaboration with OJV and community connection.",
+        description: "Continuing-care planning and community resources.",
         to: "/support-beyond-treatment",
         art: "approach",
         label: "Continuing support",

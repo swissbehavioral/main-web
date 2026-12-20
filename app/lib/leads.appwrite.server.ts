@@ -173,7 +173,7 @@ export async function listLeads(): Promise<Lead[]> {
   return all;
 }
 
-export async function getLead(id: string): Promise<Lead | undefined> {
+export async function getLead(id: string, options?: { includeInsurance?: boolean }): Promise<Lead | undefined> {
   try {
     const doc = await getDatabases().getDocument<LeadDocument>(
       appwriteConfig.databaseId,
@@ -181,7 +181,7 @@ export async function getLead(id: string): Promise<Lead | undefined> {
       id,
     );
     const lead = toLead(doc);
-    if (lead.kind === "insurance")
+    if (lead.kind === "insurance" && options?.includeInsurance !== false)
       try {
         const insurance = await getDatabases().getDocument<
           Models.Document & { payload: string }

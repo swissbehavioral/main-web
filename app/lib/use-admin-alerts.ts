@@ -1,11 +1,18 @@
 import { showDesktopNotification } from "./desktop-notification";
+import { coalescedRefresh } from "./coalesced-refresh";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useMatches } from "react-router";
 import {
   shouldShowDesktopAlert,
+  saveDesktopAlertPreference,
+  newWorkspaceArrivals,
+  isWorkspaceEventOpen,
   unreadEvents,
+  updatePendingAlerts,
+  shouldDeliverWorkspaceAlert,
   type AlertKind,
   type WorkspaceEvent,
+  type OpenWorkspaceRecord,
 } from "./admin-alerts";
 const empty = { inquiry: 0, insurance: 0, chat: 0 };
 export function useAdminAlerts(userId: string) {
@@ -13,39 +20,26 @@ export function useAdminAlerts(userId: string) {
     navigate = useNavigate(),
     navigateRef = useRef(navigate);
   navigateRef.current = navigate;
-  const readable = useMatches()
-    .flatMap((match) => {
-      const data = match.data as
-        | {
-            leads?: { id: string }[];
-            lead?: { id: string };
-            selected?: { $id: string };
-          }
-        | undefined;
-      return [
-        ...(Array.isArray(data?.leads) ? data.leads : []).map((lead) => `/admin/leads/${lead.id}`),
-        ...(data?.lead ? [`/admin/leads/${data.lead.id}`] : []),
-        ...(data?.selected
-          ? [`/admin/chat?id=${encodeURIComponent(data.selected.$id)}`]
-          : []),
-      ];
-    })
-    .join("|");
-  const visibleRefs = useRef<string[]>([]);
-  visibleRefs.current = readable.split("|").filter(Boolean);
+  const visible = useMatches().flatMap(match => {
+    const data = match.data as OpenWorkspaceRecord | undefined;
+    return data?.lead || data?.selected ? [{ lead: data.lead ? { id: data.lead.id } : undefined, selected: data.selected ? { $id: data.selected.$id } : undefined, messagesUnavailable: data.messagesUnavailable, messages: data.messages?.map(message => ({ $id: message.$id })) }] : [];
+  });
+  const readable = JSON.stringify(visible);
+  const visibleRefs = useRef<OpenWorkspaceRecord[]>([]);
+  visibleRefs.current = visible;
   const [counts, setCounts] = useState(empty),
     [permission, setPermission] = useState("default"),
     [enabled, setEnabled] = useState(false),
     [problem, setProblem] = useState(false),
+    [sessionExpired, setSessionExpired] = useState(false),
     [deliveryStatus, setDeliveryStatus] = useState(""),
     [notice, setNotice] = useState<WorkspaceEvent | null>(null);
   const refresh = useRef<() => void>(() => {}),
     key = `sbh-alerts:${userId}`;
   useEffect(() => {
-    let stopped = false,
-      running = false,
-      baseline: Set<string> | null = null;
+    let stopped = false, baseline: Set<string> | null = null;
     let lastEvents: WorkspaceEvent[] = [];
+    const startedAt = Date.now();
     const ready = new Set<AlertKind>();
     const pending = new Map<string, WorkspaceEvent>();
     const controller = new AbortController();
@@ -77,17 +71,27 @@ export function useAdminAlerts(userId: string) {
         inBackground() && total ? `(${total} new) ${base}` : base;
     };
     const update = async () => {
-      if (running || stopped) return;
-      running = true;
+      if (stopped) return;
       try {
         const response = await fetch("/api/admin/notifications", {
           signal: controller.signal,
           cache: "no-store",
           redirect: "error",
         });
+        if (response.status === 401) {
+          setSessionExpired(true);
+          setProblem(false);
+          return;
+        }
         if (!response.ok) throw Error("Unavailable");
+        setSessionExpired(false);
         const payload = await response.json();
         if (stopped) return;
+        if (payload.userId !== userId) {
+          setSessionExpired(true);
+          setProblem(false);
+          return;
+        }
         const delayed = new Set<AlertKind>(payload.delayed ?? []);
         setProblem(delayed.size > 0);
         const events = [
@@ -99,7 +103,7 @@ export function useAdminAlerts(userId: string) {
           let changed = false;
           for (const event of events)
             if (
-              visibleRefs.current.includes(event.to) &&
+              visibleRefs.current.some(record => isWorkspaceEventOpen(event, record)) &&
               Date.parse(event.at) > (Date.parse(seen[event.to] || "") || 0)
             ) {
               seen[event.to] = event.at;
@@ -122,9 +126,7 @@ export function useAdminAlerts(userId: string) {
         setCounts(next);
         write(":counts", next);
         title();
-        const arrivals = baseline
-          ? events.filter(event => !baseline!.has(event.id) && ready.has(event.kind))
-          : [];
+        const arrivals = newWorkspaceArrivals(events, baseline, ready, startedAt);
         for (const kind of ["chat", "insurance", "inquiry"] as const) {
           if (!delayed.has(kind)) ready.add(kind);
         }
@@ -145,10 +147,7 @@ export function useAdminAlerts(userId: string) {
           pending.clear();
           return;
         }
-        for (const event of arrivals) pending.set(event.id, event);
-        for (const id of pending.keys()) {
-          if (!baseline.has(id)) pending.delete(id);
-        }
+        updatePendingAlerts(pending, arrivals, unread);
         if (!pending.size) return;
 
         const send = async () => {
@@ -160,7 +159,7 @@ export function useAdminAlerts(userId: string) {
           };
           for (const event of pending.values()) {
             if (stopped || !canSend()) return;
-            if (delivered.has(event.id)) {
+            if (delivered.has(event.id) || !shouldDeliverWorkspaceAlert(event, read(":seen", {}), !inBackground(), visibleRefs.current)) {
               pending.delete(event.id);
               continue;
             }
@@ -190,19 +189,18 @@ export function useAdminAlerts(userId: string) {
         if (!controller.signal.aborted) {
           setProblem(true);
         }
-      } finally {
-        running = false;
       }
     };
+    const scheduler = coalescedRefresh(update);
     refresh.current = () => {
-      void update();
+      void scheduler.request();
     };
-    void update();
-    const timer = setInterval(() => void update(), 15000);
+    void scheduler.request();
+    const timer = setInterval(() => void scheduler.request(), 15000);
     const change = () => {
       setPermission("Notification" in window ? Notification.permission : "unsupported");
       title();
-      void update();
+      void scheduler.request();
     };
     const sync = (event: StorageEvent) => {
       if (event.key?.startsWith(key)) {
@@ -218,13 +216,16 @@ export function useAdminAlerts(userId: string) {
         }
       }
     };
+    const expired = () => { setSessionExpired(true); setProblem(false); };
     document.addEventListener("visibilitychange", change);
     window.addEventListener("focus", change);
     window.addEventListener("blur", change);
     window.addEventListener("online", change);
     window.addEventListener("storage", sync);
+    window.addEventListener("sbh-session-expired", expired);
     return () => {
       stopped = true;
+      scheduler.stop();
       controller.abort();
       clearInterval(timer);
       document.removeEventListener("visibilitychange", change);
@@ -232,6 +233,7 @@ export function useAdminAlerts(userId: string) {
       window.removeEventListener("blur", change);
       window.removeEventListener("online", change);
       window.removeEventListener("storage", sync);
+      window.removeEventListener("sbh-session-expired", expired);
       document.title = document.title.replace(/^\(\d+ new\) /, "");
     };
   }, [key]);
@@ -245,7 +247,10 @@ export function useAdminAlerts(userId: string) {
       return;
     }
     if (enabled) {
-      localStorage.setItem(key + ":enabled", "false");
+      if (!saveDesktopAlertPreference(key, false)) {
+        setDeliveryStatus("The alert preference couldn’t be saved. Check browser storage settings.");
+        return;
+      }
       setEnabled(false);
       return;
     }
@@ -258,7 +263,10 @@ export function useAdminAlerts(userId: string) {
     }
     setPermission(status);
     if (status === "granted") {
-      localStorage.setItem(key + ":enabled", "true");
+      if (!saveDesktopAlertPreference(key, true)) {
+        setDeliveryStatus("The alert preference couldn’t be saved. Check browser storage settings.");
+        return;
+      }
       setEnabled(true);
     }
   }
@@ -269,6 +277,7 @@ export function useAdminAlerts(userId: string) {
     toggle,
     deliveryStatus,
     problem,
+    sessionExpired,
     notice,
     dismiss: () => setNotice(null),
   };

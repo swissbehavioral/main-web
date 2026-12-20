@@ -16,7 +16,7 @@ export function Gallery({ location }: { location: keyof typeof galleries }) {
         <p className="brand-eyebrow"><T>{doc.eyebrow}</T></p>
         <h1><T>{doc.title}</T></h1>
         <p><T>{doc.summary}</T></p>
-        <FacilityGallery id={location + "-full-gallery"} photos={photos} label={doc.title} portrait={location === "lodging"} />
+        <FacilityGallery id={location + "-full-gallery"} photos={photos} label={doc.title} />
         {location === "lodging" && <LodgingVideo />}
         <Link className="facility-preview-link" to="/speak-with-admissions"><T>{copy("Speak with admissions")}</T> ↗</Link>
       </Container>

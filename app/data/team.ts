@@ -9,8 +9,14 @@ export interface TeamMember {
   credentials: string;
   licenseNumber?: string;
   bio: string;
+  works?: readonly string[];
   /** Client-supplied roster approved for display; not an independent credential check. */
   verified: boolean;
+}
+
+/** A roster entry can be announced before a biography and portrait are supplied. */
+export function hasStaffProfile(member: TeamMember) {
+  return member.verified && Boolean(member.bio.trim() && member.photo);
 }
 
 export const team = {
@@ -22,8 +28,8 @@ export const team = {
   /** Structural description of the care team — not individual claims. */
   disciplines: [
     {
-      title: "Medical & psychiatric leadership",
-      body: "Clinical leadership and appropriate coordination of care. Psychiatric assessment and medication management are planned, subject to confirmed availability.",
+      title: "Medical leadership",
+      body: "Medical leadership supports clinical review and coordination with other providers when appropriate.",
     },
     {
       title: "Primary clinicians",

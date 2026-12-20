@@ -1,3 +1,5 @@
+import { photos } from "../data/facility-photos";
+import { FacilityImage } from "./facility-image";
 import { LocationMap } from "./location-map";
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
 import { T, useTranslate } from "./locale";
@@ -42,7 +44,7 @@ export function ContactSection({ withHeading = true, source = "/", }: {
             external: false,
         },
     ] as const;
-    return (<section id="contact" className="section-surface surface-mist relative bg-cream py-20 text-navy-950 sm:py-28" aria-labelledby="contact-heading">
+    return (<section id="contact" className="section-surface surface-mist relative bg-cream py-20 text-navy-950 sm:py-28" aria-label={translate(contact.heading)}>
       <Container>
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-16">
           {/* Left — contact details */}
@@ -63,7 +65,7 @@ export function ContactSection({ withHeading = true, source = "/", }: {
                         <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-navy-900/55">
                           <T>{row.label}</T>
                         </span>
-                        <span className="mt-0.5 block truncate text-sm font-medium text-navy-950 sm:text-base">
+                        <span className="mt-0.5 block [overflow-wrap:anywhere] text-sm font-medium text-navy-950 sm:text-base">
                           <T>{row.value}</T>
                         </span>
                         <T>{"actionLabel" in row && row.actionLabel ? (<span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-teal-600">
@@ -76,21 +78,24 @@ export function ContactSection({ withHeading = true, source = "/", }: {
         })}</T>
             </ul>
 
-            <div className="mt-6 flex items-start gap-3 rounded-lg border border-navy-900/10 bg-sand p-4 text-sm text-navy-900/75">
+            <div className={withHeading ? undefined : "inquiry-guidance"}>
+              {!withHeading && <FacilityImage photo={photos.path} sizes="(max-width: 640px) 26vw, 144px" />}
+              <div className="mt-6 flex items-start gap-3 rounded-lg border border-navy-900/10 bg-sand p-4 text-sm text-navy-900/75">
               <IconClock className="mt-0.5 h-5 w-5 shrink-0 text-teal-600"/>
               <p>
                 <T>{copy("Admissions conversations are confidential. Keep medical records, diagnoses and insurance identifiers out of general inquiries and chat. Use the dedicated insurance verification form only for the patient and policy details requested there.")}</T>
                 {" "}<T>{site.emergencyNote}</T>
               </p>
+              </div>
             </div>
           </div>
 
           {/* Right — inquiry form */}
-          <div>
+          <div id="general-inquiry" className="scroll-mt-32" tabIndex={-1}>
             <LeadForm variant="inquiry" source={source}/>
           </div>
         </div>
-        <div className="home-location-map"><LocationMap /></div>
+        {withHeading && <div className="home-location-map"><LocationMap /></div>}
       </Container>
     </section>);
 }

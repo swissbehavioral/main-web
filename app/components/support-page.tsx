@@ -1,7 +1,9 @@
-import { ArrowUpRightIcon, HandshakeIcon, ShieldCheckIcon } from "@phosphor-icons/react/ssr";
+import { photos } from "../data/facility-photos";
+import { FacilityImage } from "./facility-image";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { careStatus, support } from "../data/care";
 import { CareMasthead } from "./care-masthead";
-import { T, LocaleLink as Link, useTranslate } from "./locale";
+import { T, LocaleLink as Link } from "./locale";
 import { usePageData, usePageHeading } from "./page-copy";
 import { SupportContinuum } from "./support-continuum";
 import { ButtonLink } from "./ui/button";
@@ -11,16 +13,14 @@ const settings = [
   {
     city: "Oldsmar",
     title: "Clinical office",
-    image: "/images/office/office-consultation-room-sofa.webp",
-    alt: "Consultation room at the Oldsmar clinical office",
+    image: photos.counseling,
     href: "/gallery/office",
     link: "View office gallery",
   },
   {
     city: "Safety Harbor",
     title: "Supportive lodging",
-    image: "/images/lodging/lodging-building-exterior.webp",
-    alt: "Supportive lodging building exterior",
+    image: photos.grounds,
     href: "/gallery/lodging",
     link: "View lodging gallery",
   },
@@ -29,7 +29,6 @@ const settings = [
 export function SupportPage() {
   const heading = usePageHeading();
   const content = usePageData(support);
-  const translate = useTranslate();
 
   return (
     <main id="main-content" className="support-page">
@@ -42,15 +41,12 @@ export function SupportPage() {
       />
 
       <Container>
-        <section className="support-partnership" aria-labelledby="support-partnership-title">
-          <div className="support-partnership-name">
-            <img src="/images/collaboration/operation-jacks-village.webp" width={165} height={87} alt="" />
-            <div>
-              <p className="brand-eyebrow"><T>Developing collaboration</T></p>
-              <h2 id="support-partnership-title">Operation Jack’s Village</h2>
-            </div>
+        <section className="support-planning" aria-labelledby="support-planning-title">
+          <div>
+            <p className="brand-eyebrow"><T>Continuing care</T></p>
+            <h2 id="support-planning-title"><T>Planning your next step</T></h2>
           </div>
-          <p><T>{content.collaboration}</T></p>
+          <p><T>{content.planning}</T></p>
         </section>
 
         <div id="care-continuum" className="support-continuum-anchor">
@@ -59,14 +55,14 @@ export function SupportPage() {
 
         <div className="support-principles">
           <section>
-            <ShieldCheckIcon size={30} weight="duotone" aria-hidden="true" />
-            <h2><T>Clinical responsibility stays with SBH</T></h2>
+            <FacilityImage photo={photos.community} sizes="(max-width: 760px) 93vw, 44vw" />
+            <h2><T>{content.communityTitle}</T></h2>
             <p><T>{content.boundary}</T></p>
           </section>
           <section>
-            <HandshakeIcon size={30} weight="duotone" aria-hidden="true" />
-            <h2><T>Family, wellness and meaningful connection</T></h2>
-            <p><T>Appropriate family involvement, education and wellness remain connected to the treatment experience. Community participation complements clinical care; it does not replace it or guarantee a particular outcome.</T></p>
+            <FacilityImage photo={photos.peer} sizes="(max-width: 760px) 93vw, 44vw" />
+            <h2><T>{content.peerTitle}</T></h2>
+            <p><T>{content.peerExample}</T></p>
           </section>
         </div>
 
@@ -78,7 +74,7 @@ export function SupportPage() {
           <div className="support-settings-grid">
             {settings.map((setting) => (
               <Link className="support-setting" to={setting.href} key={setting.href}>
-                <img src={setting.image} alt={translate(setting.alt)} width={1000} height={750} loading="lazy" />
+                <FacilityImage photo={setting.image} sizes="(max-width: 760px) 85vw, 41vw" />
                 <div className="support-setting-copy">
                   <p className="brand-eyebrow"><T>{setting.city}</T></p>
                   <h3><T>{setting.title}</T></h3>
@@ -91,8 +87,8 @@ export function SupportPage() {
 
         <section className="support-availability">
           <div>
-            <h2><T>What is available now?</T></h2>
-            <p><T>The collaboration is developing. Contact SBH to discuss current clinical services and any agreed continuing-support options. No specific adult OJV activity schedule or aftercare enrollment is being offered here.</T></p>
+            <h2><T>Questions about continuing care?</T></h2>
+            <p><T>Talk with Admissions about follow-up care, family resources and support in your community.</T></p>
           </div>
           <ButtonLink to="/speak-with-admissions"><T>Speak with admissions</T></ButtonLink>
         </section>

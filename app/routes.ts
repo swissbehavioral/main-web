@@ -33,6 +33,7 @@ export default [
   route("api/chat", "routes/api.chat.ts"),
   route("api/chat/realtime", "routes/api.chat-realtime.ts"),
   route("api/admin/notifications", "routes/api.admin-notifications.ts"),
+  route("api/admin/session", "routes/api.admin-session.ts"),
   route("api/lead", "routes/api.lead.tsx"),
   route("sitemap.xml", "routes/sitemap.ts"),
   route("healthz", "routes/health.tsx"),

@@ -39,7 +39,7 @@ if (leadsProvider === "file" && process.env.NODE_ENV === "production") {
 export interface LeadsProviderApi {
   createLead(input: LeadInput): Promise<Lead>;
   listLeads(): Promise<Lead[]>;
-  getLead(id: string): Promise<Lead | undefined>;
+  getLead(id: string, options?: { includeInsurance?: boolean }): Promise<Lead | undefined>;
   updateLead(
     id: string,
     patch: LeadPatch,
@@ -50,7 +50,7 @@ export interface LeadsProviderApi {
 const appwriteApi: LeadsProviderApi = {
   createLead: (input) => appwriteProvider.createLead(input),
   listLeads: () => appwriteProvider.listLeads(),
-  getLead: (id) => appwriteProvider.getLead(id),
+  getLead: (id, options) => appwriteProvider.getLead(id, options),
   updateLead: (id, patch) => appwriteProvider.updateLead(id, patch),
   summariseLeads: () => appwriteProvider.summariseLeads(),
 };
@@ -58,7 +58,12 @@ const appwriteApi: LeadsProviderApi = {
 const fileApi: LeadsProviderApi = {
   createLead: (input) => fileProvider.createLead(input),
   listLeads: () => fileProvider.listLeads(),
-  getLead: (id) => fileProvider.getLead(id),
+  getLead: async (id, options) => {
+    const lead = await fileProvider.getLead(id);
+    if (!lead || options?.includeInsurance !== false) return lead;
+    const { insuranceDetails, ...summary } = lead;
+    return summary;
+  },
   updateLead: (id, patch) => fileProvider.updateLead(id, patch),
   summariseLeads: () => fileProvider.summariseLeads(),
 };
@@ -71,8 +76,8 @@ export const createLead = (input: LeadInput): Promise<Lead> =>
 
 export const listLeads = (): Promise<Lead[]> => api.listLeads();
 
-export const getLead = (id: string): Promise<Lead | undefined> =>
-  api.getLead(id);
+export const getLead = (id: string, options?: { includeInsurance?: boolean }): Promise<Lead | undefined> =>
+  api.getLead(id, options);
 
 export const updateLead = (
   id: string,

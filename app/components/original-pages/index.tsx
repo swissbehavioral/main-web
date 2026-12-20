@@ -1,3 +1,4 @@
+import { DetoxCoordinationPage } from "../detox-coordination";
 import { Gallery } from "./gallery";
 import SpeakWithAdmissions from "./speak-with-admissions";
 import VerifyInsurance from "./verify-insurance";
@@ -16,6 +17,7 @@ import Terms from "./terms";
 import { getProgram } from "../../data/programs";
 import { ProgramDetailPage } from "../program-detail-page";
 const pages = {
+  "page-detox-coordination": DetoxCoordinationPage,
   "page-speak-with-admissions": SpeakWithAdmissions,
   "page-verify-insurance": VerifyInsurance,
   "page-about": About,

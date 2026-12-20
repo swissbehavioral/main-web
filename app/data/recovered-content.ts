@@ -15,21 +15,13 @@ export const leadershipMembers = [
     "verified": true
   },
   {
-    "id": "angela-turner",
-    "name": "Dr. Angela Turner",
-    "credentials": "Ph.D., LMHC, MCAP",
+    "id": "kelly-caleb",
+    "name": "Kelly Caleb",
+    "credentials": "LCSW, MCAP",
     "role": "Clinical Director",
-    "bio": "Dr. Angela Turner, Ph.D., LMHC, MCAP, combines executive vision with a deeply compassionate heart for healing. Over the course of her distinguished career, she has dedicated her life’s work to creating safe, supportive environments where individuals and families can find true recovery from mental health and substance use challenges.\n\nDr. Turner’s leadership spans impactful roles across Florida, including serving as Program and Clinical Director for multiple organizations, where she oversaw intensive outpatient mental health facilities and Community Action Teams (CAT). Dr. Turner brings both profound clinical wisdom and genuine empathy to every program she designs, leading her teams with warmth and ensuring that every person who walks through the doors feels truly seen, heard, and supported.",
-    "photo": "/images/team/angela-turner.webp",
-    "verified": true
-  },
-  {
-    "id": "jey-roche",
-    "name": "Jey Roche",
-    "credentials": "MA, MCAP",
-    "role": "Program Director",
-    "bio": "Driven by a genuine passion for healing, our Program Director brings 15 years of compassionate clinical and leadership experience in mental health and addiction recovery. A Master Certified Addiction Professional (MCAP), she has dedicated her career to guiding individuals through every stage of care—from detox and residential treatment to outpatient recovery. She combines rich therapeutic experience in dual-diagnosis care and relapse prevention with a warm, personal approach to leadership. Jey brings deep understanding and compassion to people with addictions. She is also a published author about her own journey in recovery. Today, she leads our multidisciplinary team with heart and purpose, ensuring every client receives the individualized, whole-person care they need to thrive in lifelong recovery.",
-    "photo": "/images/team/jey-roche.webp",
+    "bio": "Kelly is a Licensed Clinical Social Worker and Master’s Level Certified Addiction Professional specializing in addiction recovery, OCD, anxiety disorders, and co-occurring mental health conditions. She is passionate about integrating evidence-based treatment with creativity, humor, and experiential learning to promote lasting recovery and personal empowerment. Kelly earned her Brazilian Jiu-Jitsu blue belt through Gracie University and is a published author of the Now Cow mindfulness series and My Sassy “Um, Actually…” Journal, reflecting her commitment to resilience, personal growth, and making mental health education accessible and engaging.",
+    "works": ["Now Cow", "My Sassy “Um, Actually…” Journal"],
+    "photo": "/images/team/kelly-caleb.webp",
     "verified": true
   }
 ];
@@ -43,6 +35,6 @@ export const facility = {
   "lodgingEyebrow": "Supportive Lodging · Safety Harbor",
   "lodgingTitle": "An Intimate Setting Beside Philippe Park",
   "lodgingText": "SBH offers supportive lodging in Safety Harbor, near Philippe Park and Tampa Bay. The 14-bed scale is intended to feel comfortable, personal, and connected rather than institutional.",
-  "lodgingNote": "Supportive lodging is presented separately from the clinical levels of care and is not described as a residential treatment program.",
+  "lodgingNote": "Clinical care takes place in Oldsmar. Separate lodging in Safety Harbor is available to eligible participants, subject to availability.",
   "askLodging": "Ask Admissions About Lodging"
 };

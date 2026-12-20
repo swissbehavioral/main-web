@@ -27,7 +27,7 @@ function FaqTeaser() {
     const faqs = usePageData(base_faqs);
     const picks = [
         faqs[0].items[0],
-        faqs.find(group=>group.id === "mental-health")!.items[0],
+        faqs.find(group=>group.id === "continuing-care")!.items[1],
         faqs[2].items[0],
         faqs[0].items[3],
     ];
@@ -74,22 +74,20 @@ function FaqTeaser() {
     </section>);
 }
 export default function Home() {
-    const copy = usePageText();
-    const faqs = usePageData(base_faqs);
     return (<main id="main-content">
       <Hero />
       <TreatmentAreas />
+      <AdmissionsSteps />
+      <ProgramsSection />
       <Statistics />
       <AboutSection />
       <ApproachSection />
       <LeadershipSection />
-      <ProgramsSection />
       <TherapiesSection />
       <FacilityExperience />
       <FamiliesSection />
       <SupportSection />
       <InsuranceSection />
-      <AdmissionsSteps />
       <FaqTeaser />
       <ContactSection />
     </main>);

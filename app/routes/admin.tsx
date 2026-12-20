@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useAdminAlerts } from "../lib/use-admin-alerts";
 import { adminBackLink } from "../lib/admin-navigation";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
@@ -61,6 +61,12 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   const location = useLocation(),
     path = location.pathname,
     matches = useMatches();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousPath = useRef(path);
+  useEffect(() => {
+    if (previousPath.current !== path) heading.current?.focus({ preventScroll: true });
+    previousPath.current = path;
+  }, [path]);
   const alerts = useAdminAlerts(identity.id);
   const revalidator = useRevalidator(),
     navigation = useNavigation();
@@ -68,9 +74,10 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
     const update = () => {
       if (
         !document.hidden &&
+        !alerts.sessionExpired &&
         revalidator.state === "idle" &&
         navigation.state === "idle" &&
-        ["/admin", "/admin/leads", "/admin/insurance", "/admin/chat"].includes(path)
+        ["/admin", "/admin/leads", "/admin/insurance"].includes(path)
       )
         void revalidator.revalidate();
     };
@@ -82,7 +89,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
       window.removeEventListener("focus", update);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [revalidator, navigation.state, path]);
+  }, [revalidator, navigation.state, path, alerts.sessionExpired]);
   const badge = (count: number) =>
     count > 0 ? (
       <span className="workspace-unread" aria-label={`${count} unread`}>
@@ -152,27 +159,18 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
             </NavLink>
           )}
         </nav>
+        <p className="sidebar-scroll-hint" aria-hidden="true">Swipe to see all sections ↔</p>
         <div className="workspace-alert-settings">
-          <button type="button" onClick={() => void alerts.toggle()}>
+          <button type="button" disabled={alerts.permission === "unsupported"} aria-describedby="desktop-alert-help" onClick={() => void alerts.toggle()}>
             {alerts.enabled
               ? "Disable desktop alerts"
               : "Enable desktop alerts"}
           </button>
-          <small>
-            {alerts.permission === "denied"
-              ? "Notifications are blocked in this browser’s site settings."
-              : alerts.permission === "unsupported"
-                ? "Desktop alerts are unavailable in this browser. Tab and section badges remain active."
-                : alerts.enabled
-                  ? "Alerts are on while this workspace is open."
-                  : "Get desktop alerts for new chats and inquiries while the dashboard is open."}
+          <small id="desktop-alert-help">
+            {alerts.enabled
+              ? alerts.permission === "granted" ? "Alerts are on while this workspace is open." : "Alerts require browser permission."
+              : alerts.permission === "unsupported" ? "Desktop alerts are unavailable in this browser." : alerts.permission === "denied" ? "Allow notifications in your browser’s site settings to enable alerts." : "Get desktop alerts for new chats and inquiries while the dashboard is open."}
           </small>
-          {alerts.deliveryStatus && <small role="status">{alerts.deliveryStatus}</small>}
-          {alerts.problem && (
-            <small role="status">
-              Updates delayed. Retrying automatically.
-            </small>
-          )}
         </div>
       </aside>
       <main id="main-content" className="admin-main">
@@ -183,7 +181,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
           <span
             className={`connection-badge ${provider === "appwrite" && !health.reachable ? "connection-warning" : ""}`}
             title={
-              health.reachable ? "Services available" : "Services unavailable"
+              provider === "appwrite" ? (health.reachable ? "Services available" : "Services unavailable") : "Local workspace"
             }
           >
             <i />
@@ -193,7 +191,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
                 : "Connection issue"
               : "Workspace"}
           </span>
-          <details className="workspace-profile"><summary><span className="workspace-profile-avatar">{(identity.name||roleLabels[identity.role]).slice(0,1).toUpperCase()}</span><span><strong>{identity.name||roleLabels[identity.role]}</strong><small>{roleLabels[identity.role]}</small></span><span aria-hidden="true">⌄</span></summary><div><p>Signed in as {identity.name||roleLabels[identity.role]}</p><Form method="post" action="/admin/logout"><button type="submit">Sign out</button></Form></div></details>
+          <details className="workspace-profile"><summary><span className="workspace-profile-avatar" aria-hidden="true">{(identity.name||roleLabels[identity.role]).slice(0,1).toUpperCase()}</span><span><strong>{identity.name||roleLabels[identity.role]}</strong><small>{roleLabels[identity.role]}</small></span><span aria-hidden="true">⌄</span></summary><div><p>Signed in as {identity.name||roleLabels[identity.role]}</p><Form method="post" action="/admin/logout"><button type="submit" aria-label="Sign out">Sign out</button></Form></div></details>
         </header>
         <div
           className={`admin-content ${["/admin/leads", "/admin/insurance"].includes(path) ? "lead-directory-page" : ""} ${path.startsWith("/admin/chat")?"chat-workspace-page":""}`}
@@ -207,7 +205,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
           <div className="admin-page-heading">
             <div>
               <p className="workspace-kicker">{contentWorkspace ? "Website content" : "Admissions"}</p>
-              <h1>{title}</h1>
+              <h1 ref={heading} tabIndex={-1}>{title}</h1>
               {home && <p>Review admissions activity and open the queue that needs attention.</p>}
             </div>
             {path === "/admin/insurance" && <Link
@@ -231,6 +229,14 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
               The service is temporarily unavailable. Please try again shortly.
             </p>
           ) : null}
+          {(alerts.permission === "denied" || alerts.permission === "unsupported") && (
+            <p role="status" className="workspace-alert-issue">
+              {alerts.permission === "denied" ? "Desktop alerts are blocked in this browser’s site settings." : "Desktop alerts are unavailable in this browser. Tab and section badges remain available."}
+            </p>
+          )}
+          {alerts.deliveryStatus && <p role="status" className="workspace-alert-issue">{alerts.deliveryStatus}</p>}
+          {alerts.sessionExpired && <p role="alert" className="workspace-alert-issue">Your session has ended or changed, so alerts have stopped. Copy any unsaved changes, then <Link to={`/admin/login?redirectTo=${encodeURIComponent(location.pathname + location.search)}`}>sign in again</Link>.</p>}
+          {alerts.problem && <p role="status" className="workspace-alert-issue">Notification updates are delayed. Counts may be out of date; retrying automatically.</p>}
           {alerts.notice && (
             <div className="workspace-alert-toast" role="status">
               <Link to={alerts.notice.to} onClick={alerts.dismiss}>
@@ -250,7 +256,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
               </button>
             </div>
           )}
-          <Outlet />
+          <Outlet context={{ sessionExpired: alerts.sessionExpired }} />
         </div>
       </main>
     </div>

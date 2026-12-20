@@ -25,12 +25,14 @@ export function DateField({
   defaultValue = "",
   required = false,
   maxDate,
+  onValueChange,
 }: {
   name: string;
   label: string;
   defaultValue?: string;
   required?: boolean;
   maxDate?: string;
+  onValueChange?: (value: string) => void;
 }) {
   const t = useTranslate(),
     { locale } = useLocale();
@@ -55,6 +57,7 @@ export function DateField({
     const next = date ? dateString(date) : "";
     if (maxDate && next > maxDate) return;
     setValue(next);
+    onValueChange?.(next);
     input.current?.setCustomValidity("");
     setOpen(false);
   }
@@ -79,9 +82,8 @@ export function DateField({
               aria-expanded={open}
               aria-controls={`${id}-calendar`}
               autoComplete="off"
-              onClick={() => setOpen(true)}
               onKeyDown={(event) => {
-                if (event.key === "ArrowDown" || event.key === "Enter") {
+                if (event.key === "ArrowDown") {
                   event.preventDefault();
                   setOpen(true);
                 }
@@ -89,6 +91,7 @@ export function DateField({
               onChange={(event) => {
                 const next = event.target.value;
                 setValue(next);
+                onValueChange?.(next);
                 if (isCalendarDate(next) && (!maxDate || next <= maxDate)) {
                   setMonth(localDate(next));
                 }
@@ -101,7 +104,7 @@ export function DateField({
                 className="date-trigger"
                 aria-label={`${t("Choose date")}: ${label}`}
               >
-                <CalendarDays className="size-5" />
+                <CalendarDays className="size-5" aria-hidden="true" />
               </Button>
             </PopoverTrigger>
           </div>
@@ -154,8 +157,8 @@ export function DateField({
       <span id={`${id}-hint`} className="sr-only">
         {t(
           maxDate
-            ? "Enter YYYY-MM-DD or choose a date on or before today."
-            : "Enter YYYY-MM-DD or open the calendar. Filter dates use America/New_York.",
+            ? "Enter YYYY-MM-DD or press Down Arrow to open the calendar. Choose today or an earlier date."
+            : "Enter YYYY-MM-DD or press Down Arrow to open the calendar. Filter dates use America/New_York.",
         )}
       </span>
     </div>

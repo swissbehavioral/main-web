@@ -1,3 +1,5 @@
+import { photos } from "../data/facility-photos";
+import { FacilityImage } from "./facility-image";
 import { useRef, useState } from "react";
 import { T, useTranslate, LocaleLink as Link } from "./locale";
 import { usePageData } from "./page-copy";
@@ -6,6 +8,7 @@ import { therapies as base_therapies } from "../data/site";
 import { therapyExplanations } from "../data/therapy-explanations";
 import { Container } from "./ui/container";
 import { SectionHeading } from "./ui/section";
+const therapyPhotos = [photos.counseling, photos.group];
 const modalityIcons=[UserCircleIcon,UsersThreeIcon,HandHeartIcon,BrainIcon,WavesIcon,FlowerLotusIcon,ShieldCheckIcon,CompassIcon];
 export function TherapiesSection() {
  const translate=useTranslate(),therapies=usePageData(base_therapies);
@@ -28,7 +31,11 @@ export function TherapiesSection() {
     <div className="therapy-studio-reading">{therapies.modalities.map((modality,index)=>{
      const Icon=modalityIcons[index % modalityIcons.length];
      return <div className="therapy-studio-panel" role="tabpanel" tabIndex={0} id={`therapy-panel-${index}`} aria-labelledby={`therapy-tab-${index}`} hidden={active!==index} key={index}>
-      <div className="therapy-studio-art" aria-hidden="true"><span className="therapy-studio-orbit"/><Icon size={100} weight="duotone"/><span className="therapy-studio-count">{String(index+1).padStart(2,'0')} / 08</span></div>
+      {therapyPhotos[index] ? (
+        active === index && <FacilityImage photo={therapyPhotos[index]} className="therapy-studio-photo" sizes="(max-width: 750px) 86vw, min(40vw, 420px)" />
+      ) : (
+        <div className="therapy-studio-art" aria-hidden="true"><span className="therapy-studio-orbit"/><Icon size={100} weight="duotone"/><span className="therapy-studio-count">{String(index+1).padStart(2,'0')} / 08</span></div>
+      )}
       <h3><T>{modality.title}</T></h3><p><T>{therapyExplanations[index].body}</T></p>
       <Link to="/speak-with-admissions"><T>{"Speak with admissions"}</T><span aria-hidden="true">↗</span></Link>
      </div>;

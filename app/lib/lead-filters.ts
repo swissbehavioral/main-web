@@ -1,18 +1,34 @@
-import { dateRangeError } from "./calendar.ts";
+import { dateRangeError, facilityDay } from "./calendar.ts";
 import type { Lead } from "./leads.types";
+export const LEADS_PAGE_SIZE = 25;
+export function leadPage(raw: string | null, count: number) {
+  const requested = Number(raw);
+  return Number.isSafeInteger(requested) && requested > 0
+    ? Math.min(requested, Math.max(1, Math.ceil(count / LEADS_PAGE_SIZE)))
+    : 1;
+}
+/** Page links stay compact even for a large directory. Null denotes an omitted range. */
+export function leadPageLinks(page: number, count: number): (number | null)[] {
+  const total = Math.max(1, Math.ceil(count / LEADS_PAGE_SIZE));
+  const current = Math.min(total, Math.max(1, Math.floor(page) || 1));
+  const pages = [...new Set([1, total, current - 1, current, current + 1])]
+    .filter(value => value >= 1 && value <= total)
+    .sort((a, b) => a - b);
+  const links: (number | null)[] = [];
+  for (const value of pages) {
+    const previous = links.at(-1);
+    if (typeof previous === "number" && value - previous === 2) links.push(previous + 1);
+    else if (typeof previous === "number" && value - previous > 2) links.push(null);
+    links.push(value);
+  }
+  return links;
+}
 export function filterLeads(leads: Lead[], params: URLSearchParams) {
   const q = (params.get("q") || "").trim().toLowerCase();
   const status = params.get("status") || "all";
   const from = params.get("from") || "",
     to = params.get("to") || "";
   if (dateRangeError(from, to)) return [];
-  // Calendar dates use the facility's Eastern time zone, including daylight saving.
-  const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
   return leads.filter((l) => {
     if (params.get("scope") === "leads" && l.kind === "insurance") return false;
     if (status === "all" ? l.status === "deleted" : l.status !== status)
@@ -29,11 +45,10 @@ export function filterLeads(leads: Lead[], params: URLSearchParams) {
       }
       if (filter && filter !== "all" && filter !== value) return false;
     }
-    const parts = formatter.formatToParts(new Date(l.createdAt));
-    const date = ["year", "month", "day"]
-      .map((p) => parts.find((v) => v.type === p)!.value)
-      .join("-");
-    if ((from && date < from) || (to && date > to)) return false;
+    if (from || to) {
+      const date = facilityDay(l.createdAt);
+      if (!date || (from && date < from) || (to && date > to)) return false;
+    }
     return (
       !q ||
       [l.name, l.email, l.phone, l.insurer, l.message].some((v) =>
@@ -70,7 +85,7 @@ export function leadsCsv(leads: Lead[], names: Record<string, string>) {
       l.phone,
       l.kind,
       l.status,
-      names[l.assignedTo || ""] || "Unassigned",
+      l.assignedTo ? (Object.hasOwn(names, l.assignedTo) && names[l.assignedTo]) || "Assigned (name unavailable)" : "Unassigned",
       l.insurer,
       l.kind === "insurance" ? l.verificationStatus || "pending" : "",
       l.source,
