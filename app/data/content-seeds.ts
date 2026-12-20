@@ -1,5 +1,6 @@
 /** Editable starter content transcribed from the existing site's copy. */
 import {careOverview,careStatus,detox,treatmentAreas,support} from "./care";
+import { careTopics, topicPath } from "./care-topics";
 import { admissionsContactPage, galleries, verificationPage } from "./utility-pages";
 import { programLevels } from "./programs";
 import { resourcePosts } from "./resources";
@@ -90,6 +91,11 @@ const careAreaBlocks = () => treatmentAreas.flatMap(area=>[h(area.title),p(area.
 const supportBlocks = () => [h(support.title),p(support.summary),p(support.planning),...support.stages.flatMap(stage=>[h(stage.title),p(stage.owner),p(stage.body)]),p(support.overlap),p(support.boundary)];
 export const pageSeeds: ContentDocument[] = [
  page("what-we-treat","/what-we-treat","What We Treat",careOverview.eyebrow,careOverview.summary,careAreaBlocks()),
+ ...careTopics.map(topic => page(
+   "topic-" + topic.key, topicPath(topic), topic.title,
+   treatmentAreas.find(area => area.slug === topic.area)!.title,
+   topic.summary, topic.sections.flatMap(([heading, text]) => [h(heading), p(text)]),
+ )),
  ...treatmentAreas.map(area=>page("area-"+area.slug,"/what-we-treat/"+area.slug,area.title,"What We Treat",area.summary,area.sections.flatMap(([title,body])=>[h(title),p(body)]))),
  page("support-beyond-treatment","/support-beyond-treatment",support.title,"Continuing care & community",support.summary,[...supportBlocks(), h(support.communityTitle), h(support.peerTitle), p(support.peerExample)]),
   page(

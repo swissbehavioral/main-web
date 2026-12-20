@@ -4,9 +4,11 @@ import {ContractPage} from '../components/contract-page';
 import {contentMeta} from '../lib/content-meta';
 import {localizedMeta} from '../lib/locale';
 import {treatmentAreas} from '../data/care';
+import { careTopics } from "../data/care-topics";
 import type {Route} from './+types/treatment-area';
 export async function loader({params}:Route.LoaderArgs){
- if(!treatmentAreas.some(area=>area.slug===params.area))throw data('Page not found',{status:404});
+ if (![...treatmentAreas, ...careTopics].some(area => area.slug === params.area))
+   throw data('Page not found', {status:404});
  const doc=await getPublishedContent('/what-we-treat/'+params.area);
  if(!doc||doc.kind!=='page')throw data('Page not found',{status:404});
  return {doc};

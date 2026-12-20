@@ -1,6 +1,7 @@
 import { ArrowUpRightIcon, HandHeartIcon, IntersectIcon } from "@phosphor-icons/react/ssr";
 import { SectionIntro, TextLink } from "./public-reading";
 import { careOverview, careStatus, treatmentAreas, support } from "../data/care";
+import { topicPath, topicsFor } from "../data/care-topics";
 import { T, LocaleLink as Link, useTranslate } from "./locale";
 import { usePageData } from "./page-copy";
 import { SupportContinuum } from "./support-continuum";
@@ -60,10 +61,16 @@ export function TreatmentAreas({ directory = false }: { directory?: boolean } = 
                       <T>{area.summary}</T>
                     </p>
                     {directory && (
-                      <span className="read-link" aria-hidden>
-                        <T>Explore this care area</T>
-                        <ArrowUpRightIcon size={18} aria-hidden />
-                      </span>
+                      <ul role="list" className="directory-topics">
+                        {topicsFor(area.slug).map(topic => (
+                          <li key={topic.key}>
+                            <Link to={topicPath(topic)}>
+                              <T>{topic.title}</T>
+                              <ArrowUpRightIcon size={18} aria-hidden />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
                     )}
                   </div>
                 </article>

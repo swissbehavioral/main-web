@@ -136,9 +136,39 @@ try {
     await click(first);
     assert.equal(first.getAttribute("aria-expanded"), "true");
     const panel = one(".navigation-dropdown");
-    assert(all("a", panel).length > 0);
+    assert.deepEqual(all(".menu-column", panel).map(col => all("a", one("ul", col)).length), [2, 3]);
+    const pages = all("a", panel).map(link => link.pathname);
+    assert.deepEqual(pages, [
+      "/what-we-treat/substance-use",
+      "/what-we-treat/alcohol-treatment",
+      "/what-we-treat/drug-treatment",
+      "/what-we-treat/co-occurring-conditions",
+      "/what-we-treat/anxiety-and-substance-use",
+      "/what-we-treat/depression-and-substance-use",
+      "/what-we-treat/trauma-and-substance-use",
+    ]);
+    assert.deepEqual(all(".menu-columns a", one(".mobile-nav-list details")).map(a => a.pathname), pages);
+    assert.equal(new Set(pages).size, pages.length);
     if (lang === "es") assert(all("a", panel).every((a) => a.search.includes("lang=es")));
-    await key(panel, "Escape");
+    // Crossing an adjacent trigger en route to the right-hand column must
+    // keep the intended menu open. Pausing on the trigger should switch it.
+    const point = async (target) => act(async () => {
+      const event = new w.MouseEvent("pointerover", { bubbles: true });
+      Object.defineProperty(event, "pointerType", { value: "mouse" });
+      fireEvent(target, event);
+    });
+    const pause = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 205)); });
+    const second = one("#nav-trigger-treatment");
+    await point(second);
+    await point(one(".menu-column:last-child a", panel));
+    await pause();
+    assert.equal(first.getAttribute("aria-expanded"), "true");
+    await point(second);
+    await pause();
+    assert.equal(second.getAttribute("aria-expanded"), "true");
+    await key(second, "Escape");
+    await click(first);
+    await key(one(".navigation-dropdown"), "Escape");
     assert.equal(document.activeElement, first);
     assert.equal(first.getAttribute("aria-expanded"), "false");
     await act(async () => root.unmount());
@@ -288,6 +318,26 @@ try {
 
   const { FacilityGallery } = await component("facility-gallery");
   const { officePhotos, lodgingPhotos } = await vite.ssrLoadModule("/app/data/facility-photos.ts");
+  const { FacilityExperience } = await component("facility-experience");
+  for (const data of [en, es]) {
+    await render("/", data, h(FacilityExperience, { key: data.locale }));
+    const [office, lodging] = all(".location-tour");
+    assert.equal(all("#settings img").length, 2);
+    for (const [tour, path] of [[office, "/gallery/office"], [lodging, "/gallery/lodging"]]) {
+      assert.equal(one("figcaption a", tour).pathname, path);
+      assert.equal(one("img", tour).getAttribute("loading"), "lazy");
+      if (data === es) assert.equal(one("figcaption a", tour).search, "?lang=es");
+    }
+    await click(one("button:last-child", office));
+    assert.equal(one("img", office).getAttribute("src"), officePhotos[1].src);
+    assert.equal(one("img", lodging).getAttribute("src"), lodgingPhotos[0].src);
+    await key(one("button", lodging), "ArrowLeft");
+    assert.equal(one("img", lodging).getAttribute("src"), lodgingPhotos.at(-1).src);
+    assert.equal(one("img", office).getAttribute("src"), officePhotos[1].src);
+    await key(one("button", lodging), "ArrowRight");
+    assert.equal(one("img", lodging).getAttribute("src"), lodgingPhotos[0].src);
+  }
+  console.log("PASS: both locations are visible, lazy, independently navigable and localized.");
   for (const photos of [officePhotos, lodgingPhotos]) {
     await render("/gallery", en, h(FacilityGallery, { id: "facility", photos, label: "Facility" }));
     const viewer = one("dialog");

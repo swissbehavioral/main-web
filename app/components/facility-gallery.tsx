@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ArrowsOutSimpleIcon, ArrowLeftIcon, ArrowRightIcon, XIcon } from "@phosphor-icons/react/ssr";
 import type { FacilityPhoto } from "../data/facility-photos";
+import { usePhotoControls } from "./use-photo-controls";
 import { FacilityImage } from "./facility-image";
 import { useTranslate } from "./locale";
 
@@ -14,13 +15,13 @@ export function FacilityGallery({ photos, id, label }: GalleryProps) {
   const [active, setActive] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const t = useTranslate();
-  const origin = useRef<{ x: number; y: number } | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const opener = useRef<number | null>(null);
   const move = (direction: number) => {
     setActive((index) => (index === null ? null : (index + direction + photos.length) % photos.length));
   };
 
+  const controls = usePhotoControls(move);
   return (
     <div className="photo-collection">
       <div className="photo-collection-grid" role="group" aria-label={t(label)}>
@@ -62,43 +63,12 @@ export function FacilityGallery({ photos, id, label }: GalleryProps) {
         aria-label={t(label)}
         onClose={() => {
           setActive(null);
-          origin.current = null;
           if (opener.current !== null) buttons.current[opener.current]?.focus({ preventScroll: true });
           opener.current = null;
         }}
-        onTouchStart={(event) => {
-          const touch = event.touches[0];
-          origin.current =
-            event.touches.length === 1 && event.target instanceof HTMLImageElement
-              ? { x: touch.clientX, y: touch.clientY }
-              : null;
-        }}
-        onTouchCancel={() => {
-          origin.current = null;
-        }}
-        onTouchEnd={(event) => {
-          const start = origin.current;
-          origin.current = null;
-          if (
-            !start ||
-            event.touches.length ||
-            !event.changedTouches.length ||
-            (window.visualViewport?.scale ?? 1) > 1
-          )
-            return;
-          const end = event.changedTouches[0];
-          const dx = end.clientX - start.x;
-          if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(end.clientY - start.y))
-            move(dx < 0 ? 1 : -1);
-        }}
+        {...controls}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            move(event.key === "ArrowLeft" ? -1 : 1);
-          }
         }}
       >
         <div className="photo-viewer-toolbar">

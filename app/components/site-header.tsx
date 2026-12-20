@@ -1,7 +1,7 @@
 import { LocaleLink as Link, LocaleNavLink as NavLink } from "./locale";
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
 import { T, useTranslate, useLocale, LanguageSwitch } from "./locale";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useLocation } from "react-router";
 import { navigationPanels, type NavigationPanelId } from "../data/navigation";
 import { navItems, site } from "../data/site";
@@ -23,6 +23,33 @@ function Chevron() {
     </svg>
   );
 }
+function MenuGroups({ panel }: { panel: NavigationPanelId }) {
+  const t = useTranslate();
+  return (
+    <>
+      {navigationPanels[panel].groups.map(({ title, to, links }) => (
+        <li key={title} className="menu-column">
+          {to ? (
+            <NavLink end to={to} className="menu-heading">
+              <T>{title}</T>
+              <IconArrowUpRight className="h-4 w-4" />
+            </NavLink>
+          ) : (
+            <span className="menu-heading"><T>{title}</T></span>
+          )}
+          <ul role="list" aria-label={t(title)}>
+            {links.map(link => (
+              <li key={link.to}>
+                <NavLink end to={link.to}><T>{link.label}</T></NavLink>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </>
+  );
+}
+
 export function SiteHeader() {
   const { locale } = useLocale();
   const translate = useTranslate();
@@ -36,17 +63,21 @@ export function SiteHeader() {
     if (mobileMenu.current) mobileMenu.current.open = false;
     setMobileOpen(false);
   }
-  const hoverCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancelHoverClose = () => {
-    if (hoverCloseTimer.current) clearTimeout(hoverCloseTimer.current);
-    hoverCloseTimer.current = null;
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelHover = useCallback(() => {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  }, []);
+  // A diagonal path to the far column can cross the next trigger. Only
+  // switch an open panel if the pointer stays on that trigger.
+  const hoverPanel = (id: NavigationPanelId | null) => (event: ReactPointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    cancelHover();
+    if (id === openPanel) return;
+    if (!openPanel) setOpenPanel(id);
+    else hoverTimer.current = setTimeout(() => setOpenPanel(id), 165);
   };
-  useEffect(
-    () => () => {
-      if (hoverCloseTimer.current) clearTimeout(hoverCloseTimer.current);
-    },
-    [],
-  );
+  useEffect(() => cancelHover, [cancelHover, openPanel]);
   const location = useLocation();
   const expanded = openPanel !== null || mobileOpen;
   const previousPage = useRef(location.key);
@@ -56,9 +87,10 @@ export function SiteHeader() {
   useEffect(() => {
     if (previousPage.current === location.key) return;
     previousPage.current = location.key;
+    cancelHover();
     setOpenPanel(null);
     closeMenu();
-  }, [location.key]);
+  }, [location.key, cancelHover]);
   useEffect(() => {
     if (!expanded) return;
     function dismiss(event: PointerEvent) {
@@ -123,11 +155,11 @@ export function SiteHeader() {
       <header
         ref={headerRef}
         className="floating-header"
-        onPointerEnter={cancelHoverClose}
+        onPointerEnter={cancelHover}
         onPointerLeave={(event) => {
           if (event.pointerType !== "mouse") return;
-          cancelHoverClose();
-          hoverCloseTimer.current = setTimeout(() => {
+          cancelHover();
+          hoverTimer.current = setTimeout(() => {
             const focused = document.activeElement;
             if (focused instanceof Element && focused.closest(".mega-panel")) return;
             setOpenPanel(null);
@@ -148,8 +180,10 @@ export function SiteHeader() {
               const parentPath = { care: "/what-we-treat", treatment: "/treatment", about: "/about" }[id];
               const isCurrent =
                 location.pathname === parentPath ||
-                panel.cards.some(
-                  (card) => location.pathname === card.to || location.pathname.startsWith(card.to + "/"),
+                panel.groups.some(
+                  group => location.pathname === group.to || group.links.some(
+                    link => location.pathname === link.to || location.pathname.startsWith(link.to + "/"),
+                  ),
                 );
 
               return (
@@ -175,19 +209,16 @@ export function SiteHeader() {
                     aria-expanded={isOpen}
                     aria-controls={isOpen ? `navigation-panel-${id}` : undefined}
                     className={`nav-disclosure${isOpen ? " is-open" : ""}${isCurrent ? " is-current" : ""}`}
-                    onPointerEnter={(event) => {
-                      if (event.pointerType !== "mouse") return;
-                      cancelHoverClose();
-                      setOpenPanel(id);
-                    }}
+                    onPointerEnter={hoverPanel(id)}
                     onClick={(event) => {
-                      cancelHoverClose();
+                      cancelHover();
                       const mouseClick = event.detail > 0 && window.matchMedia("(hover: hover)").matches;
                       setOpenPanel((current) => (mouseClick || current !== id ? id : null));
                     }}
                     onKeyDown={(event) => {
                       if (event.key !== "ArrowDown") return;
                       event.preventDefault();
+                      cancelHover();
                       setOpenPanel(id);
                       requestAnimationFrame(() => panelRef.current?.querySelector("a")?.focus());
                     }}
@@ -198,35 +229,30 @@ export function SiteHeader() {
                   {isOpen && (
                     <ul
                       ref={panelRef}
+                      onPointerEnter={cancelHover}
                       id={`navigation-panel-${id}`}
                       aria-labelledby={`nav-trigger-${id}`}
-                      className="mega-panel navigation-dropdown"
+                      className="mega-panel navigation-dropdown menu-columns"
                       role="list"
                       style={{ left: panelLeft }}
                     >
-                      {panel.cards.map((card) => (
-                        <li key={card.to}>
-                          <NavLink end to={card.to}>
-                            <T>{card.title}</T>
-                          </NavLink>
-                        </li>
-                      ))}
+                      <MenuGroups panel={id} />
                     </ul>
                   )}
                 </div>
               );
             })}
-            <NavLink to="/faq" className="nav-direct-link" aria-label={translate("FAQs")}>
+            <NavLink to="/faq" onPointerEnter={hoverPanel(null)} className="nav-direct-link" aria-label={translate("FAQs")}>
               <T>{locale === "es" ? "Preguntas" : "FAQs"}</T>
             </NavLink>
-            <NavLink to="/contact" className="nav-direct-link">
+            <NavLink to="/contact" onPointerEnter={hoverPanel(null)} className="nav-direct-link">
               <T>{"Contact"}</T>
             </NavLink>
           </nav>
-          <Link to="/" aria-label={translate(`${site.name} — home`)} className="floating-brand">
+          <Link to="/" aria-label={translate(`${site.name} — home`)} className="floating-brand" onPointerEnter={hoverPanel(null)}>
             <Logo variant="header" />
           </Link>
-          <div className="floating-nav-actions">
+          <div className="floating-nav-actions" onPointerEnter={hoverPanel(null)}>
             <LanguageSwitch />
             <Link to="/verify-insurance" className="nav-primary-action">
               <T>{"Verify insurance "}</T>
@@ -292,21 +318,15 @@ export function SiteHeader() {
               <div className="mobile-nav-list">
                 <T>
                   {navItems.map((item) =>
-                    item.children ? (
+                    item.panel ? (
                       <details key={item.to} name="mobile-navigation-group">
                         <summary>
                           <T>{item.label}</T>
                           <Chevron />
                         </summary>
-                        <div>
-                          <T>
-                            {item.children.map((child) => (
-                              <NavLink end key={child.to} to={child.to}>
-                                <T>{child.label}</T>
-                              </NavLink>
-                            ))}
-                          </T>
-                        </div>
+                        <ul className="menu-columns" role="list">
+                          <MenuGroups panel={item.panel} />
+                        </ul>
                       </details>
                     ) : (
                       <NavLink key={item.to} to={item.to}>

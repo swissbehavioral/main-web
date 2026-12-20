@@ -46,7 +46,13 @@ export default function Preview({
       document.getElementById(previewAnchor)?.scrollIntoView({ behavior: "instant" });
   }, [previewAnchor]);
   return (
-    <div className="cms-private-preview public-body">
+    <div
+      className="cms-private-preview public-body"
+      onSubmitCapture={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    >
       <header className="desk-preview-header">
         <span>
           <Icon name="LockKey" />
@@ -60,31 +66,24 @@ export default function Preview({
           </Link>
         )}
       </header>
-      <main
-        id="main-content"
-        tabIndex={-1}
-        onSubmitCapture={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-        }}
-      >
-        {member ? (
-          <StaffProfile member={member} />
-        ) : doc.kind === "post" ? (
+      {member ? (
+        <StaffProfile member={member} />
+      ) : doc.kind === "post" ? (
+        <main id="main-content" tabIndex={-1}>
           <article className="management-card article-reading">
             <p>{doc.category}</p>
             <h1 className="cms-preview-title">{doc.title}</h1>
             <p>{doc.summary}</p>
             <ContentBlocks blocks={doc.body} />
           </article>
-        ) : doc.path === "/resources" ? (
-          <ResourcesExperience doc={doc} posts={posts} />
-        ) : doc.path === "/" ? (
-          <HomeExperience doc={doc} />
-        ) : (
-          <ContractPage doc={doc} preview />
-        )}
-      </main>
+        </main>
+      ) : doc.path === "/resources" ? (
+        <ResourcesExperience doc={doc} posts={posts} />
+      ) : doc.path === "/" ? (
+        <HomeExperience doc={doc} />
+      ) : (
+        <ContractPage doc={doc} preview />
+      )}
     </div>
   );
 }

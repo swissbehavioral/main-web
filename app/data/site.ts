@@ -1,5 +1,7 @@
-import { careStatus, detox } from "./care";
-import { navigationPanels } from "./navigation";
+import { careStatus, detox, treatmentAreas } from "./care";
+import { topicPath, topicsFor } from "./care-topics";
+import { navigationPanels, type NavigationPanelId } from "./navigation";
+import { galleries } from "./utility-pages";
 /**
  * Swiss Behavioral Health — content hub.
  *
@@ -51,20 +53,16 @@ export interface NavChild {
 export interface NavItem {
   label: string;
   to: string;
-  children?: NavChild[];
+  panel?: NavigationPanelId;
 }
 
-/**
- * Primary header navigation. Items with `children` render as dropdown menus
- * (all 16 Exhibit A pages are reachable within two clicks).
- */
+/** Mobile menu order. Panel groups and their destinations are shared with desktop. */
 export const navItems: NavItem[] = [
   ...([['care', '/what-we-treat'], ['treatment', '/treatment'], ['about', '/about']] as const).map(([id, to]) => ({
     label: navigationPanels[id].label,
     to,
-    children: navigationPanels[id].cards.map(card => ({ label: card.title, to: card.to })),
+    panel: id,
   })),
-  { label: "Admissions", to: "/admissions" },
   { label: "Insurance", to: "/insurance" },
   { label: "Resources", to: "/resources" },
   { label: "FAQ", to: "/faq" },
@@ -75,13 +73,18 @@ export const navItems: NavItem[] = [
 export const footerNav: { title: string; links: NavChild[] }[] = [
   {
     title: navigationPanels.care.label,
-    links: navigationPanels.care.cards.map(({ title, to }) => ({ label: title, to })),
+    links: treatmentAreas.flatMap(area => [
+      { label: area.title, to: "/what-we-treat/" + area.slug },
+      ...topicsFor(area.slug).map(topic => ({ label: topic.title, to: topicPath(topic) })),
+    ]),
   },
   {
     title: "Facility",
     links: [
       { label: "About Us", to: "/about" },
       { label: "Our Team", to: "/team" },
+      { label: galleries.office.title, to: "/gallery/office" },
+      { label: galleries.lodging.title, to: "/gallery/lodging" },
       { label: "Licensing & Accreditation", to: "/licensing" },
       { label: "Support Beyond Treatment", to: "/support-beyond-treatment" },
       { label: "Contact & Location", to: "/contact" },

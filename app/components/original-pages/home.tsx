@@ -70,10 +70,10 @@ export default function Home() {
       <ProgramsSection />
       <Statistics />
       <AboutSection />
+      <FacilityExperience />
       <ApproachSection />
       <LeadershipSection />
       <TherapiesSection />
-      <FacilityExperience />
       <FamiliesSection />
       <SupportSection />
       <InsuranceSection />

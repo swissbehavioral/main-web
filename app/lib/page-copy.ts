@@ -1,5 +1,7 @@
 import type { ContentBlock, ContentDocument } from "./content.types";
+import { careTopics } from "../data/care-topics";
 export const designedPageIds = new Set([
+  ...careTopics.map(topic => "page-topic-" + topic.key),
   "page-what-we-treat", "page-area-substance-use", "page-detox-coordination", "page-area-co-occurring-conditions", "page-support-beyond-treatment",
   "page-resources",
   "page-speak-with-admissions",

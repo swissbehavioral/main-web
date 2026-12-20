@@ -2,13 +2,13 @@ import { lodgingPhotos, officePhotos } from "./facility-photos";
 
 export const galleries = {
   office: {
-    title: "Office photographs",
+    title: "Facility gallery",
     eyebrow: "The SBH Environment",
-    summary: "Main office · Oldsmar",
+    summary: "Explore the spaces for individual and group therapy at our treatment facility in Oldsmar.",
     photos: officePhotos,
   },
   lodging: {
-    title: "Lodging photographs",
+    title: "Supportive lodging gallery",
     eyebrow: "Supportive lodging · Safety Harbor",
     summary: "Supportive lodging is separately located in Safety Harbor, a short drive from the Oldsmar clinical office.",
     photos: lodgingPhotos,

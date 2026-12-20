@@ -131,7 +131,9 @@ export default function Content({ loaderData: { entries, unavailable } }: Route.
     if (value) next.set(key, value);
     else next.delete(key);
     if (key !== "page") next.delete("page");
-    setParams(next, { replace: key !== "page", preventScrollReset: key !== "page" });
+    // Commit the controlled inputs together with the URL. A second filter
+    // can change before a deferred render has picked up the search text.
+    setParams(next, { replace: key !== "page", preventScrollReset: key !== "page", flushSync: true });
   }
   const reset = blog ? "/admin/content?view=blog" : "/admin/content";
   const create = withLibraryContext("/admin/content/new", params.toString());

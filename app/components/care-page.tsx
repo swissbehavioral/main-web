@@ -1,4 +1,5 @@
 import { careOverview, detox, treatmentAreas } from "../data/care";
+import { topicPath, topicsFor } from "../data/care-topics";
 import { CareMasthead } from "./care-masthead";
 import { AvailabilityNote, TreatmentAreas } from "./care-experience";
 import { T, useTranslate } from "./locale";
@@ -38,6 +39,14 @@ export function CarePage({ slug }: { slug?: string }) {
                     <a href={"#care-chapter-" + (i + 1)}>
                       <T>{title}</T>
                     </a>
+                  </li>
+                ))}
+              </ul>
+              <h2 className="care-guide-subtitle"><T>Related care</T></h2>
+              <ul role="list">
+                {topicsFor(area.slug).map(topic => (
+                  <li key={topic.key}>
+                    <TextLink to={topicPath(topic)}><T>{topic.title}</T></TextLink>
                   </li>
                 ))}
               </ul>

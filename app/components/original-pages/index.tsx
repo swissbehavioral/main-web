@@ -3,6 +3,8 @@ import { Gallery } from "./gallery";
 import SpeakWithAdmissions from "./speak-with-admissions";
 import VerifyInsurance from "./verify-insurance";
 import { CarePage } from "../care-page";
+import { CareTopicPage } from "../care-topic-page";
+import { topicForPage } from "../../data/care-topics";
 import { SupportPage } from "../support-page";
 import About from "./about";
 import Team from "./team";
@@ -32,9 +34,12 @@ const pages = {
   "page-terms": Terms,
 };
 export function hasOriginalPage(id: string) {
+  if (topicForPage(id)) return true;
   return ["page-gallery-office", "page-gallery-lodging"].includes(id) || id === "page-what-we-treat" || id === "page-support-beyond-treatment" || id.startsWith("page-area-") || id in pages || ["page-php", "page-iop", "page-op"].includes(id);
 }
 export function OriginalPage({ id, preview }: { id: string; preview?: boolean }) {
+  const topic = topicForPage(id);
+  if (topic) return <CareTopicPage topic={topic} />;
   if (id === "page-gallery-office" || id === "page-gallery-lodging")
     return <Gallery location={id === "page-gallery-office" ? "office" : "lodging"} />;
   if(id === "page-what-we-treat")return <CarePage/>;

@@ -16,6 +16,19 @@ const retired = /\bOJV\b|operation jack[’']?s village|primary mental health|\b
 export function migrateCareContent(doc: ContentDocument, seed?: ContentDocument): ContentDocument {
   const revision = scopeRevisions[doc.id];
   if (!seed || seed.id !== doc.id || !revision) return doc;
+  // These labels changed after the photo collections were replaced. An editor's
+  // own headings, description and photo captions must survive either revision.
+  if (doc.id === "page-gallery-office") {
+    doc = {
+      ...doc,
+      title: doc.title === "Office photographs" ? seed.title : doc.title,
+      summary: doc.summary === "Main office · Oldsmar" ? seed.summary : doc.summary,
+      metaDescription: doc.metaDescription === "Main office · Oldsmar" ? seed.metaDescription : doc.metaDescription,
+    };
+  }
+  if (doc.id === "page-gallery-lodging" && doc.title === "Lodging photographs") {
+    doc = { ...doc, title: seed.title };
+  }
   if (doc.kind === "post") {
     // Article blocks are free-form. Replace only exact unedited educational examples.
     const body = doc.body.map((block, i) =>

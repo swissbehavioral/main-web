@@ -43,7 +43,7 @@ export function pageEditorSections(id: string): EditorSection[] {
     named("Insurance & payment", insurance.heading);
     named(callSectionLabel, id === "page-admissions" ? admissions.steps[0].title : admissions.heading);
     named("Clinical leadership", leadership.title);
-    named("Office and lodging", facility.settingTitle);
+    named("Facility and lodging", facility.settingTitle);
     named("What we treat", treatmentAreas[0].title);
     named("Support beyond treatment", support.title);
   } else if (id === "page-team") {

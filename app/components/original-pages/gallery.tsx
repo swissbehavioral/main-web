@@ -24,7 +24,7 @@ export function Gallery({ location }: { location: keyof typeof galleries }) {
         />
         <div className="place-links">
           <TextLink to={lodging ? "/gallery/office" : "/gallery/lodging"}>
-            <T>{lodging ? "View office gallery" : "View lodging gallery"}</T>
+            <T>{lodging ? "View facility gallery" : "View lodging gallery"}</T>
           </TextLink>
           <TextLink to="/speak-with-admissions">
             <T>{copy("Speak with admissions")}</T>

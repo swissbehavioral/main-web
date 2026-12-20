@@ -15,7 +15,7 @@ const settings = [
     title: "Clinical office",
     image: photos.counseling,
     href: "/gallery/office",
-    link: "View office gallery",
+    link: "View facility gallery",
   },
   {
     city: "Safety Harbor",

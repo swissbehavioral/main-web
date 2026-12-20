@@ -4,6 +4,9 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { LocaleProvider } from "../app/components/locale";
 import FaqPage from "../app/components/original-pages/faq";
 import { careOverview, careStatus, detox, treatmentAreas, support } from "../app/data/care";
+import { careTopics, topicPath, topicsFor } from "../app/data/care-topics";
+import { navigationPanels } from "../app/data/navigation";
+import { galleries } from "../app/data/utility-pages";
 import { careMigration } from "../app/data/care-migration";
 import { scopeRevisions } from "../app/data/scope-revisions";
 import { contentSeeds, pageSeeds } from "../app/data/content-seeds";
@@ -103,9 +106,41 @@ export function checkCareContent() {
   };
   visit({ careOverview, careStatus, treatmentAreas, support, detox });
   assert.equal(treatmentAreas.length, 2);
-  assert.deepEqual(navItems.find(item => item.to === "/what-we-treat")?.children?.map(item => item.label),
+  assert.equal(navItems.find(item => item.to === "/what-we-treat")?.panel, "care");
+  assert.deepEqual(navigationPanels.care.groups.map(group => group.title),
     ["Substance Use", "Co-Occurring Mental Health & Substance Use"]);
-  assert(navItems.find(item => item.to === "/treatment")?.children?.some(item => item.to === detox.path));
+  assert(navigationPanels.treatment.groups.some(group => group.links.some(item => item.to === detox.path)));
+  assert.equal(new Set(careTopics.map(topicPath)).size, careTopics.length);
+  for (const area of treatmentAreas) {
+    const group = navigationPanels.care.groups.find(group => group.to === "/what-we-treat/" + area.slug);
+    assert.deepEqual(group?.links.map(link => link.to), topicsFor(area.slug).map(topicPath));
+  }
+  for (const topic of careTopics) {
+    visit({ menu: topic.menu, title: topic.title, summary: topic.summary, sections: topic.sections });
+    const page = pageSeeds.find(seed => seed.path === topicPath(topic));
+    assert(page && page.id === "page-topic-" + topic.key && page.body.length === 4);
+    assert(footerNav[0].links.some(link => link.to === page.path && link.label === topic.title));
+    if (topic.area === "co-occurring-conditions") assert.match(topic.title, /substance use/);
+  }
+  for (const panel of Object.values(navigationPanels)) {
+    for (const group of panel.groups) {
+      visit(group.title);
+      for (const link of group.links) {
+        visit(link.label);
+        assert(pageSeeds.some(seed => seed.path === link.to), "Missing destination " + link.to);
+      }
+    }
+  }
+  for (const [place, gallery] of Object.entries(galleries)) {
+    const seed = pageSeeds.find(page => page.path === "/gallery/" + place)!;
+    const prior = { ...seed, title: place === "office" ? "Office photographs" : "Lodging photographs" };
+    if (place === "office") prior.summary = prior.metaDescription = "Main office · Oldsmar";
+    const migrated = migrateCareContent(prior, seed);
+    assert.equal(migrated.title, gallery.title);
+    assert.equal(migrated.summary, gallery.summary);
+    const custom = { ...prior, title: "Client heading", summary: "Client summary", metaDescription: "Client meta" };
+    assert.deepEqual(migrateCareContent(custom, seed), custom);
+  }
   assert(footerNav.some(group => group.links.some(link => link.to === detox.path)));
   assert.doesNotMatch(JSON.stringify({ contentSeeds, navItems, footerNav, es }), retired);
   assert.match(careStatus.psychiatry, /ask Admissions whether/i);

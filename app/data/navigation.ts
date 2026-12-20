@@ -1,103 +1,65 @@
-import { careOverview, detox, treatmentAreas } from "./care";
-/** Public navigation content. Destinations refer to existing site routes. */
-export type NavigationArt =
-  "approach" | "treatment" | "admissions" | "resources";
-export interface NavigationCard {
+import { detox, treatmentAreas } from "./care";
+import { topicPath, topicsFor } from "./care-topics";
+import { galleries } from "./utility-pages";
+
+export interface NavigationGroup {
   title: string;
-  description: string;
-  to: string;
-  art: NavigationArt;
-  label: string;
+  to?: string;
+  links: { label: string; to: string }[];
 }
 
-export const navigationPanels = {
+/** The same groups power the desktop and mobile menus. A linked heading
+ * opens the parent care area, while each child has its own page. */
+export const navigationPanels: Record<NavigationPanelId, { label: string; groups: NavigationGroup[] }> = {
   care: {
     label: "What We Treat",
-    heading: "Care shaped around your needs",
-    caption: careOverview.eyebrow,
-    cards: treatmentAreas.map(area => ({
+    groups: treatmentAreas.map(area => ({
       title: area.title,
-      description: area.summary,
-      to: `/what-we-treat/${area.slug}`,
-      art: "treatment",
-      label: "What We Treat",
-    } satisfies NavigationCard)),
+      to: "/what-we-treat/" + area.slug,
+      links: topicsFor(area.slug).map(topic => ({ label: topic.menu, to: topicPath(topic) })),
+    })),
   },
   treatment: {
     label: "Levels of Care",
-    heading: "Find your level of care",
-    caption: "Treatment & programs",
-    cards: [
+    groups: [
       {
-        title: detox.label,
-        description: "Help connecting with a detox partner before treatment.",
-        to: detox.path,
-        art: "admissions",
-        label: "Before treatment",
+        title: "Before treatment",
+        links: [
+          { label: detox.label, to: detox.path },
+          { label: "Admissions Process", to: "/admissions" },
+        ],
       },
       {
-        title: "Partial hospitalization",
-        description:
-          "Intensive, structured support outside an inpatient setting.",
-        to: "/treatment/php",
-        art: "treatment",
-        label: "PHP",
-      },
-      {
-        title: "Intensive outpatient",
-        description:
-          "Structured therapy with greater independence and flexibility.",
-        to: "/treatment/iop",
-        art: "treatment",
-        label: "IOP",
-      },
-      {
-        title: "Outpatient care",
-        description:
-          "Ongoing therapy and support at a lower level of intensity.",
-        to: "/treatment/op",
-        art: "treatment",
-        label: "OP",
+        title: "Treatment programs",
+        links: [
+          { label: "Partial Hospitalization (PHP)", to: "/treatment/php" },
+          { label: "Intensive Outpatient (IOP)", to: "/treatment/iop" },
+          { label: "Outpatient (OP)", to: "/treatment/op" },
+        ],
       },
     ],
   },
   about: {
     label: "About us",
-    heading: "Thoughtful care starts with people",
-    caption: "About Swiss Behavioral Health",
-    cards: [
+    groups: [
       {
-        title: "Support Beyond Treatment",
-        description: "Continuing-care planning and community resources.",
-        to: "/support-beyond-treatment",
-        art: "approach",
-        label: "Continuing support",
+        title: "Swiss Behavioral Health",
+        links: [
+          { label: "Our story & approach", to: "/about" },
+          { label: "Our team", to: "/team" },
+          { label: "Support Beyond Treatment", to: "/support-beyond-treatment" },
+          { label: "Licensing & accreditation", to: "/licensing" },
+        ],
       },
       {
-        title: "Our story & approach",
-        description: "Why personal attention is at the heart of our program.",
-        to: "/about",
-        art: "approach",
-        label: "Care with intention",
-      },
-      {
-        title: "Our team",
-        description: "Learn about our team and staff verification status.",
-        to: "/team",
-        art: "approach",
-        label: "The people behind the care",
-      },
-      {
-        title: "Licensing & accreditation",
-        description: "Our current licensing and accreditation information.",
-        to: "/licensing",
-        art: "resources",
-        label: "Clarity & transparency",
+        title: "Facility & lodging",
+        links: [
+          { label: galleries.office.title, to: "/gallery/office" },
+          { label: galleries.lodging.title, to: "/gallery/lodging" },
+        ],
       },
     ],
   },
-} satisfies Record<
-  string,
-  { label: string; heading: string; caption: string; cards: NavigationCard[] }
->;
-export type NavigationPanelId = keyof typeof navigationPanels;
+};
+
+export type NavigationPanelId = "care" | "treatment" | "about";

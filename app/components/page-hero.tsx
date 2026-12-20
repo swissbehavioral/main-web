@@ -11,6 +11,7 @@ export function PageHero({
   children,
   id,
   parent,
+  categoryPath,
 }: {
   eyebrow: string;
   title: string;
@@ -18,6 +19,7 @@ export function PageHero({
   showBrandMark?: boolean;
   id?: string;
   parent?: { label: string; to: string };
+  categoryPath?: string;
   children?: ReactNode;
 }) {
   const t = useTranslate(),
@@ -35,7 +37,13 @@ export function PageHero({
           </Link>
           <CaretRightIcon aria-hidden size={16} />
           {parent && (
-            <Link to={parent.to}>{parent.to === "/what-we-treat" ? current : t(parent.label)}</Link>
+            <Link to={parent.to}>{parent.to === "/what-we-treat" && !categoryPath ? current : t(parent.label)}</Link>
+          )}
+          {categoryPath && (
+            <>
+              <CaretRightIcon aria-hidden size={16} />
+              <Link to={categoryPath}>{current}</Link>
+            </>
           )}
           {parent && parent.to !== "/what-we-treat" && <CaretRightIcon aria-hidden size={16} />}
           {parent?.to !== "/what-we-treat" && <span aria-current="page">{current}</span>}

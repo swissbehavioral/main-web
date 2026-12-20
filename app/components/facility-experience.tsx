@@ -1,122 +1,94 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRightIcon, ArrowLeftIcon, ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
-import { officePhotos, lodgingPhotos } from "../data/facility-photos";
+import { galleries } from "../data/utility-pages";
 import { facility as supplied } from "../data/recovered-content";
-import { LocaleLink, T } from "./locale";
+import { LocaleLink, T, useTranslate } from "./locale";
 import { usePageData } from "./page-copy";
 import { SectionIntro, TextLink, useLabel } from "./public-reading";
 import { Container } from "./ui/container";
 import { FacilityImage } from "./facility-image";
+import { usePhotoControls } from "./use-photo-controls";
 
-// The office and lodging have separate albums. Switching places retains each photo.
+function LocationTour({ location, heading, children }: {
+  location: keyof typeof galleries;
+  heading: string;
+  children: ReactNode;
+}) {
+  const [index, setIndex] = useState(0);
+  const { title, photos } = galleries[location];
+  const photo = photos[index];
+  const t = useTranslate();
+  const label = useLabel();
+  const go = (by: number) => setIndex(i => (i + by + photos.length) % photos.length);
+  const controls = usePhotoControls(go);
+  const name = t(heading);
+  const [place, city] = name.split(" · ");
+  const id = "tour-" + location;
+  const path = "/gallery/" + location;
+  return (
+    <article className="location-tour" aria-labelledby={id}>
+      <h3 id={id} aria-label={name}>
+        {place}
+        {city && <span>{city}</span>}
+      </h3>
+      <figure {...controls}>
+        <LocaleLink to={path} aria-label={t(title)} className="tour-photo">
+          <FacilityImage key={photo.src} photo={photo} sizes="(max-width: 800px) 94vw, min(45vw, 1120px)" />
+        </LocaleLink>
+        <figcaption>
+          <LocaleLink to={path}>
+            <T>{location === "office" ? "View facility gallery" : "View lodging gallery"}</T>
+            <ArrowUpRightIcon size={19} aria-hidden />
+          </LocaleLink>
+          <span aria-live="polite" aria-atomic="true" id={id + "-frame"}>
+            {index + 1} / {photos.length}
+            <span className="sr-only"> · {name} · {t(photo.caption)}</span>
+          </span>
+          <button type="button" onClick={() => go(-1)}
+            aria-label={label("Previous photo", "Foto anterior") + " · " + name}
+            aria-controls={id + "-frame"}>
+            <ArrowLeftIcon size={21} aria-hidden />
+          </button>
+          <button type="button" onClick={() => go(1)}
+            aria-label={label("Next photo", "Foto siguiente") + " · " + name}
+            aria-controls={id + "-frame"}>
+            <ArrowRightIcon size={21} aria-hidden />
+          </button>
+        </figcaption>
+      </figure>
+      <div className="tour-copy">{children}</div>
+    </article>
+  );
+}
+
 export function FacilityExperience() {
   const facility = usePageData(supplied);
-  const [lodging, setLodging] = useState(false);
-  const [frames, setFrames] = useState([0, 0]);
-  const i = Number(lodging);
-  const album = lodging ? lodgingPhotos : officePhotos;
-  const index = frames[i];
-  const photo = album[index];
-  const label = useLabel();
-  const go = (by: number) =>
-    setFrames((prev) => prev.map((n, a) => (i === a ? (n + by + album.length) % album.length : n)));
   return (
     <section className="places" aria-labelledby="facility-heading" id="settings">
       <Container>
-        <div className="place-head">
-          <SectionIntro
-            title={facility.settingTitle}
-            id="facility-heading"
-            eyebrow={facility.settingEyebrow}
-          />
-          <div className="place-picker" role="group" aria-label={label("Location", "Ubicación")}>
-            <button
-              type="button"
-              aria-controls="place-information"
-              aria-pressed={!lodging}
-              onClick={() => setLodging(false)}
-            >
-              <T>Main office · Oldsmar</T>
-            </button>
-            <button
-              type="button"
-              aria-controls="place-information"
-              aria-pressed={lodging}
-              onClick={() => setLodging(true)}
-            >
-              <T>{facility.lodgingEyebrow}</T>
-            </button>
-          </div>
+        <SectionIntro
+          title={facility.settingTitle}
+          id="facility-heading"
+          eyebrow={facility.settingEyebrow}
+          description={facility.lodgingNote}
+        />
+        <div className="location-tours">
+          <LocationTour location="office" heading="Treatment facility · Oldsmar">
+            <h4><T>Individual and Group Therapy</T></h4>
+            <p><T>{facility.settingText}</T></p>
+            <TextLink to="/about"><T>Our story &amp; approach</T></TextLink>
+          </LocationTour>
+          <LocationTour location="lodging" heading={facility.lodgingEyebrow}>
+            <h4><T>{facility.lodgingTitle}</T></h4>
+            <p><T>{facility.lodgingText}</T></p>
+            <TextLink to="/speak-with-admissions"><T>{facility.askLodging}</T></TextLink>
+          </LocationTour>
         </div>
-        <div id="place-information">
-          <figure className="place-image">
-            <LocaleLink to={lodging ? "/gallery/lodging" : "/gallery/office"}>
-              <FacilityImage key={photo.src} photo={photo} sizes="(max-width:850px) 94vw, 51vw" />
-            </LocaleLink>
-            <figcaption>
-              <span aria-live="polite" aria-atomic>
-                <span>
-                  {lodging ? "Safety Harbor" : "Oldsmar"} · {index + 1} / {album.length}
-                </span>
-                <span className="sr-only">
-                  <T>{photo.caption}</T>
-                </span>
-              </span>
-              <button
-                type="button"
-                onClick={() => go(-1)}
-                aria-label={label("Previous photo", "Foto anterior")}
-              >
-                <ArrowLeftIcon size={23} aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => go(1)}
-                aria-label={label("Next photo", "Foto siguiente")}
-              >
-                <ArrowRightIcon size={23} aria-hidden />
-              </button>
-            </figcaption>
-          </figure>
-          <div className="place-story">
-            <div hidden={lodging}>
-              <p className="read-lead">
-                <T>{facility.settingText}</T>
-              </p>
-              <ul className="read-points">
-                {[facility.settingList1, facility.settingList2, facility.settingList3].map((point, j) => (
-                  <li key={j}>
-                    <T>{point}</T>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div hidden={!lodging}>
-              <h3>
-                <T>{facility.lodgingTitle}</T>
-              </h3>
-              <p>
-                <T>{facility.lodgingText}</T>
-              </p>
-              <p className="read-note">
-                <T>{facility.lodgingNote}</T>
-              </p>
-              <TextLink to="/speak-with-admissions">
-                <T>{facility.askLodging}</T>
-              </TextLink>
-            </div>
-            <nav className="place-links" aria-label={label("Galleries", "Galerías")}>
-              <LocaleLink to="/gallery/office">
-                <T>View office gallery</T>
-                <ArrowUpRightIcon size={19} aria-hidden />
-              </LocaleLink>
-              <LocaleLink to="/gallery/lodging">
-                <T>View lodging gallery</T>
-                <ArrowUpRightIcon size={19} aria-hidden />
-              </LocaleLink>
-            </nav>
-          </div>
-        </div>
+        <ul className="tour-highlights" role="list">
+          {[facility.settingList1, facility.settingList2, facility.settingList3].map((point, i) => (
+            <li key={i}><T>{point}</T></li>
+          ))}
+        </ul>
       </Container>
     </section>
   );
