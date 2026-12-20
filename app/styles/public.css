@@ -1376,64 +1376,18 @@ p + .read-note,
   font-size: var(--public-size);
   line-height: var(--body-leading);
 }
-.public-body #main-content .continuity {
-  margin: 0;
-  background: none;
-  border: none;
-  box-shadow: none;
-  padding-block: calc(0.7 * var(--section-space));
+/* Keep the original three-part diagram legible inside the public type system. */
+.support-continuum {
+  --ink: white;
+  --h2: clamp(2.125rem, 4.2vw, 3.625rem);
+  --h3: clamp(1.5rem, 2.45vw, 2.125rem);
+  overflow-wrap: anywhere;
 }
-.continuity header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.65em 2em;
+.continued .support-continuum {
+  margin-block: calc(var(--section-space) * 0.56);
 }
-.public-body #main-content .continuity header h2 {
-  font-size: clamp(1.8rem, 2.35vw, 3.55rem);
-  order: -1;
-}
-.public-body #main-content .continuity header .read-label {
-  margin: 0;
-}
-.continuity ol {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.75em, 4vw, 5.25em);
-  padding-top: var(--row);
-  position: relative;
-  margin-block: var(--row);
-}
-.continuity ol:before {
-  position: absolute;
-  content: "";
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--divider);
-}
-.continuity li {
-  position: relative;
-}
-.continuity li > svg {
-  margin-bottom: 1em;
-  color: var(--continuum-color);
-}
-.continuity li span {
-  font-weight: 565;
-  font-size: var(--caption-size);
-  color: var(--ink);
-}
-.continuity li h3 {
-  margin: 0.36em 0 0.78em;
-}
-.continuity figcaption {
-  max-width: 85ch;
-  color: var(--muted);
-  padding-top: 1.4em;
-  border-top: 1px solid var(--divider);
+.beyond .flow-anchor {
+  padding-top: calc(var(--section-space) * 0.56);
 }
 @media (max-width: 860px) {
   .family-section .site-container {
@@ -1447,32 +1401,6 @@ p + .read-note,
   }
   .place-links {
     margin-top: 1em;
-  }
-  .continuity ol {
-    display: flex;
-    flex-direction: column;
-    gap: 1.8em;
-    padding-top: 0;
-    padding-left: 1.5em;
-  }
-  .continuity ol:before {
-    height: auto;
-    right: auto;
-    width: 3px;
-    bottom: 0;
-    background: var(--divider);
-  }
-  .continuity li {
-    display: flex;
-    align-items: start;
-    gap: 1em;
-  }
-  .continuity li > svg {
-    width: 29px;
-    flex: none;
-  }
-  .continuity li h3 {
-    margin: 0.25em 0 0.55em;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -3155,16 +3083,6 @@ p + .read-note,
   text-decoration: none;
 }
 
-/* The connecting line uses the three existing colors from the approved continuum. */
-.continuity li:before {
-  content: "";
-  position: absolute;
-  top: calc(-1 * var(--row));
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--continuum-color);
-}
 .planning-intro {
   align-items: end;
   padding-top: var(--section-space);
@@ -3294,17 +3212,6 @@ p + .read-note,
   }
   .setting-link img {
     aspect-ratio: 1.64;
-  }
-}
-@media (max-width: 860px) {
-  .continuity li:before {
-    left: -1.5em;
-    top: 0;
-    height: 100%;
-    width: 3px;
-  }
-  .continuity li > svg {
-    margin-bottom: 0;
   }
 }
 @media (max-width: 760px) {
