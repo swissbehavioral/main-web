@@ -1,11 +1,16 @@
 import { createRequestHandler } from 'react-router';
+import { serveFilm } from './film.mjs';
 import { createNonce, securityHeaders, productionConfigurationErrors } from '../app/lib/http-security.server.ts';
 
 let handler;
 const attempts = new Map();
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
+    if (env?.ASSETS && (request.method === 'GET' || request.method === 'HEAD') &&
+        (url.pathname === '/videos/sbh-welcome.mp4' || url.pathname === '/videos/sbh-welcome-640.mp4')) {
+      return serveFilm(request, env.ASSETS);
+    }
     const nonce = createNonce();
     const headers = securityHeaders(request.url, nonce, true);
     // Validate before importing server modules that require a production session key.
