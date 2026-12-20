@@ -454,3 +454,14 @@
     margin: 0;
   }
 }
+
+/* The film sits against the green end of the wordmark palette. */
+.public-body #main-content .opening {
+  background: linear-gradient(114deg, white 10%, color-mix(in srgb, var(--sbh-teal) 8%, white) 54%, var(--mint));
+}
+.public-body #main-content .people-story:not(.directory) {
+  background: linear-gradient(118deg, var(--faint), var(--tint));
+}
+.public-body #main-content .people-story + .methods-section {
+  background: white;
+}

@@ -1474,7 +1474,6 @@
 .public-body main .program-gradient .program-card::before {background:#082e6b;}
 .public-body main .surface-deep a[data-button-variant="outline-dark"] {border-color:#d3d2d4;color:#ffffff;background:transparent;}
 .public-body main .surface-deep a[data-button-variant="outline-dark"]:hover {background:#ffffff15;}
-.public-body main #home-faq-heading {color:#082e6b;}
 .public-body main section:has(>#home-faq-heading),.public-body main section:has(>div>div>#home-faq-heading) {background:#ffffff;}
 /* Solid brand actions always pair a sufficiently dark fill with white text. */
 a[data-button-variant="primary"],.admin-button:not(.secondary):not(.danger) {background:#082e6b;color:#ffffff;}

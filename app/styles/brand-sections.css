@@ -1,0 +1,95 @@
+/* Public reading surfaces. All tints and gradients use the two wordmark
+   colors and white. Keep controls, the navigation and the dashboard independent. */
+.public-body {
+  --tint: color-mix(in srgb, var(--sbh-teal) 16%, white);
+  --faint: color-mix(in srgb, var(--sbh-navy) 10%, white);
+  --mint: color-mix(in srgb, var(--sbh-teal) 31%, white);
+  --sea: color-mix(in srgb, var(--sbh-teal) 66%, var(--sbh-navy));
+  --bay: color-mix(in srgb, var(--sbh-teal) 30%, var(--sbh-navy));
+  --shore: linear-gradient(112deg, var(--sbh-navy) 8%, var(--bay) 64%, var(--sea));
+  --shallows: linear-gradient(113deg, var(--mint), var(--tint) 63%, var(--faint));
+  --divider: color-mix(in srgb, var(--sbh-navy) 19%, transparent);
+}
+
+/* A consistent change in tone for the service introductions and care milestones. */
+.public-body #main-content :is(.page-opening, .care-paths:where(:not(.standalone)), .practice-facts, .family-section, .question-sample) {
+  --ink: white;
+  --muted: white;
+  --prose-color: white;
+  --accent: white;
+  --divider: rgb(255 255 255 / 38%);
+  color: white;
+  background: var(--shore);
+}
+.public-body #main-content :is(.page-opening, .care-paths:where(:not(.standalone)), .practice-facts, .family-section, .question-sample) svg {
+  color: var(--mint);
+}
+.public-body #main-content :is(.page-opening, .care-paths:where(:not(.standalone)), .practice-facts, .family-section, .question-sample) .read-label::before {
+  background: var(--mint);
+}
+.public-body #main-content :is(.page-opening, .care-paths:where(:not(.standalone)), .practice-facts, .family-section, .question-sample) a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 5px;
+}
+.public-body #main-content .page-opening [data-button-variant] {
+  color: var(--sbh-navy);
+  background: white;
+  border-color: white;
+}
+.public-body #main-content .page-opening [data-button-variant] svg {
+  color: currentColor;
+}
+.public-body #main-content .page-opening [data-button-variant]:hover {
+  background: var(--tint);
+}
+.public-body #main-content .family-section {
+  background: linear-gradient(114deg, var(--sea), var(--bay) 65%, var(--sbh-navy));
+}
+.public-body #main-content .practice-facts {
+  background: linear-gradient(104deg, var(--sbh-navy), var(--sea));
+}
+.public-body #main-content :is(.admit-guide, .week-backdrop, .team-practice) {
+  background: var(--shallows);
+}
+.public-body #main-content .places {
+  background: linear-gradient(150deg, var(--faint), var(--tint) 55%, var(--mint));
+}
+.public-body #main-content :is(.methods-section, .level-inclusions, .topic-next, .reader-questions) {
+  background: linear-gradient(118deg, var(--faint), var(--tint));
+}
+.public-body #main-content .outlook { background: white; }
+.public-body #main-content :is(.coverage-section, .continued) {
+  background: var(--tint);
+}
+.public-body #main-content .continued + .coverage-section {
+  background: white;
+}
+.public-body #main-content .question-sample {
+  background: linear-gradient(108deg, var(--sea), color-mix(in srgb, var(--sbh-teal) 78%, var(--sbh-navy)));
+}
+.public-body #main-content .write-to-us {
+  background: white;
+}
+.public-body #main-content .question-sample :is(summary, button, a):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.public-body #main-content .location-tour button {
+  border-color: color-mix(in srgb, var(--sbh-teal) 78%, var(--sbh-navy));
+}
+.public-body .next-conversation .conversation-actions .read-link svg {
+  color: currentColor;
+}
+.public-body #main-content:is(.review-benefits, .admission-choice, .portrait) {
+  background: linear-gradient(136deg, var(--tint), white 62%, var(--faint));
+}
+.public-body #main-content .care-availability {
+  border-top-color: var(--sbh-teal);
+}
+.public-body .next-conversation {
+  background: var(--shallows);
+  border-top: 0;
+}
+.public-body .site-footer {
+  background: linear-gradient(117deg, var(--sbh-navy) 18%, var(--bay));
+}

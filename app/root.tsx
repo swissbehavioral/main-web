@@ -25,6 +25,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import "./styles/public.css";
 import "./styles/edition.css";
+import "./styles/brand-sections.css";
 export async function loader({ request }: Route.LoaderArgs) {
   const language = await localeData(request);
   const url = new URL(request.url);

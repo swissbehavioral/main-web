@@ -77,7 +77,6 @@ export function DateField({
               pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
               aria-describedby={`${id}-hint`}
               aria-haspopup="dialog"
-              aria-expanded={open}
               aria-controls={open ? `${id}-calendar` : undefined}
               autoComplete="off"
               onKeyDown={(event) => {
