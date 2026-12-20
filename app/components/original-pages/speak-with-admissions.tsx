@@ -1,5 +1,3 @@
-import { FacilityImage } from "../facility-image";
-import { photos } from "../../data/facility-photos";
 import {
   ArrowUpRightIcon,
   ChatsCircleIcon,
@@ -82,7 +80,6 @@ export default function SpeakWithAdmissions({ preview = false }: { preview?: boo
           </Link>
         </div>
         <aside>
-          <FacilityImage photo={photos.admissions} sizes="(max-width: 760px) 94vw, 41vw" />
           <p className="read-note">
             <T>{copy.chatNote}</T> <T>{copy.privacyNote}</T> <T>{site.emergencyNote}</T>
           </p>

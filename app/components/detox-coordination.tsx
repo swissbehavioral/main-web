@@ -1,5 +1,3 @@
-import { photos } from "../data/facility-photos";
-import { FacilityImage } from "./facility-image";
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { detox } from "../data/care";
 import { programs } from "../data/site";
@@ -57,15 +55,12 @@ export function DetoxCoordinationPage() {
             <h2 id="detox-steps-title">
               <T>{content.heading}</T>
             </h2>
-            <FacilityImage photo={photos.help} sizes="(max-width: 760px) 26vw, 168px" />
-            <div>
-              <p>
-                <T>{content.invitation}</T>
-              </p>
-              <ButtonLink to="/speak-with-admissions">
-                <T>Speak With Admissions</T>
-              </ButtonLink>
-            </div>
+            <p>
+              <T>{content.invitation}</T>
+            </p>
+            <ButtonLink to="/speak-with-admissions">
+              <T>Speak With Admissions</T>
+            </ButtonLink>
           </div>
           <ol className="numbered-answers" role="list">
             {content.steps.map((step, index) => (

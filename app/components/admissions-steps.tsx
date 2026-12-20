@@ -1,9 +1,7 @@
 import { ArrowRightIcon, CaretDownIcon, PhoneCallIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useRef, useState } from "react";
 import { detox } from "../data/care";
-import { photos } from "../data/facility-photos";
 import { admissions, site } from "../data/site";
-import { FacilityImage } from "./facility-image";
 import { LocaleLink as Link, T, useTranslate } from "./locale";
 import { usePageData, usePageHeading } from "./page-copy";
 import { Container } from "./ui/container";
@@ -137,20 +135,17 @@ export function AdmissionsSteps({ standalone = false }: { standalone?: boolean }
               </a>
             )}
             <div className="admit-contact">
-              <FacilityImage photo={photos.admissions} sizes="(max-width: 900px) 91vw, 38vw" />
-              <div className="admit-contact-actions">
-                <a className="admit-number" href={site.phone.href}>
-                  <PhoneCallIcon size={25} weight="fill" aria-hidden="true" />
-                  <span>
-                    <T>{content.callout.primaryCta.label}</T>
-                    <strong>{site.phone.display}</strong>
-                  </span>
-                </a>
-                <Link className="read-link" to={content.callout.secondaryCta.to}>
-                  <T>{content.callout.secondaryCta.label}</T>
-                  <ArrowRightIcon size={17} aria-hidden="true" />
-                </Link>
-              </div>
+              <a className="admit-number" href={site.phone.href}>
+                <PhoneCallIcon size={25} weight="fill" aria-hidden="true" />
+                <span>
+                  <T>{content.callout.primaryCta.label}</T>
+                  <strong>{site.phone.display}</strong>
+                </span>
+              </a>
+              <Link className="read-link" to={content.callout.secondaryCta.to}>
+                <T>{content.callout.secondaryCta.label}</T>
+                <ArrowRightIcon size={17} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>

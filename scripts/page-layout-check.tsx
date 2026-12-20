@@ -50,7 +50,8 @@ function checkPhotoPlacements() {
   for (const html of [home, admissions]) {
     const guide = html.match(/<section id="admissions"[\s\S]*?<\/section>/)?.[0];
     assert(guide, "Admissions guide must render on both pages");
-    assert(guide.includes(photos.admissions.src) && guide.includes('href="tel:+16562323504"'));
+    assert(guide.includes('href="tel:+16562323504"'));
+    assert(!guide.includes("<img "), "Keep the call actions alongside the steps");
     assert.equal(guide.match(/<summary>/g)?.length, 5);
     assert.equal(guide.match(/<details open=""/g)?.length, 1);
     for (const to of ["/speak-with-admissions", "/treatment/detox-coordination", "/verify-insurance", "/treatment", "/contact#location-heading", "/contact#general-inquiry"]) {
@@ -71,16 +72,27 @@ function checkPhotoPlacements() {
   assert(hero.includes("Play with sound") && hero.includes('href="/verify-insurance"'));
   assert(hero.indexOf("opening-summary") < hero.indexOf("<video") && hero.indexOf("<video") < hero.indexOf("opening-actions"));
   assert(!admissions.includes("sbh-welcome"), "The homepage film should not load on service pages");
-  assert(home.includes(photos.family.src));
+  for (const id of ["home", "treatment"]) {
+    const html = page(id);
+    assert(html.includes(photos.entrance.src), "Preserve the office and lodging tour");
+    for (const section of ["families", "therapies"]) {
+      const text = html.split('id="' + section + '"')[1]?.split("</section>")[0];
+      assert(text && !text.includes("<img "), "Keep " + section + " free of unrelated photos");
+    }
+  }
   const contact = page("contact");
-  assert(contact.includes(photos.path.src) && contact.includes(photos.entrance.src));
+  assert(contact.includes(photos.entrance.src) && !contact.includes(photos.path.src));
+  assert.equal(contact.match(/<img /g)?.length, 1, "Only the entrance belongs with the map");
   assert(contact.includes('id="general-inquiry"'));
   assert(page("speak-with-admissions").includes('href="/contact#general-inquiry"'));
   assert.equal(contact.match(/class="map-choice"/g)?.length, 1);
   const support = page("support-beyond-treatment");
-  assert(support.includes(photos.peer.src) && support.includes(photos.community.src));
-  assert(page("detox-coordination").includes(photos.help.src));
-  assert(page("speak-with-admissions").includes(photos.admissions.src));
+  assert.equal(support.match(/<img /g)?.length, 2);
+  assert(support.includes(photos.counseling.src) && support.includes(photos.grounds.src));
+  assert(!support.split('class="two-settings"')[0].includes("<img "));
+  for (const id of ["detox-coordination", "speak-with-admissions"]) {
+    assert(!page(id).includes("<img "), "Keep " + id + " focused on the next action");
+  }
   for (const location of ["office", "lodging"]) {
     const html = page("gallery-" + location);
     assert.equal(html.match(/<img /g)?.length, 5, "Only gallery thumbnails should render until opened");

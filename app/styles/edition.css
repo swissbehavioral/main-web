@@ -247,9 +247,6 @@
 .admit-step-detail .read-link {
   margin-top: 0.45em;
 }
-.admit-contact img {
-  border-radius: 3px 2.6em 3px 3px;
-}
 @media (prefers-reduced-motion: no-preference) {
   .admit-steps details[open] .admit-step-detail {
     animation: reading-enter 0.32s var(--fast);

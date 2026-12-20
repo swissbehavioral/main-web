@@ -1,5 +1,3 @@
-import { FacilityImage } from "./facility-image";
-import { photos } from "../data/facility-photos";
 import { ArrowUpRightIcon, HandHeartIcon, IntersectIcon } from "@phosphor-icons/react/ssr";
 import { SectionIntro, TextLink } from "./public-reading";
 import { careOverview, careStatus, treatmentAreas, support } from "../data/care";
@@ -113,7 +111,6 @@ export function CareEntryLinks() {
   return (
     <Container>
       <div className="care-footer">
-        <FacilityImage photo={photos.path} sizes="(max-width: 760px) 28vw, 166px" />
         <p>
           <T>{careOverview.intro}</T>
         </p>

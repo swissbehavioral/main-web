@@ -61,26 +61,20 @@ export function SupportPage() {
 
         <div className="community-life">
           <section>
-            <FacilityImage photo={photos.community} sizes="(max-width: 760px) 93vw, 44vw" />
-            <div>
-              <h2>
-                <T>{content.communityTitle}</T>
-              </h2>
-              <p>
-                <T>{content.boundary}</T>
-              </p>
-            </div>
+            <h2>
+              <T>{content.communityTitle}</T>
+            </h2>
+            <p>
+              <T>{content.boundary}</T>
+            </p>
           </section>
           <section>
-            <FacilityImage photo={photos.peer} sizes="(max-width: 760px) 93vw, 44vw" />
-            <div>
-              <h2>
-                <T>{content.peerTitle}</T>
-              </h2>
-              <p>
-                <T>{content.peerExample}</T>
-              </p>
-            </div>
+            <h2>
+              <T>{content.peerTitle}</T>
+            </h2>
+            <p>
+              <T>{content.peerExample}</T>
+            </p>
           </section>
         </div>
 

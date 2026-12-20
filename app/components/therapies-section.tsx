@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { ArrowLeftIcon, ArrowRightIcon, CaretDownIcon, CheckIcon } from "@phosphor-icons/react/ssr";
-import { photos } from "../data/facility-photos";
 import { therapies as source } from "../data/site";
 import { therapyExplanations } from "../data/therapy-explanations";
-import { FacilityImage } from "./facility-image";
 import { usePageData } from "./page-copy";
 import { SectionIntro, TextLink, useLabel } from "./public-reading";
 import { T, useTranslate } from "./locale";
 import { Container } from "./ui/container";
-
-const therapyPhotos = [photos.counseling, photos.group];
 
 export function TherapiesSection() {
   const therapies = usePageData(source);
@@ -136,13 +132,6 @@ export function TherapiesSection() {
                 aria-labelledby={`method-title-${i}`}
                 tabIndex={expanded ? undefined : 0}
               >
-                {!expanded && current === i && therapyPhotos[i] && (
-                  <FacilityImage
-                    className="method-photo"
-                    photo={therapyPhotos[i]}
-                    sizes="(max-width:760px) 92vw, 37vw"
-                  />
-                )}
                 <div>
                   <h3 id={`method-title-${i}`}>
                     <T>{item.title}</T>

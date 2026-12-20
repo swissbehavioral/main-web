@@ -10,25 +10,27 @@ The 59-second video supplied on 20 December replaces the three office photos bes
 
 ## December 2026 collection
 
+Use facility photos where visitors can explore the office, lodging or directions. Keep instructions, clinical information, contact options and family guidance free of decorative photos. Staff portraits belong with the people shown. The reserved images remain available in the collection for future use.
+
 The three sheets in `SBH_Photo_Guide.pdf` determine the sequence below. The 15 originals stay outside the site. Files under `public/images` begin with their guide numbers and end with the encoded width, for example `office/01-group-circle-768.webp`.
 
 | No. | Source file | Placement | Framing and order |
 | --- | --- | --- | --- |
 | 01 | `Group Room.png` | Office tour · `/gallery/office` | Closing view of the room. Keep the entire circle visible. |
 | 02 | `SBH-Main Building - Sunset.png` | Directions · `/contact#location-heading` | Show the Swiss sign and door number 209 above the Oldsmar address. This is also the office gallery opener and social preview. |
-| 03 | `IMG_1980.JPG` | Admissions · `/admissions` | Pair the two chairs with the admissions phone number here, on the homepage, and in the call option at /speak-with-admissions. |
-| 04 | `IMG_2022.JPG` | Individual counseling · `/#therapies` | Individual Therapy tab and the office tour. Keep the desk and seating in view. |
-| 05 | `IMG_1972.JPG` | Group sessions · `/#therapies` | Group Therapy tab and the office tour. Preserve both rows and the flip chart. |
+| 03 | `IMG_1980.JPG` | Office tour · `/gallery/office` | Second view of the office, showing the two chairs and reading lamp. |
+| 04 | `IMG_2022.JPG` | Office tour · `/gallery/office` | Show the counseling room in the tour and in the Oldsmar location preview. |
+| 05 | `IMG_1972.JPG` | Office tour · `/gallery/office` | Show the group room in the gallery. Preserve both rows and the flip chart. |
 | 06 | `IMG_2244.JPG` | Lodging tour · `/gallery/lodging` | Open the Safety Harbor tour with the oak, gazebo and table. Also used in the lodging preview. |
 | 07 | `IMG_2157.JPG` | Accommodations · `/gallery/lodging` | Second photo in the tour. Show both beds. |
 | 08 | `Kitchen Table - Home.png` | Daily routines · `/gallery/lodging` | Show the breakfast setting after the bedroom. |
 | 09 | `Recreation Room 2.png` | Recreation · `/gallery/lodging` | Show the pool table before the quieter sitting area. |
 | 10 | `IMG_2112.JPG` | Personal time · `/gallery/lodging` | Conclude the lodging tour with the chair, table and plant. |
-| 11 | `IMG_2237.JPG` | Family support · `/#families` | Beside guidance on starting a conversation with a loved one. |
-| 12 | `Picnic Table 1.png` | Community · `/support-beyond-treatment` | Use the shaded gathering space with community referrals. |
-| 13 | `IMG_1993.JPG` | Peer support · `/support-beyond-treatment` | Pair the full quotation with a clearly hypothetical example of sharing an experience. |
-| 14 | `IMG_2043.JPG` | Getting help · `/treatment/detox-coordination#what-to-expect` | Keep the upright sign fully legible beside the invitation to call. |
-| 15 | `IMG_2241.JPG` | Next steps · `/contact#contact` | Place the upright path near the general inquiry form. |
+| 11 | `IMG_2237.JPG` | Reserved | Outdoor seating around a low table. |
+| 12 | `Picnic Table 1.png` | Reserved | Shaded gathering space. |
+| 13 | `IMG_1993.JPG` | Reserved | Wall quotation. |
+| 14 | `IMG_2043.JPG` | Reserved | Upright sign. |
+| 15 | `IMG_2241.JPG` | Reserved | Path across the lawn. |
 
 ## Delivery
 
