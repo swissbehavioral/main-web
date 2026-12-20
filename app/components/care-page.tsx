@@ -1,20 +1,11 @@
-import {
-  ArrowUpRightIcon,
-  HandHeartIcon,
-  IntersectIcon,
-} from "@phosphor-icons/react/ssr";
 import { careOverview, detox, treatmentAreas } from "../data/care";
 import { CareMasthead } from "./care-masthead";
-import { AvailabilityNote } from "./care-experience";
-import { T, LocaleLink as Link, useTranslate } from "./locale";
+import { AvailabilityNote, TreatmentAreas } from "./care-experience";
+import { T, useTranslate } from "./locale";
 import { usePageData, usePageHeading } from "./page-copy";
 import { ButtonLink } from "./ui/button";
 import { Container } from "./ui/container";
-
-const treatmentVisuals = {
-  "substance-use": { icon: HandHeartIcon, layout: "path" },
-  "co-occurring-conditions": { icon: IntersectIcon, layout: "paired" },
-} as const;
+import { SectionIntro, TextLink } from "./public-reading";
 
 const treatmentPath = "/what-we-treat";
 
@@ -22,109 +13,99 @@ export function CarePage({ slug }: { slug?: string }) {
   const heading = usePageHeading();
   const areas = usePageData(treatmentAreas);
   const area = areas.find((item) => item.slug === slug);
-  const translate = useTranslate();
-  const visual = area ? treatmentVisuals[area.slug] : undefined;
-  const title = heading.title ?? area?.title ?? "What We Treat";
-  const eyebrow = heading.eyebrow ?? (area ? "What We Treat" : careOverview.eyebrow);
-  const intro = heading.intro ?? area?.summary ?? careOverview.summary;
-
+  const t = useTranslate();
   return (
-    <main id="main-content" className="care-editorial">
+    <main id="main-content">
       <CareMasthead
         id="care-page-title"
-        title={title}
-        eyebrow={eyebrow}
-        intro={intro}
+        title={heading.title ?? area?.title ?? "What We Treat"}
+        eyebrow={heading.eyebrow ?? (area ? "What We Treat" : careOverview.eyebrow)}
+        intro={heading.intro ?? area?.summary ?? careOverview.summary}
         parent={area ? { label: "What We Treat", to: treatmentPath } : undefined}
         jump={{ label: area ? "Explore this care area" : "Explore what we treat", href: "#care-explore" }}
         showAdmissions={!!area}
       />
-
-      <Container>
-        {area && visual ? (
-          <div id="care-explore" className={`care-chapter-layout care-chapter-layout--${visual.layout}`}>
-            <aside className="care-chapter-sidebar">
-              <nav aria-label={translate("On this page")}>
-                <h2><T>On this page</T></h2>
-                <ul role="list">
-                  {area.sections.map(([sectionTitle], index) => (
-                    <li key={index}>
-                      <a href={`#care-chapter-${index + 1}`}><T>{sectionTitle}</T></a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <AvailabilityNote />
-            </aside>
-            <div className="care-chapters">
-              {area.sections.map(([sectionTitle, body], index) => (
-                <section key={index} className="care-chapter" id={`care-chapter-${index + 1}`}>
-                  {index === 0
-                    ? <visual.icon className="care-chapter-emblem" size={38} weight="duotone" aria-hidden="true" />
-                    : <span className="care-chapter-marker" aria-hidden="true" />}
-                  <h2><T>{sectionTitle}</T></h2>
-                  <p><T>{body}</T></p>
-                  {area.slug === "substance-use" && index === 1 && (
-                    <Link className="detox-inline-link" to={detox.path}>
-                      <T>{detox.label}</T><ArrowUpRightIcon size={16} aria-hidden="true" />
-                    </Link>
-                  )}
+      {area ? (
+        <Container>
+          <div id="care-explore" className="topic-reading">
+            <nav aria-label={t("On this page")} className="topic-guide">
+              <h2>
+                <T>On this page</T>
+              </h2>
+              <ul role="list">
+                {area.sections.map(([title], i) => (
+                  <li key={i}>
+                    <a href={"#care-chapter-" + (i + 1)}>
+                      <T>{title}</T>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div className="topic-copy">
+              {area.sections.map(([title, body], i) => (
+                <section key={i} id={"care-chapter-" + (i + 1)}>
+                  <h2>
+                    <T>{title}</T>
+                  </h2>
+                  <div>
+                    <p>
+                      <T>{body}</T>
+                    </p>
+                    {area.slug === "substance-use" && i === 1 && (
+                      <TextLink to={detox.path}>
+                        <T>{detox.label}</T>
+                      </TextLink>
+                    )}
+                  </div>
                 </section>
               ))}
             </div>
-          </div>
-        ) : (
-          <section id="care-explore" className="care-editorial-directory" aria-labelledby="care-directory-heading">
-            <div className="care-section-heading">
-              <h2 id="care-directory-heading"><T>Care starts with what you need.</T></h2>
-              <p><T>{careOverview.intro}</T></p>
-            </div>
-            <div className="care-editorial-cards">
-              {areas.map((item) => {
-                const { icon: Icon } = treatmentVisuals[item.slug];
-                return (
-                  <Link className="care-editorial-card" key={item.slug} to={`${treatmentPath}/${item.slug}`}>
-                    <div className="care-editorial-card-copy">
-                      <span className="care-editorial-card-mark" aria-hidden="true">
-                        <Icon size={30} weight="duotone" />
-                      </span>
-                      <h3><T>{item.title}</T></h3>
-                      <p><T>{item.summary}</T></p>
-                      <span className="care-editorial-card-action"><T>Explore this care area</T><ArrowUpRightIcon size={16} aria-hidden="true" /></span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
             <AvailabilityNote />
-          </section>
-        )}
-
-        <section className="care-editorial-next">
-          <div>
-            <p className="brand-eyebrow"><T>Admissions</T></p>
-            <h2><T>A personal next step</T></h2>
-            <p><T>Ask about current services, suitability and what happens next. No diagnosis is needed to start a conversation.</T></p>
           </div>
-          <div className="care-editorial-next-links">
-            <ButtonLink to="/speak-with-admissions"><T>Speak with admissions</T></ButtonLink>
-            <Link to="/treatment"><T>Understand levels of care</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
-            <Link to="/team"><T>Meet our team</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
-            <Link to={area?.slug === "co-occurring-conditions" ? "/faq#continuing-care" : "/faq#treatment"}><T>Questions about this care</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
-            <Link to="/support-beyond-treatment"><T>Support Beyond Treatment</T><ArrowUpRightIcon size={16} aria-hidden="true" /></Link>
-          </div>
-        </section>
-
-        {area && (
-          <nav className="care-editorial-related" aria-label={translate("What We Treat")}>
-            {areas.filter((item) => item.slug !== area.slug).map((item) => (
-              <Link key={item.slug} to={`${treatmentPath}/${item.slug}`}>
-                <T>{item.title}</T><ArrowUpRightIcon size={16} aria-hidden="true" />
-              </Link>
-            ))}
+        </Container>
+      ) : (
+        <TreatmentAreas directory />
+      )}
+      <section className="topic-next">
+        <Container className="read-pair">
+          <SectionIntro
+            eyebrow="Admissions"
+            title="A personal next step"
+            description="Ask about current services, suitability and what happens next. No diagnosis is needed to start a conversation."
+          >
+            <div className="read-actions">
+              <ButtonLink to="/speak-with-admissions">
+                <T>Speak with admissions</T>
+              </ButtonLink>
+            </div>
+          </SectionIntro>
+          <nav className="more-reading" aria-label={t("What We Treat")}>
+            {area &&
+              areas
+                .filter((item) => item.slug !== area.slug)
+                .map((item) => (
+                  <TextLink key={item.slug} to={treatmentPath + "/" + item.slug}>
+                    <T>{item.title}</T>
+                  </TextLink>
+                ))}
+            <TextLink to="/treatment">
+              <T>Understand levels of care</T>
+            </TextLink>
+            <TextLink to="/team">
+              <T>Meet our team</T>
+            </TextLink>
+            <TextLink
+              to={area?.slug === "co-occurring-conditions" ? "/faq#continuing-care" : "/faq#treatment"}
+            >
+              <T>Questions about this care</T>
+            </TextLink>
+            <TextLink to="/support-beyond-treatment">
+              <T>Support Beyond Treatment</T>
+            </TextLink>
           </nav>
-        )}
-      </Container>
+        </Container>
+      </section>
     </main>
   );
 }

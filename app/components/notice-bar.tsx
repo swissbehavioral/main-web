@@ -1,9 +1,12 @@
 import { Container } from "./ui/container";
 // i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
-import { T, LocaleLink as Link } from "./locale";
+import { ChatsCircleIcon } from "@phosphor-icons/react/ssr";
+import { openLiveChat } from "./live-chat";
+import { T, LocaleLink as Link, useTranslate } from "./locale";
 import { notice, site } from "../data/site";
 /** Licensing status stays visible across visits and links to the full notice. */
 export function NoticeBar() {
+    const t=useTranslate();
     return (<div className="site-notice bg-navy-950 text-cream">
       <Container className="flex min-h-10 items-center justify-center gap-3 py-1.5 text-center">
         <span aria-hidden className="relative flex h-2 w-2">
@@ -20,6 +23,9 @@ export function NoticeBar() {
             <T>{site.phone.display}</T>
           </a>
         </p>
+        <button className="notice-chat" type="button" onClick={openLiveChat} aria-label={t("Chat with admissions")}>
+          <ChatsCircleIcon size={21} weight="duotone" aria-hidden/>Chat
+        </button>
       </Container>
     </div>);
 }

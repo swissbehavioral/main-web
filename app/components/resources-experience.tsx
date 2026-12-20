@@ -1,74 +1,112 @@
-import { LocaleLink as Link } from "./locale";
-// i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
-import { T, useTranslate } from "./locale";
-
-import { CtaBanner } from "./cta-banner";
-import { IconArrowRight } from "./icons";
+import { useState } from "react";
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
+import { LocaleLink as Link, T, useTranslate } from "./locale";
 import { PageHero } from "./page-hero";
 import { ButtonLink } from "./ui/button";
 import { Container } from "./ui/container";
 import { PageCopyProvider, usePageText } from "./page-copy";
+import { SectionIntro, TextLink, useLabel } from "./public-reading";
 import type { ContentDocument } from "../lib/content.types";
 import type { ResourcePost } from "../data/resources";
-type Props = {
-    doc: ContentDocument;
-    posts: ResourcePost[];
-};
+
+type Props = { doc: ContentDocument; posts: ResourcePost[] };
 export function ResourcesExperience(props: Props) {
-    return (<PageCopyProvider doc={props.doc}>
-      <ResourcesBody {...props}/>
-    </PageCopyProvider>);
+  return (
+    <PageCopyProvider doc={props.doc}>
+      <ResourcesBody {...props} />
+    </PageCopyProvider>
+  );
 }
+
 function ResourcesBody({ doc, posts }: Props) {
-    const translate = useTranslate();
-    const copy = usePageText();
-    return (<main id="main-content">
-      <PageHero eyebrow={doc.eyebrow} title={translate(doc.title)} intro={doc.summary}/>
-
-      <section className="bg-cream py-16 text-navy-950 sm:py-20">
+  const t = useTranslate(),
+    copy = usePageText(),
+    label = useLabel();
+  const [topic, setTopic] = useState<string | null>(null);
+  const tags = Array.from(new Set(posts.map((post) => post.tag)));
+  const available = topic && tags.some((tag) => tag === topic) ? topic : null;
+  const filtered = available ? posts.filter((p) => p.tag === available) : posts;
+  return (
+    <main id="main-content">
+      <PageHero eyebrow={doc.eyebrow} title={doc.title} intro={doc.summary} />
+      <section className="publication-index" aria-label={t(doc.title)}>
         <Container>
-          <ul className="resource-journal-list grid gap-6 md:grid-cols-2">
-            <T>{posts.map((post) => (<li key={post.slug}>
-                <article className="resource-journal-card group flex h-full flex-col rounded-3xl border border-navy-900/10 bg-white/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-navy-800/30 hover:shadow-lg hover:shadow-navy-950/10 sm:p-7">
-                  <div className="flex items-center gap-3">
-                    <span className="rounded-full bg-teal-100 px-3 py-1 text-[0.875rem] font-semibold uppercase tracking-[0.14em] text-teal-800">
-                      <T>{post.tag}</T>
-                    </span>
-                    <span className="text-xs text-navy-900/50">
-                      <T>{post.readingMinutes}</T><T>{" min read"}</T></span>
-                  </div>
-
-                  <h2 className="mt-5 font-display text-xl font-semibold leading-snug text-navy-950 sm:text-2xl">
-                    <Link to={`/resources/${post.slug}`} className="hover:underline">
-                      <T>{post.title}</T>
-                    </Link>
-                  </h2>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-navy-900/70">
-                    <T>{post.description}</T>
-                  </p>
-
-                  <Link to={`/resources/${post.slug}`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-navy-800 underline-offset-4 group-hover:underline"><T>{"Read article"}</T><IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5"/>
-                  </Link>
-                </article>
-              </li>))}</T>
-          </ul>
-
-          <>
-            <div className="mt-14 rounded-3xl border border-navy-900/10 bg-sand p-7 sm:p-9">
-              <h2 className="font-display text-xl font-semibold text-navy-950 sm:text-2xl">
-                <T>{copy("Looking for something else?")}</T>
-              </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-navy-900/75">
-                <T>{copy("If you have a question that isn't covered here, our admissions team can help — no obligation, and the conversation is confidential.")}</T>
-              </p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink to="/contact" variant="primary" size="md"><T>{"Send a general inquiry"}</T></ButtonLink>
-                <ButtonLink to="/faq" variant="outline-dark" size="md"><T>{"Read the FAQ"}</T></ButtonLink>
-              </div>
+          {tags.length > 1 && (
+            <div
+              className="level-filters"
+              role="group"
+              aria-label={label("Filter by topic", "Filtrar por tema")}
+            >
+              <button type="button" aria-pressed={!available} onClick={() => setTopic(null)}>
+                {label("All articles", "Todos los artículos")}
+              </button>
+              {tags.map((tag) => (
+                <button
+                  type="button"
+                  key={tag}
+                  aria-pressed={available === tag}
+                  onClick={() => setTopic(tag)}
+                >
+                  <T>{tag}</T>
+                </button>
+              ))}
             </div>
-          </>
+          )}
+          <p className="sr-only" role="status">
+            {filtered.length}{" "}
+            {filtered.length === 1 ? label("article", "artículo") : label("articles", "artículos")}
+          </p>
+          <ul className="reading-list" role="list">
+            {filtered.map((post) => (
+              <li key={post.slug}>
+                <article>
+                  <p className="article-meta">
+                    <strong>
+                      <T>{post.tag}</T>
+                    </strong>
+                    <span>
+                      {post.readingMinutes}
+                      <T>{" min read"}</T>
+                    </span>
+                  </p>
+                  <div>
+                    <h2>
+                      <Link to={"/resources/" + post.slug}>
+                        <T>{post.title}</T>
+                      </Link>
+                    </h2>
+                    <p>
+                      <T>{post.description}</T>
+                    </p>
+                  </div>
+                  <span className="read-link" aria-hidden>
+                    <T>Read article</T>
+                    <ArrowRightIcon size={19} aria-hidden />
+                  </span>
+                </article>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
-
-    </main>);
+      <section className="reader-questions">
+        <Container className="read-pair">
+          <SectionIntro
+            title={copy("Looking for something else?")}
+            description={copy(
+              "If you have a question that isn't covered here, our admissions team can help — no obligation, and the conversation is confidential.",
+            )}
+          />
+          <div className="read-actions">
+            <ButtonLink to="/contact">
+              <T>Send a general inquiry</T>
+            </ButtonLink>
+            <TextLink to="/faq">
+              <T>Read the FAQ</T>
+            </TextLink>
+          </div>
+        </Container>
+      </section>
+    </main>
+  );
 }

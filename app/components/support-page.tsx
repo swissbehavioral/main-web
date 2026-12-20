@@ -31,7 +31,7 @@ export function SupportPage() {
   const content = usePageData(support);
 
   return (
-    <main id="main-content" className="support-page">
+    <main id="main-content" className="beyond">
       <CareMasthead
         id="support-page-title"
         title={heading.title ?? content.title}
@@ -41,56 +41,93 @@ export function SupportPage() {
       />
 
       <Container>
-        <section className="support-planning" aria-labelledby="support-planning-title">
+        <section className="planning-intro read-pair" aria-labelledby="support-planning-title">
           <div>
-            <p className="brand-eyebrow"><T>Continuing care</T></p>
-            <h2 id="support-planning-title"><T>Planning your next step</T></h2>
+            <p className="read-label">
+              <T>Continuing care</T>
+            </p>
+            <h2 id="support-planning-title">
+              <T>Planning your next step</T>
+            </h2>
           </div>
-          <p><T>{content.planning}</T></p>
+          <p>
+            <T>{content.planning}</T>
+          </p>
         </section>
 
-        <div id="care-continuum" className="support-continuum-anchor">
+        <div id="care-continuum" className="flow-anchor">
           <SupportContinuum />
         </div>
 
-        <div className="support-principles">
+        <div className="community-life">
           <section>
             <FacilityImage photo={photos.community} sizes="(max-width: 760px) 93vw, 44vw" />
-            <h2><T>{content.communityTitle}</T></h2>
-            <p><T>{content.boundary}</T></p>
+            <div>
+              <h2>
+                <T>{content.communityTitle}</T>
+              </h2>
+              <p>
+                <T>{content.boundary}</T>
+              </p>
+            </div>
           </section>
           <section>
             <FacilityImage photo={photos.peer} sizes="(max-width: 760px) 93vw, 44vw" />
-            <h2><T>{content.peerTitle}</T></h2>
-            <p><T>{content.peerExample}</T></p>
+            <div>
+              <h2>
+                <T>{content.peerTitle}</T>
+              </h2>
+              <p>
+                <T>{content.peerExample}</T>
+              </p>
+            </div>
           </section>
         </div>
 
-        <section className="support-settings" aria-labelledby="support-settings-title">
-          <div className="support-settings-intro">
-            <h2 id="support-settings-title"><T>Two settings, one personal approach</T></h2>
-            <p><T>{careStatus.locations}</T></p>
+        <section className="two-settings" aria-labelledby="support-settings-title">
+          <div className="read-pair">
+            <h2 id="support-settings-title">
+              <T>Two settings, one personal approach</T>
+            </h2>
+            <p>
+              <T>{careStatus.locations}</T>
+            </p>
           </div>
-          <div className="support-settings-grid">
+          <div className="settings-links">
             {settings.map((setting) => (
-              <Link className="support-setting" to={setting.href} key={setting.href}>
-                <FacilityImage photo={setting.image} sizes="(max-width: 760px) 85vw, 41vw" />
-                <div className="support-setting-copy">
-                  <p className="brand-eyebrow"><T>{setting.city}</T></p>
-                  <h3><T>{setting.title}</T></h3>
-                  <span><T>{setting.link}</T><ArrowUpRightIcon size={16} aria-hidden="true" /></span>
+              <Link className="setting-link" to={setting.href} key={setting.href}>
+                <FacilityImage photo={setting.image} sizes="(max-width: 760px) 35vw, 21vw" />
+                <div className="setting-details">
+                  <p className="read-label">
+                    <T>{setting.city}</T>
+                  </p>
+                  <h3>
+                    <T>{setting.title}</T>
+                  </h3>
+                  <span className="read-link">
+                    <T>{setting.link}</T>
+                    <ArrowUpRightIcon size={16} aria-hidden="true" />
+                  </span>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        <section className="support-availability">
+        <section className="continuing-next">
           <div>
-            <h2><T>Questions about continuing care?</T></h2>
-            <p><T>Talk with Admissions about follow-up care, family resources and support in your community.</T></p>
+            <h2>
+              <T>Questions about continuing care?</T>
+            </h2>
+            <p>
+              <T>
+                Talk with Admissions about follow-up care, family resources and support in your community.
+              </T>
+            </p>
           </div>
-          <ButtonLink to="/speak-with-admissions"><T>Speak with admissions</T></ButtonLink>
+          <ButtonLink to="/speak-with-admissions">
+            <T>Speak with admissions</T>
+          </ButtonLink>
         </section>
       </Container>
     </main>

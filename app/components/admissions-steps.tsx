@@ -31,15 +31,25 @@ function CallSteps({ steps }: { steps: typeof admissions.steps }) {
     setInteractive(true);
   }, []);
   function toggleAll() {
-    list.current?.querySelectorAll("details").forEach(item => { item.open = !expanded; });
+    list.current?.querySelectorAll("details").forEach((item) => {
+      item.open = !expanded;
+    });
     setExpanded(!expanded);
   }
 
   return (
-    <div className="call-steps">
-      <div className="call-steps-heading">
-        <p><T>What to expect</T></p>
-        <button type="button" disabled={!interactive} onClick={toggleAll} aria-controls="call-step-list">
+    <div className="admit-steps">
+      <div className="admit-steps-heading">
+        <p>
+          <T>What to expect</T>
+        </p>
+        <button
+          className="read-all"
+          type="button"
+          hidden={!interactive}
+          onClick={toggleAll}
+          aria-controls="call-step-list"
+        >
           <T>{expanded ? "Collapse all steps" : "Show all steps"}</T>
         </button>
       </div>
@@ -50,20 +60,31 @@ function CallSteps({ steps }: { steps: typeof admissions.steps }) {
             <li key={step.number}>
               <details open={index === 0} onToggle={syncExpanded}>
                 <summary>
-                  <span className="call-step-index" aria-hidden="true">{step.number}</span>
-                  <span><T>{step.title}</T></span>
+                  <span className="admit-step-index" aria-hidden="true">
+                    {step.number}
+                  </span>
+                  <span>
+                    <T>{step.title}</T>
+                  </span>
                   <CaretDownIcon size={20} weight="bold" aria-hidden="true" />
                 </summary>
-                <div className="call-step-detail">
-                  <p><T>{step.body}</T></p>
-                  <Link to={link.to}><T>{link.label}</T><ArrowRightIcon size={17} aria-hidden="true" /></Link>
+                <div className="admit-step-detail">
+                  <p>
+                    <T>{step.body}</T>
+                  </p>
+                  <Link className="read-link" to={link.to}>
+                    <T>{link.label}</T>
+                    <ArrowRightIcon size={17} aria-hidden="true" />
+                  </Link>
                 </div>
               </details>
             </li>
           );
         })}
       </ol>
-      <p className="call-steps-note"><T>{site.emergencyNote}</T></p>
+      <p className="admit-steps-note read-note">
+        <T>{site.emergencyNote}</T>
+      </p>
     </div>
   );
 }
@@ -73,32 +94,59 @@ export function AdmissionsSteps({ standalone = false }: { standalone?: boolean }
   const content = usePageData(admissions);
   const edits = usePageHeading();
   const t = useTranslate();
-  const title = standalone ? edits.title ?? content.heading : content.heading;
-  const eyebrow = standalone ? edits.eyebrow ?? content.eyebrow : content.eyebrow;
-  const intro = standalone ? edits.intro ?? content.intro : content.intro;
+  const title = standalone ? (edits.title ?? content.heading) : content.heading;
+  const eyebrow = standalone ? (edits.eyebrow ?? content.eyebrow) : content.eyebrow;
+  const intro = standalone ? (edits.intro ?? content.intro) : content.intro;
   const Heading = standalone ? "h1" : "h2";
 
   return (
-    <section id="admissions" className="call-guide" aria-labelledby="call-guide-title">
-      <Container className="call-guide-layout">
-        <div className="call-intro">
-          <div className="call-intro-content">
+    <section
+      id="admissions"
+      className="admit-guide"
+      data-admissions-page={standalone}
+      aria-labelledby="call-guide-title"
+    >
+      <Container className="admit-guide-layout">
+        <div className="admit-intro">
+          <div className="admit-intro-content">
             {standalone ? (
-              <nav className="call-breadcrumb" aria-label={t("Breadcrumb")}>
-                <Link to="/"><T>Home</T></Link><span aria-hidden="true">/</span>
-                <span aria-current="page"><T>{eyebrow}</T></span>
+              <nav className="admit-breadcrumb" aria-label={t("Breadcrumb")}>
+                <Link to="/">
+                  <T>Home</T>
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">
+                  <T>{eyebrow}</T>
+                </span>
               </nav>
-            ) : <p className="call-eyebrow"><T>{eyebrow}</T></p>}
-            <Heading id="call-guide-title"><T>{title}</T></Heading>
-            <p className="call-intro-text"><T>{intro}</T></p>
-            <div className="call-contact">
-              <FacilityImage photo={photos.admissions} sizes="(max-width: 700px) 34vw, (max-width: 900px) 40vw, 36vw" />
-              <div className="call-contact-actions">
-                <a className="call-number" href={site.phone.href}>
+            ) : (
+              <p className="read-label">
+                <T>{eyebrow}</T>
+              </p>
+            )}
+            <Heading id="call-guide-title">
+              <T>{title}</T>
+            </Heading>
+            <p className="read-lead">
+              <T>{intro}</T>
+            </p>
+            {standalone && (
+              <a href="#approach" className="read-link">
+                <T>Our clinical approach</T>
+                <CaretDownIcon aria-hidden size={18} />
+              </a>
+            )}
+            <div className="admit-contact">
+              <FacilityImage photo={photos.admissions} sizes="(max-width: 900px) 91vw, 38vw" />
+              <div className="admit-contact-actions">
+                <a className="admit-number" href={site.phone.href}>
                   <PhoneCallIcon size={25} weight="fill" aria-hidden="true" />
-                  <span><T>{content.callout.primaryCta.label}</T><strong>{site.phone.display}</strong></span>
+                  <span>
+                    <T>{content.callout.primaryCta.label}</T>
+                    <strong>{site.phone.display}</strong>
+                  </span>
                 </a>
-                <Link className="call-inquiry" to={content.callout.secondaryCta.to}>
+                <Link className="read-link" to={content.callout.secondaryCta.to}>
                   <T>{content.callout.secondaryCta.label}</T>
                   <ArrowRightIcon size={17} aria-hidden="true" />
                 </Link>

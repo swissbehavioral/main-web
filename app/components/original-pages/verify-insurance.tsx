@@ -11,17 +11,25 @@ export default function VerifyInsurance({ preview = false }: { preview?: boolean
   const t = useTranslate();
 
   return (
-    <main id="main-content" className="verification-page">
+    <main id="main-content" className="review-benefits">
       <Container>
-        <Link to="/insurance" className="verification-back">← <T>{copy.back}</T></Link>
-        <div className="verification-layout">
+        <Link to="/insurance" className="read-link">
+          ← <T>{copy.back}</T>
+        </Link>
+        <div className="review-benefits-body">
           <header>
-            <p className="brand-eyebrow"><T>{doc.eyebrow}</T></p>
-            <h1><T>{doc.title}</T></h1>
-            <p><T>{doc.summary}</T></p>
+            <p className="read-label">
+              <T>{doc.eyebrow}</T>
+            </p>
+            <h1>
+              <T>{doc.title}</T>
+            </h1>
+            <p className="read-lead">
+              <T>{doc.summary}</T>
+            </p>
             <CoverageScope />
           </header>
-          <section className="verification-form" aria-label={t(copy.formLabel)}>
+          <section className="entry-form verification-form" aria-label={t(copy.formLabel)}>
             {preview ? (
               <p>Insurance verification form · available on the public page</p>
             ) : (

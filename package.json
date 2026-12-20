@@ -6,6 +6,7 @@
     "build": "react-router build",
     "dev": "react-router dev",
     "test:workspace": "node tests/ui/workspace.mjs",
+    "test:public": "node scripts/test-language-preference.mjs && node tests/ui/public.mjs",
     "preview:workspace": "node scripts/preview-workspace.mjs",
     "start": "node server.mjs",
     "start:env": "node --env-file=.env server.mjs",

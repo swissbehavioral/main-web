@@ -1,37 +1,63 @@
-import { LocaleLink as Link } from "./locale";
-// i18n: authored text uses the shared locale dictionary; values and destinations stay unchanged.
-import { T, useTranslate } from "./locale";
+import { type ReactNode } from "react";
+import { CaretRightIcon } from "@phosphor-icons/react/ssr";
+import { LocaleLink as Link, T, useTranslate } from "./locale";
 import { usePageHeading } from "./page-copy";
-
 import { Container } from "./ui/container";
-export function PageHero({ eyebrow, title, intro, showBrandMark = false }: {
-    eyebrow: string;
-    title: string;
-    intro?: string;
-    showBrandMark?: boolean;
+
+export function PageHero({
+  eyebrow,
+  title,
+  intro,
+  children,
+  id,
+  parent,
+}: {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  showBrandMark?: boolean;
+  id?: string;
+  parent?: { label: string; to: string };
+  children?: ReactNode;
 }) {
-    const translate = useTranslate();
-    const edits = usePageHeading();
-    eyebrow = edits.eyebrow ?? eyebrow;
-    title = edits.title ?? title;
-    intro = edits.intro ?? intro;
-    return (<section className={showBrandMark ? "editorial-hero editorial-hero--marked" : "editorial-hero"}>
+  const t = useTranslate(),
+    edits = usePageHeading();
+  const current = t(edits.eyebrow ?? eyebrow);
+  const heading = t(edits.title ?? title);
+  const lead = edits.intro ?? intro;
+  const phrase = heading.match(/^(.{5,40}?,)\s+(.{5,50})$/);
+  return (
+    <section className="page-opening" aria-labelledby={id}>
       <Container>
-        <nav aria-label={translate("Breadcrumb")}>
-          <Link to="/"><T>{"Home"}</T></Link>
-          <span><T>{"/"}</T></span>
-          <span aria-current="page"><T>{eyebrow}</T></span>
+        <nav aria-label={t("Breadcrumb")}>
+          <Link to="/">
+            <T>Home</T>
+          </Link>
+          <CaretRightIcon aria-hidden size={16} />
+          {parent && (
+            <Link to={parent.to}>{parent.to === "/what-we-treat" ? current : t(parent.label)}</Link>
+          )}
+          {parent && parent.to !== "/what-we-treat" && <CaretRightIcon aria-hidden size={16} />}
+          {parent?.to !== "/what-we-treat" && <span aria-current="page">{current}</span>}
         </nav>
-        <div className="editorial-hero-grid">
-          <div>
-            <p className="brand-eyebrow"><T>{eyebrow}</T></p>
-            <h1><T>{title}</T></h1>
-          </div>
-          <T>{intro && (<div className="editorial-hero-intro">
-              <span className="intro-rule"/>
-              <p><T>{intro}</T></p>
-            </div>)}</T>
+        <div>
+          <h1 id={id}>
+            {phrase ? (
+              <>
+                {phrase[1]} <em>{phrase[2]}</em>
+              </>
+            ) : (
+              heading
+            )}
+          </h1>
+          {lead && (
+            <p>
+              <T>{lead}</T>
+            </p>
+          )}
         </div>
+        {children}
       </Container>
-    </section>);
+    </section>
+  );
 }

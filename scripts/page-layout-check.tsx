@@ -58,7 +58,7 @@ function checkPhotoPlacements() {
     }
   }
   assert(home.indexOf('id="admissions"') < home.indexOf('id="programs"'));
-  const hero = home.match(/<aside class="hero-visual"[\s\S]+?<\/aside>/)?.[0];
+  const hero = home.match(/<div class="opening-photos"[\s\S]+?<\/div>/)?.[0];
   assert(hero && hero.includes(photos.circle.src));
   assert.equal(hero.match(/<img /g)?.length, 3);
   assert.equal(hero.match(/fetchPriority="high"/g)?.length, 1);
@@ -68,7 +68,7 @@ function checkPhotoPlacements() {
   assert(contact.includes(photos.path.src) && contact.includes(photos.entrance.src));
   assert(contact.includes('id="general-inquiry"'));
   assert(page("speak-with-admissions").includes('href="/contact#general-inquiry"'));
-  assert.equal(contact.match(/class="location-diagram"/g)?.length, 1);
+  assert.equal(contact.match(/class="map-choice"/g)?.length, 1);
   const support = page("support-beyond-treatment");
   assert(support.includes(photos.peer.src) && support.includes(photos.community.src));
   assert(page("detox-coordination").includes(photos.help.src));

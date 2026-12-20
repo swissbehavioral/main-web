@@ -1,0 +1,268 @@
+/* Practice edition. The familiar split opening and open reading columns. */
+.public-body {
+  --heading: "Fraunces", Georgia, serif;
+}
+.on-home .levels-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.39fr);
+  gap: var(--split);
+  align-items: start;
+}
+.on-home .course {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.55em 1.5rem;
+  padding: 1.8em 0;
+}
+.on-home .course:first-child {
+  padding-top: 0;
+}
+.on-home .course-name {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5em;
+}
+.on-home .course-code {
+  min-width: 3.1em;
+}
+.on-home .course-copy {
+  grid-area: 2 / 1 / 3 / 3;
+  padding-left: 4.6em;
+}
+.on-home .course-action {
+  grid-area: 1 / 2 / 2 / 3;
+}
+@media (max-width: 1100px) {
+  .on-home .levels-layout {
+    display: block;
+  }
+  .on-home .courses {
+    margin-top: 2rem;
+  }
+  .on-home .course-message {
+    max-width: 70ch;
+  }
+}
+@media (max-width: 620px) {
+  .on-home .course {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    padding-block: 1.5em 0.98em;
+  }
+  .on-home .course-copy {
+    padding-left: 0;
+  }
+  .on-home .course-name {
+    gap: 0.9rem;
+  }
+  .on-home .course-code {
+    min-width: 2.7em;
+  }
+}
+
+.opening {
+  background: linear-gradient(130deg, white 49%, var(--tint));
+}
+@media (min-width: 761px) {
+  .opening .site-container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2.4rem, 5vw, 8rem);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+  }
+  .opening-copy {
+    align-self: end;
+  }
+  .opening h1 em {
+    display: block;
+  }
+  .public-body #main-content .opening h1 {
+    font-size: clamp(2.7rem, 4.28vw, 5.8rem);
+  }
+  .public-body #main-content .opening .read-label {
+    margin-bottom: 1.6em;
+  }
+  .opening-actions {
+    grid-area: 3/1;
+    align-self: start;
+    padding-top: 1.9rem;
+  }
+  .opening-location {
+    grid-area: 2/1;
+    margin-top: 1.25rem;
+    max-width: 58ch;
+  }
+  .opening-photos {
+    grid-area: 1 / 2 / 4 / 3;
+    align-self: center;
+  }
+}
+.opening-photos {
+  grid-template-columns: 1fr 1fr;
+}
+.opening .image-main {
+  grid-column: span 2;
+  border-radius: clamp(28px, 5vw, 112px) 6px 4px 4px;
+}
+.opening .image-side {
+  border-radius: 4px 4px 4px 6px;
+}
+.opening .image-last {
+  border-radius: 4px 4px clamp(22px, 3.5vw, 64px) 4px;
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .opening .site-container {
+    column-gap: 1.5rem;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  .public-body #main-content .opening-actions [data-button-variant] {
+    font-size: 0.94rem;
+    padding: 0.8rem 1rem;
+  }
+  .opening-actions {
+    gap: 0.65rem;
+  }
+  .opening-actions svg {
+    display: none;
+  }
+  .public-body #main-content .opening h1 {
+    font-size: 4.65vw;
+  }
+}
+@media (max-width: 760px) {
+  .opening h1 em {
+    display: block;
+  }
+  .public-body #main-content .opening h1 {
+    font-size: clamp(2.12rem, 9.18vw, 4rem);
+  }
+  .opening-location {
+    order: 4;
+  }
+}
+
+@media (min-width: 980px) {
+  .on-directory .course {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(8.5em, 0.46fr);
+  }
+}
+.topic-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.55fr);
+  gap: 0 var(--split);
+  align-items: start;
+}
+.topic-guide {
+  position: sticky;
+  top: 7.4rem;
+}
+.topic-copy section h2 {
+  margin-bottom: 0.62em;
+}
+.topic-reading .care-availability {
+  grid-column: 2;
+}
+@media (max-width: 790px) {
+  .topic-reading {
+    display: block;
+  }
+  .topic-guide {
+    position: static;
+    margin-bottom: 2.4em;
+  }
+}
+
+.practice-facts {
+  color: white;
+  background: var(--inverse);
+  --ink: white;
+  --accent: var(--light);
+  --divider: #ffffff48;
+}
+.people-image,
+.portrait-portrait img {
+  border-radius: 3px 3px clamp(26px, 4vw, 70px) 3px;
+}
+.outlook {
+  background: var(--tint);
+}
+.people-story:not(.directory) {
+  background: white;
+}
+
+.admit-guide {
+  background: var(--faint);
+}
+.admit-steps li {
+  border-top: 1px solid var(--divider);
+}
+.admit-steps li:last-child {
+  border-bottom: 1px solid var(--divider);
+}
+.admit-steps summary {
+  display: grid;
+  grid-template-columns: 1.36em 1fr auto;
+  gap: 1em;
+  list-style: none;
+  align-items: baseline;
+  color: var(--ink);
+  font: var(--title-weight) clamp(1.36rem, 1.8vw, 2.47rem)/1.25 var(--heading);
+  letter-spacing: -0.023em;
+  padding-block: 0.91em;
+}
+.admit-steps summary::-webkit-details-marker {
+  display: none;
+}
+.admit-steps summary:is(:hover, :focus-visible),
+.admit-steps details[open] summary {
+  color: var(--accent);
+}
+.admit-steps summary svg {
+  color: var(--accent);
+  transition: transform 0.25s var(--fast);
+}
+.admit-steps details[open] summary svg {
+  transform: rotate(180deg);
+}
+.admit-step-index {
+  font: 560 var(--public-size)/1.45 var(--copy);
+  color: var(--accent);
+  letter-spacing: 0;
+}
+.admit-step-detail {
+  padding-left: calc(2.36 * clamp(1.36rem, 1.8vw, 2.47rem));
+  padding-bottom: 1.04em;
+  max-width: 62ch;
+}
+.admit-step-detail .read-link {
+  margin-top: 0.45em;
+}
+.admit-contact img {
+  border-radius: 3px 2.6em 3px 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admit-steps details[open] .admit-step-detail {
+    animation: reading-enter 0.32s var(--fast);
+  }
+}
+@media (max-width: 580px) {
+  .admit-steps summary {
+    gap: 0.58em;
+    padding-block: 1em;
+  }
+  .admit-step-detail {
+    padding-left: 0;
+  }
+}
+
+/* Use a clean open counter for the numerals at display sizes. */
+.scale-opening h2 span {
+  font-family: var(--copy);
+  font-weight: 350;
+  font-size: 2.24em;
+  letter-spacing: -0.075em;
+  line-height: 1.06;
+}

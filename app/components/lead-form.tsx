@@ -208,7 +208,7 @@ export function LeadForm({
           </T>
         </div>
 
-        <div className="sm:col-span-2">
+        <div className={variant==="insurance"?undefined:"sm:col-span-2"}>
           <label htmlFor={`${variant}-email`} className={labelClasses}>
             <T>{"Email"}</T>{" "}
             <T>

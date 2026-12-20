@@ -5,12 +5,7 @@ import { CalendarDays } from "lucide-react";
 import { facilityToday, isCalendarDate } from "../lib/calendar";
 import { Calendar } from "./ui/calendar";
 import { Button } from "./ui/button";
-import {
-  Popover,
-  PopoverAnchor,
-  PopoverContent,
-  PopoverTrigger,
-} from "./ui/popover";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./ui/popover";
 function localDate(iso: string) {
   const [year, month, day] = iso.split("-").map(Number);
   return new Date(year, month - 1, day, 12);
@@ -41,16 +36,19 @@ export function DateField({
   const [value, setValue] = useState(defaultValue),
     [open, setOpen] = useState(false);
   const [month, setMonth] = useState(() =>
-    localDate(isCalendarDate(defaultValue) && (!maxDate || defaultValue <= maxDate)
-      ? defaultValue
-      : maxDate || facilityToday()),
+    localDate(
+      isCalendarDate(defaultValue) && (!maxDate || defaultValue <= maxDate)
+        ? defaultValue
+        : maxDate || facilityToday(),
+    ),
   );
   useEffect(() => {
-    const error = value && !isCalendarDate(value)
-      ? t("Enter a valid date as YYYY-MM-DD.")
-      : maxDate && value > maxDate
-        ? t("Choose today or an earlier date.")
-        : "";
+    const error =
+      value && !isCalendarDate(value)
+        ? t("Enter a valid date as YYYY-MM-DD.")
+        : maxDate && value > maxDate
+          ? t("Choose today or an earlier date.")
+          : "";
     input.current?.setCustomValidity(error);
   }, [value, maxDate, t]);
   function choose(date?: Date) {
@@ -121,12 +119,21 @@ export function DateField({
           <p className="calendar-kicker">{label}</p>
           <Calendar
             locale={locale === "es" ? es : enUS}
+            formatters={
+              locale === "es"
+                ? {
+                    formatMonthDropdown: (date) => date.toLocaleString("es", { month: "short" }),
+                  }
+                : undefined
+            }
             disabled={maxDate ? { after: localDate(maxDate) } : undefined}
             mode="single"
             captionLayout="dropdown"
             month={month}
             onMonthChange={setMonth}
-            selected={isCalendarDate(value) && (!maxDate || value <= maxDate) ? localDate(value) : undefined}
+            selected={
+              isCalendarDate(value) && (!maxDate || value <= maxDate) ? localDate(value) : undefined
+            }
             onSelect={choose}
             startMonth={new Date(1900, 0)}
             endMonth={maxDate ? localDate(maxDate) : new Date(2100, 11)}
@@ -144,11 +151,7 @@ export function DateField({
             <Button type="button" variant="ghost" onClick={() => choose()}>
               {t("Clear")}
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setOpen(false)}
-            >
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
               {t("Close")}
             </Button>
           </div>

@@ -1,0 +1,322 @@
+// Local DOM and hydration checks. Run npm ci --prefix tests/ui once. No external services.
+import assert from "node:assert/strict";
+import { createServer } from "vite";
+import { JSDOM } from "jsdom";
+
+const path = "/licensing?source=nav&lang=es";
+const { window: w } = new JSDOM(
+  '<!doctype html><html lang="es"><head><title>SBH</title></head><body><div id="root"></div></body></html>',
+  { url: "https://example.test" + path + "#licensing-status", pretendToBeVisual: true },
+);
+for (const name of [
+  "window",
+  "document",
+  "HTMLElement",
+  "HTMLInputElement",
+  "HTMLDialogElement",
+  "Event",
+  "EventTarget",
+  "KeyboardEvent",
+  "MouseEvent",
+  "Node",
+  "Element",
+  "MutationObserver",
+  "navigator",
+  "location",
+  "history",
+  "getComputedStyle",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+]) {
+  Object.defineProperty(globalThis, name, { value: w[name], configurable: true, writable: true });
+}
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+w.matchMedia = (query) => Object.assign(new w.EventTarget(), { matches: false, media: query });
+w.HTMLElement.prototype.scrollIntoView = () => {};
+w.HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+w.HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+  this.dispatchEvent(new w.Event("close"));
+};
+globalThis.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+};
+
+const vite = await createServer({
+  configFile: false,
+  appType: "custom",
+  envDir: false,
+  server: { middlewareMode: true, watch: null, ws: false },
+  optimizeDeps: { noDiscovery: true },
+});
+const { createElement: h, act } = await import("react");
+const { renderToString } = await import("react-dom/server");
+const { hydrateRoot, createRoot } = await import("react-dom/client");
+const { MemoryRouter } = await import("react-router");
+const { fireEvent } = await import("@testing-library/dom");
+const component = (name) => vite.ssrLoadModule("/app/components/" + name + ".tsx");
+const el = document.getElementById("root");
+const one = (selector, scope = el) => {
+  const result = scope.querySelector(selector);
+  assert(result, "Element missing: " + selector);
+  return result;
+};
+const all = (selector, scope = el) => Array.from(scope.querySelectorAll(selector));
+const click = async (target) =>
+  act(async () => {
+    fireEvent.click(typeof target === "string" ? one(target) : target);
+  });
+const key = async (target, key) =>
+  act(async () => {
+    fireEvent.keyDown(target, { key });
+  });
+const hydrationErrors = [];
+let root;
+try {
+  const { LocaleProvider } = await component("locale");
+  const { SiteHeader } = await component("site-header");
+  const { localeData } = await vite.ssrLoadModule("/app/lib/locale.server.ts");
+  const language = (lang) => localeData(new Request("https://example.test/licensing?lang=" + lang));
+  const route = (entry, data, content) =>
+    h(MemoryRouter, { initialEntries: [entry] }, h(LocaleProvider, data, content));
+
+  for (const [lang, target] of [
+    ["es", "en"],
+    ["en", "es"],
+  ]) {
+    const entry = path.replace("lang=es", "lang=" + lang);
+    const data = await language(lang);
+    const header = (hash) => route(entry + hash, data, h(SiteHeader));
+    const dest = "/licensing?source=nav&lang=" + target;
+    const verify = (fragment) => {
+      const anchors = all("header a[hreflang]");
+      assert.equal(anchors.length, 2);
+      for (const link of anchors) {
+        assert.equal(link.getAttribute("href"), dest + fragment);
+        assert.equal(link.hreflang, target);
+        assert.equal(link.lang, target);
+        assert.equal(link.textContent.trim(), target === "en" ? "English" : "Español");
+      }
+    };
+    // The mobile summary and real destination work even before hydration.
+    history.replaceState(null, "", entry + "#licensing-status");
+    el.innerHTML = renderToString(header(""));
+    verify("");
+    const menu = one("details.phone-menu"),
+      trigger = one("summary", menu);
+    trigger.click();
+    assert(menu.open);
+    assert.equal(one("a[hreflang]", menu).getAttribute("href"), dest);
+    await act(async () => {
+      root = hydrateRoot(el, header("#licensing-status"), {
+        onRecoverableError: (error) => hydrationErrors.push(error.message),
+      });
+    });
+    assert(menu.open, "An early tap should survive hydration");
+    verify("#licensing-status");
+    await key(trigger, "Escape");
+    assert(!menu.open);
+    assert.equal(document.activeElement, trigger);
+    await act(async () => {
+      history.replaceState(null, "", entry + "#location-heading");
+      w.dispatchEvent(new w.HashChangeEvent("hashchange"));
+    });
+    verify("#location-heading");
+    const first = one("button.nav-disclosure");
+    await click(first);
+    assert.equal(first.getAttribute("aria-expanded"), "true");
+    const panel = one(".navigation-dropdown");
+    assert(all("a", panel).length > 0);
+    if (lang === "es") assert(all("a", panel).every((a) => a.search.includes("lang=es")));
+    await key(panel, "Escape");
+    assert.equal(document.activeElement, first);
+    assert.equal(first.getAttribute("aria-expanded"), "false");
+    await act(async () => root.unmount());
+    root = null;
+  }
+  assert.deepEqual(hydrationErrors, []);
+  console.log(
+    "PASS: English and Spanish desktop links, immediate mobile interaction, hydration, preserved query and fragment, keyboard dismissal and focus.",
+  );
+
+  const { default: Faq } = await component("original-pages/faq");
+  const es = await language("es");
+  const en = await language("en");
+  root = createRoot(el);
+  const render = async (entry, data, node) => act(async () => root.render(route(entry, data, node)));
+  await render("/faq?lang=es", es, h(Faq));
+  const search = one("input[type=search]");
+  const filter = async (value) =>
+    act(async () => {
+      fireEvent.input(search, { target: { value } });
+    });
+  const visibleQuestions = () => all("details").map((d) => d.textContent);
+  const initial = visibleQuestions();
+  await filter("atención");
+  const matches = visibleQuestions();
+  assert(matches.length && matches.length < initial.length);
+  await filter("atencion");
+  assert.deepEqual(visibleQuestions(), matches);
+  await filter("zzzzzzzzzz");
+  assert.equal(visibleQuestions().length, 0);
+  await click(".find-field button");
+  assert.deepEqual(visibleQuestions(), initial);
+  assert.equal(document.activeElement, search);
+  const group = one(".read-answers");
+  const expand = one(".read-all", group);
+  await click(expand);
+  assert(all("details", group).every((d) => d.open));
+  await click(expand);
+  assert(all("details", group).every((d) => !d.open));
+  console.log("PASS: translated search, accent folding, no results, clear and grouped answers.");
+
+  const { AdmissionsSteps } = await component("admissions-steps");
+  await render("/admissions", en, h(AdmissionsSteps, { standalone: true }));
+  const steps = one("#call-step-list");
+  const guided = el.querySelector(".call-track");
+  assert.equal(all("li", steps).length, 5);
+  if (guided) {
+    const tabs = all("button", guided);
+    assert.equal(tabs.length, 5);
+    await key(tabs[0], "End");
+    assert.equal(document.activeElement, tabs[4]);
+    assert.equal(tabs[4].getAttribute("aria-selected"), "true");
+    assert(!one("#answer-4").hidden);
+    await key(tabs[4], "ArrowRight");
+    assert.equal(document.activeElement, tabs[0]);
+    await click(".step-control button:last-child");
+    assert.equal(tabs[1].getAttribute("aria-selected"), "true");
+  } else assert.equal(all("details[open]", steps).length, 1);
+  await click(".admit-steps-heading button");
+  if (guided) assert.equal(all("li:not([hidden])", steps).length, 5);
+  else assert.equal(all("details[open]", steps).length, 5);
+  await click(".admit-steps-heading button");
+  if (guided) assert.equal(all("li:not([hidden])", steps).length, 1);
+  else assert.equal(all("details[open]", steps).length, 0);
+
+  const { WeekComparison } = await component("program-comparison");
+  const { programLevels } = await vite.ssrLoadModule("/app/data/programs.ts");
+  for (const program of programLevels) {
+    await render("/treatment/" + program.slug, es, h(WeekComparison, { program }));
+    assert.equal(one(".week-bar [aria-current]").textContent, program.code);
+    assert(all(".week-bar a").every((a) => a.search === "?lang=es" && a.hash === "#week"));
+    await click(".week-control");
+    assert(!one("#week-comparison").hidden);
+    assert.equal(all("#week-comparison tbody tr").length, program.typicalSchedule.length);
+    await click(".week-control");
+    assert(!one(".week-terms").hidden);
+  }
+  const { TherapiesSection } = await component("therapies-section");
+  await render("/treatment", en, h(TherapiesSection));
+  const tabs = all('[role="tab"]');
+  assert(tabs.length > 1);
+  await key(tabs[0], "End");
+  assert.equal(document.activeElement, tabs.at(-1));
+  assert.equal(one(".method-mobile select").value, String(tabs.length - 1));
+  await click(".method-mobile nav button:last-child");
+  assert.equal(one(".method-mobile select").value, "0");
+  await click(".methods-end button");
+  assert.equal(all(".method-text article:not([hidden])").length, tabs.length);
+  await click(".methods-end button");
+  assert.equal(all(".method-text article:not([hidden])").length, 1);
+  console.log("PASS: admissions steps, all weekly comparisons, therapy keyboard and mobile controls.");
+
+  const { FacilityGallery } = await component("facility-gallery");
+  const { officePhotos, lodgingPhotos } = await vite.ssrLoadModule("/app/data/facility-photos.ts");
+  for (const photos of [officePhotos, lodgingPhotos]) {
+    await render("/gallery", en, h(FacilityGallery, { id: "facility", photos, label: "Facility" }));
+    const viewer = one("dialog");
+    const pictures = all(".photo-collection-grid button");
+    assert.equal(pictures.length, photos.length);
+    assert.equal(viewer.querySelector("img"), null);
+    await click(pictures[0]);
+    assert(viewer.open);
+    await key(viewer, "ArrowLeft");
+    assert.equal(one("img", viewer).alt, photos.at(-1).caption);
+    await click(".photo-viewer-navigation button:last-child");
+    assert.equal(one("img", viewer).alt, photos[0].caption);
+    await click(".photo-viewer-toolbar button");
+    assert(!viewer.open);
+  }
+  console.log("PASS: both facility galleries open on demand, cycle, and close.");
+
+  // Simulate Appwrite's origin policy at the transport layer. The installed
+  // SDK receives a real error frame without any attempt to reach Appwrite.
+  const { useChatUpdates } = await vite.ssrLoadModule("/app/lib/use-chat-updates.ts");
+  const { waitFor } = await import("@testing-library/dom");
+  const original = { WebSocket: globalThis.WebSocket, fetch: globalThis.fetch };
+  let connections = 0;
+  let configRequests = 0;
+  let refreshes = 0;
+  let closed = 0;
+  class BlockedSocket extends w.EventTarget {
+    static OPEN = 1;
+    static CLOSING = 2;
+    static CLOSED = 3;
+    readyState = 0;
+    constructor() {
+      super();
+      connections++;
+      queueMicrotask(() => {
+        this.readyState = 1;
+        this.dispatchEvent(new w.Event("open"));
+        this.dispatchEvent(
+          new w.MessageEvent("message", {
+            data: JSON.stringify({ type: "error", data: { code: 1008, message: "Invalid Origin" } }),
+          }),
+        );
+      });
+    }
+    close() {
+      if (this.readyState === 3) return;
+      closed++;
+      this.readyState = 3;
+      this.dispatchEvent(new w.CloseEvent("close", { code: 1008 }));
+    }
+    send() {}
+  }
+  globalThis.WebSocket = w.WebSocket = BlockedSocket;
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url, "/api/chat/realtime");
+    assert.equal(init.body.get("mode"), "visitor");
+    configRequests++;
+    return Response.json({
+      endpoint: "https://example.test/v1",
+      projectId: "test",
+      secret: "fixture",
+      channel: "example",
+    });
+  };
+  function Conversation() {
+    useChatUpdates(true, "visitor", () => {
+      refreshes++;
+    });
+    return null;
+  }
+  try {
+    await act(async () => root.render(h(Conversation)));
+    await waitFor(() => assert.equal(closed, 1), { timeout: 2500 });
+    await waitFor(() => assert.equal(refreshes, 1), { timeout: 5400 });
+    assert.equal(configRequests, 1);
+    assert.equal(connections, 1);
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new w.Event("visibilitychange"));
+    assert.equal(refreshes, 1);
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new w.Event("visibilitychange"));
+    assert.equal(refreshes, 2);
+    await act(async () => root.render(null));
+    w.dispatchEvent(new w.Event("online"));
+    assert.equal(refreshes, 2);
+  } finally {
+    Object.assign(globalThis, original);
+  }
+  console.log("PASS: denied realtime origin uses HTTP updates, resumes on focus and stops on close.");
+} finally {
+  if (root) await act(async () => root.unmount());
+  await vite.close();
+  w.close();
+}

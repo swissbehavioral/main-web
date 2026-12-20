@@ -17,11 +17,18 @@ export function DetoxOverview() {
     <aside className="detox-overview" aria-labelledby="detox-overview-title">
       <div>
         <h2 id="detox-overview-title">
-          <Link to={detox.path}><T>{content.label}</T><ArrowRightIcon aria-hidden="true" /></Link>
+          <Link to={detox.path}>
+            <T>{content.label}</T>
+            <ArrowRightIcon aria-hidden="true" />
+          </Link>
         </h2>
-        <p><T>{content.summary}</T></p>
+        <p>
+          <T>{content.summary}</T>
+        </p>
       </div>
-      <ButtonLink to="/speak-with-admissions"><T>Speak With Admissions</T></ButtonLink>
+      <ButtonLink to="/speak-with-admissions">
+        <T>Speak With Admissions</T>
+      </ButtonLink>
     </aside>
   );
 }
@@ -30,7 +37,7 @@ export function DetoxCoordinationPage() {
   const doc = usePageDocument();
   const content = usePageData(detox);
   return (
-    <main id="main-content" className="care-editorial detox-page">
+    <main id="main-content" className="coordination">
       <CareMasthead
         id="detox-title"
         eyebrow={doc?.eyebrow ?? "Before treatment"}
@@ -41,34 +48,56 @@ export function DetoxCoordinationPage() {
         showAdmissions
       />
       <Container>
-        <section id="what-to-expect" className="detox-steps" aria-labelledby="detox-steps-title">
-          <div className="detox-invitation">
-            <h2 id="detox-steps-title"><T>{content.heading}</T></h2>
+        <section
+          id="what-to-expect"
+          className="first-referral read-pair"
+          aria-labelledby="detox-steps-title"
+        >
+          <div className="referral-note">
+            <h2 id="detox-steps-title">
+              <T>{content.heading}</T>
+            </h2>
             <FacilityImage photo={photos.help} sizes="(max-width: 760px) 26vw, 168px" />
             <div>
-              <p><T>{content.invitation}</T></p>
-              <ButtonLink to="/speak-with-admissions"><T>Speak With Admissions</T></ButtonLink>
+              <p>
+                <T>{content.invitation}</T>
+              </p>
+              <ButtonLink to="/speak-with-admissions">
+                <T>Speak With Admissions</T>
+              </ButtonLink>
             </div>
           </div>
-          <ol>
+          <ol className="numbered-answers" role="list">
             {content.steps.map((step, index) => (
               <li key={index}>
                 <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                <div><h3><T>{step.title}</T></h3><p><T>{step.body}</T></p></div>
+                <div>
+                  <h3>
+                    <T>{step.title}</T>
+                  </h3>
+                  <p>
+                    <T>{step.body}</T>
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
         </section>
-        <section className="care-editorial-next" aria-labelledby="after-detox-title">
+        <section className="next-level read-pair" aria-labelledby="after-detox-title">
           <div>
-            <p className="brand-eyebrow"><T>Levels of Care</T></p>
-            <h2 id="after-detox-title"><T>Explore care after detox</T></h2>
+            <p className="read-label">
+              <T>Levels of Care</T>
+            </p>
+            <h2 id="after-detox-title">
+              <T>Explore care after detox</T>
+            </h2>
             <AvailabilityNote levels />
           </div>
-          <div className="care-editorial-next-links">
-            {programs.levels.map(level => (
-              <Link key={level.code} to={`/treatment/${level.code.toLowerCase()}`}>
-                <T>{level.name}</T><ArrowRightIcon size={18} aria-hidden="true" />
+          <div className="more-reading">
+            {programs.levels.map((level) => (
+              <Link className="read-link" key={level.code} to={`/treatment/${level.code.toLowerCase()}`}>
+                <T>{level.name}</T>
+                <ArrowRightIcon size={18} aria-hidden="true" />
               </Link>
             ))}
           </div>
