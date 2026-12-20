@@ -1,7 +1,7 @@
 import { careOverview, detox, treatmentAreas } from "../data/care";
 import { topicPath, topicsFor } from "../data/care-topics";
 import { CareMasthead } from "./care-masthead";
-import { AvailabilityNote, TreatmentAreas } from "./care-experience";
+import { AvailabilityNote, SubstanceGuideIndex, TreatmentAreas } from "./care-experience";
 import { T, useTranslate } from "./locale";
 import { usePageData, usePageHeading } from "./page-copy";
 import { ButtonLink } from "./ui/button";
@@ -41,6 +41,9 @@ export function CarePage({ slug }: { slug?: string }) {
                     </a>
                   </li>
                 ))}
+                {area.slug === "substance-use" && (
+                  <li><a href="#substance-guides"><T>Browse by substance</T></a></li>
+                )}
               </ul>
               <h2 className="care-guide-subtitle"><T>Related care</T></h2>
               <ul role="list">
@@ -69,6 +72,7 @@ export function CarePage({ slug }: { slug?: string }) {
                   </div>
                 </section>
               ))}
+              {area.slug === "substance-use" && <SubstanceGuideIndex />}
             </div>
             <AvailabilityNote />
           </div>

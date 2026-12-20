@@ -1,3 +1,164 @@
+/** These are conversation guides for adults and families. Specific services
+ * and suitability still need to be confirmed with Admissions. */
+export const substanceGuides = [
+  {
+    key: "benzodiazepines",
+    slug: "benzodiazepines",
+    area: "substance-use",
+    menu: "Benzodiazepines",
+    title: "Benzodiazepine use",
+    summary: "If you’re worried about your use of medicines such as Xanax or Valium, you can ask about support even if you started with a prescription.",
+    sections: [
+      ["Before changing your dose",
+       "Stopping a benzodiazepine suddenly can cause serious withdrawal. Speak with your prescriber before making any changes, even if you’ve been taking it as directed."],
+      ["Getting ready for a conversation",
+       "If you know the name of the medicine, tell your clinician how often you take it and what happens between doses. You can ask Admissions about connecting with a medical provider for an evaluation."],
+    ],
+    related: ["prescription-drugs", "multiple-substances"],
+  },
+  {
+    key: "cannabis",
+    slug: "cannabis",
+    area: "substance-use",
+    menu: "Cannabis (marijuana)",
+    title: "Cannabis use",
+    summary: "If you’re using cannabis more often than you intended, it may help to look at how it fits into your day and what you’d like to change.",
+    sections: [
+      ["Where does cannabis fit into your routine?",
+       "You might use it to wind down after work or to fall asleep. Think about what happens on evenings when you plan to skip it. Share any changes you’ve noticed in your sleep, concentration or relationships."],
+      ["What would feel different?",
+       "A goal might be spending time with friends without using cannabis or finding another way to settle down at night. You can bring that goal to an assessment and ask what support might fit."],
+    ],
+    related: ["multiple-substances", "drugs"],
+  },
+  {
+    key: "cocaine",
+    slug: "cocaine",
+    area: "substance-use",
+    menu: "Cocaine and crack",
+    title: "Cocaine and crack use",
+    summary: "You can ask for help with cocaine or crack use whether it happens on certain nights out, at home or more often than you planned.",
+    sections: [
+      ["Talk through a recent experience",
+       "What was happening before you used cocaine? What did the next day look like? Mentioning alcohol or other substances you used at the same time helps a clinician understand the whole experience."],
+      ["Planning for familiar situations",
+       "If invitations from certain friends or getting paid tend to bring up urges, ask how therapy could help you plan for those moments. You can also talk about who you would like to have on your side."],
+    ],
+    related: ["methamphetamine", "multiple-substances"],
+  },
+  {
+    key: "fentanyl",
+    slug: "fentanyl",
+    area: "substance-use",
+    menu: "Fentanyl",
+    title: "Concerns about fentanyl",
+    summary: "Fentanyl can be present in other drugs or counterfeit pills without someone knowing. If you suspect an overdose, call 911 immediately.",
+    sections: [
+      ["When you’re unsure what you took",
+       "After any immediate medical needs have been addressed, you can talk with a clinician about what you thought you took and how you felt. It’s okay to say you’re unsure what was in it."],
+      ["Support after emergency care",
+       "If you’re planning to leave a hospital or detox facility, ask the discharge team about follow-up care. With your permission, SBH Admissions can discuss next steps with the provider and arrange an assessment when appropriate."],
+    ],
+    related: ["opioids", "multiple-substances"],
+  },
+  {
+    key: "heroin",
+    slug: "heroin",
+    area: "substance-use",
+    menu: "Heroin",
+    title: "Heroin use",
+    summary: "If you’re seeking help for heroin use, you may be worried about withdrawal or what will happen after detox. You can raise both questions on your first call.",
+    sections: [
+      ["When medical care may come first",
+       "Tell Admissions whether you have a medical provider or have been through withdrawal before. If you need a detox evaluation, the team can help you connect with a partner who provides that care."],
+      ["Staying connected after detox",
+       "Before discharge, ask who you’ll see next, when you’ll meet and how your current care will continue. With your permission, the provider and SBH can discuss a follow-up assessment."],
+    ],
+    related: ["opioids", "fentanyl"],
+  },
+  {
+    key: "methamphetamine",
+    slug: "methamphetamine",
+    area: "substance-use",
+    menu: "Methamphetamine",
+    title: "Methamphetamine use",
+    summary: "Changes in sleep, work or time with family can be a place to start a conversation about methamphetamine, also called meth.",
+    sections: [
+      ["What has a recent week looked like?",
+       "Describe when you used meth, how you felt afterward and how much rest you were able to get. Share any concerns about your mood or safety with a healthcare professional."],
+      ["Building a routine you can keep",
+       "If keeping appointments is difficult right now, tell Admissions what gets in the way. Ask how often you would need to attend and how therapy could fit alongside your work or family responsibilities."],
+    ],
+    related: ["cocaine", "prescription-stimulants"],
+  },
+  {
+    key: "opioids",
+    slug: "opioids",
+    area: "substance-use",
+    menu: "Opioids",
+    title: "Opioid use",
+    summary: "Opioids include some prescription pain medicines, heroin and fentanyl. You can ask for help if you’re worried about your use or supporting someone who is.",
+    sections: [
+      ["Starting with the care you already have",
+       "If you take medication for pain or for opioid use disorder, tell the clinician what’s working and what concerns you. Ask your prescriber about any changes to your medication."],
+      ["Questions for Admissions",
+       "Ask whether you need a medical evaluation first and how appointments could fit with your current care. Admissions can explain what’s available at SBH and when another provider may be a better fit."],
+    ],
+    related: ["heroin", "fentanyl"],
+  },
+  {
+    key: "prescription-drugs",
+    slug: "prescription-drugs",
+    area: "substance-use",
+    menu: "Prescription medicines",
+    title: "Prescription drug misuse",
+    summary: "Taking extra doses, running out early or using a medicine prescribed to someone else can be reasons to talk with a healthcare professional.",
+    sections: [
+      ["Bring the medication details you have",
+       "If you can, have the medication name and label handy when you speak with your clinician. Explain how you take it now, what it was meant to help with and what has changed."],
+      ["Keeping your prescriber involved",
+       "Ask your prescriber about your concerns before changing how you take a medicine. If you’re considering substance use treatment, ask how your current healthcare team could be involved with your permission."],
+    ],
+    related: ["benzodiazepines", "prescription-stimulants"],
+  },
+  {
+    key: "prescription-stimulants",
+    slug: "prescription-stimulants",
+    area: "substance-use",
+    menu: "Prescription stimulants",
+    title: "Prescription stimulant use",
+    summary: "If you’re taking a stimulant such as Adderall more often than prescribed or using someone else’s medication, you can talk about it with a clinician.",
+    sections: [
+      ["What makes it hard to follow the prescription?",
+       "A deadline, a long shift or pressure to stay focused might be part of the picture. Talk with your prescriber about when you take the medication and how you feel afterward."],
+      ["Looking at the pressures behind use",
+       "You can ask how individual therapy might help you handle demanding days. If another professional manages your prescription, ask how to keep them involved as you consider your options."],
+    ],
+    related: ["prescription-drugs", "methamphetamine"],
+  },
+  {
+    key: "multiple-substances",
+    slug: "multiple-substances",
+    area: "substance-use",
+    menu: "Multiple substances",
+    title: "Using more than one substance",
+    summary: "Using alcohol, medicines or other drugs together or within a short time is sometimes called polysubstance use. If you suspect an overdose, call 911 immediately.",
+    sections: [
+      ["Talk about the whole picture",
+       "When you speak with a clinician, include prescribed medicines, occasional use and anything you may have taken without knowing exactly what it contained. A recent example can make the conversation easier."],
+      ["Where should I start?",
+       "You can ask for help without choosing one substance as the main concern. Ask Admissions whether a medical evaluation should come first and how to plan for the situations in which you tend to use more than one substance."],
+    ],
+    related: ["alcohol", "prescription-drugs"],
+  },
+] as const;
+
+export const guideIndex = {
+  label: "Substance use guides",
+  to: "/what-we-treat/substance-use#substance-guides",
+  intro: "Choose a substance to find questions you can bring to a first conversation. Admissions can help you check which services are available and whether another provider may be a better fit.",
+} as const;
+
 /** Short guides within the two approved adult substance use care areas. */
 export const careTopics = [
   {
@@ -28,6 +189,7 @@ export const careTopics = [
        "Admissions can discuss whether a referral to a detox partner may be needed first. An assessment helps the clinical team consider which level of care could fit your needs and responsibilities."],
     ],
   },
+  ...substanceGuides,
   {
     key: "anxiety",
     slug: "anxiety-and-substance-use",
@@ -75,4 +237,12 @@ export const careTopics = [
 export type CareTopic = (typeof careTopics)[number];
 export const topicForPage = (id: string) => careTopics.find(topic => "page-topic-" + topic.key === id);
 export const topicPath = (topic: CareTopic) => "/what-we-treat/" + topic.slug;
-export const topicsFor = (area: CareTopic["area"]) => careTopics.filter(topic => topic.area === area);
+/** Keep the top-level links short. The complete index is linked from the
+ * overview, specialist guides and footer, and directly accessible in the menu. */
+export const topicsFor = (area: CareTopic["area"]) =>
+  careTopics.filter(topic => topic.area === area && !("related" in topic));
+
+export function relatedTopics(topic: CareTopic) {
+  if (!("related" in topic)) return topicsFor(topic.area).filter(other => other.key !== topic.key);
+  return topic.related.map(key => careTopics.find(other => other.key === key)!);
+}

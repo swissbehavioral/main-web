@@ -1,7 +1,7 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { detox, treatmentAreas } from "../data/care";
-import { type CareTopic, topicPath, topicsFor } from "../data/care-topics";
-import { AvailabilityNote } from "./care-experience";
+import { type CareTopic, guideIndex, relatedTopics, topicPath } from "../data/care-topics";
+import { AvailabilityNote, SubstanceGuideIndex } from "./care-experience";
 import { LocaleLink, T } from "./locale";
 import { usePageData } from "./page-copy";
 import { PageHero } from "./page-hero";
@@ -12,7 +12,7 @@ import { Container } from "./ui/container";
 export function CareTopicPage({ topic }: { topic: CareTopic }) {
   const sections = usePageData(topic.sections);
   const parent = treatmentAreas.find(area => area.slug === topic.area)!;
-  const others = topicsFor(topic.area).filter(item => item.key !== topic.key);
+  const others = relatedTopics(topic);
   return (
     <main id="main-content" className="care-topic">
       <PageHero
@@ -42,6 +42,11 @@ export function CareTopicPage({ topic }: { topic: CareTopic }) {
               </LocaleLink>
             ))}
             {topic.area === "substance-use" && (
+              <LocaleLink to={topic.key === "drugs" ? "#substance-guides" : guideIndex.to}>
+                <T>{guideIndex.label}</T><ArrowUpRightIcon size={18} aria-hidden />
+              </LocaleLink>
+            )}
+            {topic.area === "substance-use" && (
               <LocaleLink to={detox.path}>
                 <T>{detox.label}</T><ArrowUpRightIcon size={18} aria-hidden />
               </LocaleLink>
@@ -51,6 +56,7 @@ export function CareTopicPage({ topic }: { topic: CareTopic }) {
             </LocaleLink>
           </nav>
         </div>
+        {topic.key === "drugs" && <SubstanceGuideIndex />}
         <AvailabilityNote />
       </Container>
     </main>

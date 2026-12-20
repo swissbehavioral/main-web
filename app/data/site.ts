@@ -1,5 +1,5 @@
 import { careStatus, detox, treatmentAreas } from "./care";
-import { topicPath, topicsFor } from "./care-topics";
+import { guideIndex, topicPath, topicsFor } from "./care-topics";
 import { navigationPanels, type NavigationPanelId } from "./navigation";
 import { galleries } from "./utility-pages";
 /**
@@ -69,13 +69,14 @@ export const navItems: NavItem[] = [
   { label: "Contact", to: "/contact" },
 ];
 
-/** Footer sitemap — every public page, for navigation and internal linking. */
+/** Keep individual substance pages together under the guide index in the footer. */
 export const footerNav: { title: string; links: NavChild[] }[] = [
   {
     title: navigationPanels.care.label,
     links: treatmentAreas.flatMap(area => [
       { label: area.title, to: "/what-we-treat/" + area.slug },
       ...topicsFor(area.slug).map(topic => ({ label: topic.title, to: topicPath(topic) })),
+      ...(area.slug === "substance-use" ? [guideIndex] : []),
     ]),
   },
   {

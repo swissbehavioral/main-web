@@ -23,29 +23,54 @@ function Chevron() {
     </svg>
   );
 }
-function MenuGroups({ panel }: { panel: NavigationPanelId }) {
+function MenuGroups({ panel, mobile = false }: { panel: NavigationPanelId; mobile?: boolean }) {
   const t = useTranslate();
   return (
     <>
-      {navigationPanels[panel].groups.map(({ title, to, links }) => (
-        <li key={title} className="menu-column">
-          {to ? (
-            <NavLink end to={to} className="menu-heading">
-              <T>{title}</T>
-              <IconArrowUpRight className="h-4 w-4" />
-            </NavLink>
-          ) : (
-            <span className="menu-heading"><T>{title}</T></span>
-          )}
-          <ul role="list" aria-label={t(title)}>
-            {links.map(link => (
+      {navigationPanels[panel].groups.map(({ title, to, links }) => {
+        const guides = links.filter(link => link.guide);
+        const guideLinks = (
+          <ul role="list" aria-label={t("Substance use guides")} className="menu-substances">
+            {guides.map(link => (
               <li key={link.to}>
                 <NavLink end to={link.to}><T>{link.label}</T></NavLink>
               </li>
             ))}
           </ul>
-        </li>
-      ))}
+        );
+        return (
+          <li key={title} className="menu-column">
+            {to ? (
+              <NavLink end to={to} className="menu-heading">
+                <T>{title}</T>
+                <IconArrowUpRight className="h-4 w-4" />
+              </NavLink>
+            ) : (
+              <span className="menu-heading"><T>{title}</T></span>
+            )}
+            <div className="menu-options">
+              <ul role="list" aria-label={t(title)}>
+                {links.filter(link => !link.guide).map(link => (
+                  <li key={link.to}>
+                    <NavLink end to={link.to}><T>{link.label}</T></NavLink>
+                  </li>
+                ))}
+              </ul>
+              {guides.length > 0 && (mobile ? (
+                <details className="guide-disclosure">
+                  <summary><T>Browse by substance</T><Chevron /></summary>
+                  {guideLinks}
+                </details>
+              ) : (
+                <>
+                  <p className="menu-guide-label"><T>Browse by substance</T></p>
+                  {guideLinks}
+                </>
+              ))}
+            </div>
+          </li>
+        );
+      })}
     </>
   );
 }
@@ -325,7 +350,7 @@ export function SiteHeader() {
                           <Chevron />
                         </summary>
                         <ul className="menu-columns" role="list">
-                          <MenuGroups panel={item.panel} />
+                          <MenuGroups panel={item.panel} mobile />
                         </ul>
                       </details>
                     ) : (

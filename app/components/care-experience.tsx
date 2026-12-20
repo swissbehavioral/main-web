@@ -1,7 +1,7 @@
 import { ArrowUpRightIcon, HandHeartIcon, IntersectIcon } from "@phosphor-icons/react/ssr";
 import { SectionIntro, TextLink } from "./public-reading";
 import { careOverview, careStatus, treatmentAreas, support } from "../data/care";
-import { topicPath, topicsFor } from "../data/care-topics";
+import { guideIndex, substanceGuides, topicPath, topicsFor } from "../data/care-topics";
 import { T, LocaleLink as Link, useTranslate } from "./locale";
 import { usePageData } from "./page-copy";
 import { SupportContinuum } from "./support-continuum";
@@ -18,6 +18,22 @@ export function AvailabilityNote({ levels = false }: { levels?: boolean }) {
         <span aria-hidden="true"> ↗</span>
       </Link>
     </div>
+  );
+}
+
+export function SubstanceGuideIndex() {
+  return (
+    <section id="substance-guides" className="substance-index" aria-labelledby="substance-guides-title">
+      <h2 id="substance-guides-title"><T>{guideIndex.label}</T></h2>
+      <p><T>{guideIndex.intro}</T></p>
+      <ul role="list">
+        {substanceGuides.map(topic => (
+          <li key={topic.key}>
+            <TextLink to={topicPath(topic)}><T>{topic.menu}</T></TextLink>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -70,6 +86,14 @@ export function TreatmentAreas({ directory = false }: { directory?: boolean } = 
                             </Link>
                           </li>
                         ))}
+                        {area.slug === "substance-use" && (
+                          <li>
+                            <Link to={guideIndex.to}>
+                              <T>{guideIndex.label}</T>
+                              <ArrowUpRightIcon size={18} aria-hidden />
+                            </Link>
+                          </li>
+                        )}
                       </ul>
                     )}
                   </div>

@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { LocaleProvider } from "../app/components/locale";
 import FaqPage from "../app/components/original-pages/faq";
 import { careOverview, careStatus, detox, treatmentAreas, support } from "../app/data/care";
-import { careTopics, topicPath, topicsFor } from "../app/data/care-topics";
+import { careTopics, guideIndex, relatedTopics, substanceGuides, topicPath, topicsFor } from "../app/data/care-topics";
 import { navigationPanels } from "../app/data/navigation";
 import { galleries } from "../app/data/utility-pages";
 import { careMigration } from "../app/data/care-migration";
@@ -111,15 +111,28 @@ export function checkCareContent() {
     ["Substance Use", "Co-Occurring Mental Health & Substance Use"]);
   assert(navigationPanels.treatment.groups.some(group => group.links.some(item => item.to === detox.path)));
   assert.equal(new Set(careTopics.map(topicPath)).size, careTopics.length);
+  assert.equal(new Set(careTopics.map(topic => topic.key)).size, careTopics.length);
+  visit([guideIndex.label, guideIndex.intro, "Browse by substance"]);
+  assert(footerNav[0].links.some(link => link.to === guideIndex.to && link.label === guideIndex.label));
+  assert(pageSeeds.some(page => page.path === guideIndex.to.split("#")[0]));
   for (const area of treatmentAreas) {
     const group = navigationPanels.care.groups.find(group => group.to === "/what-we-treat/" + area.slug);
-    assert.deepEqual(group?.links.map(link => link.to), topicsFor(area.slug).map(topicPath));
+    assert.deepEqual(group?.links.filter(link => !link.guide).map(link => link.to), topicsFor(area.slug).map(topicPath));
+    assert.deepEqual(group?.links.filter(link => link.guide).map(link => link.to),
+      area.slug === "substance-use" ? substanceGuides.map(topicPath) : []);
   }
   for (const topic of careTopics) {
     visit({ menu: topic.menu, title: topic.title, summary: topic.summary, sections: topic.sections });
     const page = pageSeeds.find(seed => seed.path === topicPath(topic));
     assert(page && page.id === "page-topic-" + topic.key && page.body.length === 4);
-    assert(footerNav[0].links.some(link => link.to === page.path && link.label === topic.title));
+    if ("related" in topic) {
+      assert(substanceGuides.some(guide => topicPath(guide) === page.path));
+      const related = relatedTopics(topic);
+      assert(related.every(other => other && other.area === topic.area && other.key !== topic.key));
+      assert.equal(new Set(related.map(topicPath)).size, 2);
+    } else {
+      assert(footerNav[0].links.some(link => link.to === page.path && link.label === topic.title));
+    }
     if (topic.area === "co-occurring-conditions") assert.match(topic.title, /substance use/);
   }
   for (const panel of Object.values(navigationPanels)) {

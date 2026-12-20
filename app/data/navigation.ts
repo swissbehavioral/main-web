@@ -1,11 +1,11 @@
 import { detox, treatmentAreas } from "./care";
-import { topicPath, topicsFor } from "./care-topics";
+import { substanceGuides, topicPath, topicsFor } from "./care-topics";
 import { galleries } from "./utility-pages";
 
 export interface NavigationGroup {
   title: string;
   to?: string;
-  links: { label: string; to: string }[];
+  links: { label: string; to: string; guide?: boolean }[];
 }
 
 /** The same groups power the desktop and mobile menus. A linked heading
@@ -16,7 +16,12 @@ export const navigationPanels: Record<NavigationPanelId, { label: string; groups
     groups: treatmentAreas.map(area => ({
       title: area.title,
       to: "/what-we-treat/" + area.slug,
-      links: topicsFor(area.slug).map(topic => ({ label: topic.menu, to: topicPath(topic) })),
+      links: [
+        ...topicsFor(area.slug).map(topic => ({ label: topic.menu, to: topicPath(topic) })),
+        ...(area.slug === "substance-use"
+          ? substanceGuides.map(topic => ({ label: topic.menu, to: topicPath(topic), guide: true }))
+          : []),
+      ],
     })),
   },
   treatment: {

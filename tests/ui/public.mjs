@@ -137,11 +137,16 @@ try {
     assert.equal(first.getAttribute("aria-expanded"), "true");
     const panel = one(".navigation-dropdown");
     assert.deepEqual(all(".menu-column", panel).map(col => all("a", one("ul", col)).length), [2, 3]);
+    const guides = [
+      "benzodiazepines", "cannabis", "cocaine", "fentanyl", "heroin",
+      "methamphetamine", "opioids", "prescription-drugs", "prescription-stimulants", "multiple-substances",
+    ].map(slug => "/what-we-treat/" + slug);
     const pages = all("a", panel).map(link => link.pathname);
     assert.deepEqual(pages, [
       "/what-we-treat/substance-use",
       "/what-we-treat/alcohol-treatment",
       "/what-we-treat/drug-treatment",
+      ...guides,
       "/what-we-treat/co-occurring-conditions",
       "/what-we-treat/anxiety-and-substance-use",
       "/what-we-treat/depression-and-substance-use",
@@ -149,6 +154,15 @@ try {
     ]);
     assert.deepEqual(all(".menu-columns a", one(".mobile-nav-list details")).map(a => a.pathname), pages);
     assert.equal(new Set(pages).size, pages.length);
+    const bySubstance = one(".guide-disclosure", menu);
+    assert(!bySubstance.open);
+    await click(one("summary", bySubstance));
+    assert(bySubstance.open);
+    assert.deepEqual(all("a", bySubstance).map(a => a.pathname), guides);
+    assert.equal(one("summary", bySubstance).textContent.trim(),
+      lang === "es" ? "Explorar por sustancia" : "Browse by substance");
+    await click(one("summary", bySubstance));
+    assert(!bySubstance.open);
     if (lang === "es") assert(all("a", panel).every((a) => a.search.includes("lang=es")));
     // Crossing an adjacent trigger en route to the right-hand column must
     // keep the intended menu open. Pausing on the trigger should switch it.

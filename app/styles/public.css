@@ -1710,6 +1710,36 @@ p + .read-note,
 .public-body #main-content.care-topic .care-availability {
   margin: 0 0 calc(.7 * var(--section-space));
 }
+.substance-index {
+  padding-top: var(--row);
+  border-top: 2px solid var(--accent);
+}
+.care-topic .substance-index {
+  margin-bottom: calc(.7 * var(--section-space));
+}
+.substance-index p {
+  margin-top: .75rem;
+  max-width: 63ch;
+}
+.substance-index ul {
+  margin-top: 1.4rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0 2rem;
+}
+.substance-index li {
+  border-top: 1px solid var(--divider);
+}
+.substance-index .read-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  height: 100%;
+  padding: .8rem .2rem .8rem 0;
+  font-weight: 500;
+}
 .topic-guide .care-guide-subtitle {
   margin-top: 1.5rem;
 }
