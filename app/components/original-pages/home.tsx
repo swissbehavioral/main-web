@@ -10,6 +10,7 @@ import { AboutSection } from "../about-section";
 import { AdmissionsSteps } from "../admissions-steps";
 import { ApproachSection } from "../approach-section";
 import { ContactSection } from "../contact-section";
+import { HomeCookieSlot } from "../cookie-consent";
 import { FamiliesSection } from "../families-section";
 import { Hero } from "../hero";
 import { Answers, SectionIntro, TextLink } from "../public-reading";
@@ -63,6 +64,7 @@ export default function Home() {
   return (
     <main id="main-content">
       <Hero />
+      <HomeCookieSlot />
       <TreatmentAreas />
       <AdmissionsSteps />
       <ProgramsSection />

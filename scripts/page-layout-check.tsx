@@ -58,11 +58,19 @@ function checkPhotoPlacements() {
     }
   }
   assert(home.indexOf('id="admissions"') < home.indexOf('id="programs"'));
-  const hero = home.match(/<div class="opening-photos"[\s\S]+?<\/div>/)?.[0];
-  assert(hero && hero.includes(photos.circle.src));
-  assert.equal(hero.match(/<img /g)?.length, 3);
-  assert.equal(hero.match(/fetchPriority="high"/g)?.length, 1);
-  assert(photos.circle.srcSet && hero.includes(photos.circle.srcSet));
+  const hero = home.match(/<section class="opening"[\s\S]+?<\/section>/)?.[0];
+  assert(hero && hero.includes('id="hero-heading"'));
+  const film = hero.match(/<video\b[^>]*>/g);
+  assert(film && film.length === 1, "One film belongs beside the homepage heading");
+  assert.match(film[0], /poster="\/videos\/sbh-welcome\.webp"/);
+  assert.match(film[0], /preload="none"/);
+  assert.match(film[0], /\bmuted=""/);
+  assert.match(film[0], /\bplaysInline=""/i);
+  assert.doesNotMatch(hero, /<source\b|\ssrc="[^"]*\.mp4|<img\b/);
+  assert(!!home.match(/<link [^>]*as="image"[^>]*sbh-welcome\.webp/));
+  assert(hero.includes("Play with sound") && hero.includes('href="/verify-insurance"'));
+  assert(hero.indexOf("opening-summary") < hero.indexOf("<video") && hero.indexOf("<video") < hero.indexOf("opening-actions"));
+  assert(!admissions.includes("sbh-welcome"), "The homepage film should not load on service pages");
   assert(home.includes(photos.family.src));
   const contact = page("contact");
   assert(contact.includes(photos.path.src) && contact.includes(photos.entrance.src));

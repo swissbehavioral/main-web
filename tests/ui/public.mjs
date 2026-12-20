@@ -154,6 +154,61 @@ try {
   const en = await language("en");
   root = createRoot(el);
   const render = async (entry, data, node) => act(async () => root.render(route(entry, data, node)));
+  const { FounderFilm } = await component("founder-film");
+  const media = w.HTMLMediaElement.prototype;
+  const originals = { play: media.play, pause: media.pause, match: w.matchMedia };
+  const calls = [];
+  let idle;
+  try {
+    w.requestIdleCallback = (fn) => { idle = fn; return 1; };
+    w.cancelIdleCallback = () => { idle = null; };
+    media.play = async function () {
+      calls.push([this.muted, this.currentTime]);
+      Object.defineProperty(this, "paused", { value: false, configurable: true });
+      this.dispatchEvent(new w.Event("loadstart"));
+      this.dispatchEvent(new w.Event("play"));
+    };
+    media.pause = function () {
+      Object.defineProperty(this, "paused", { value: true, configurable: true });
+      this.dispatchEvent(new w.Event("pause"));
+    };
+    await render("/?lang=es", es, h(FounderFilm));
+    const video = one(".opening-film video");
+    assert.equal(video.getAttribute("src"), null);
+    assert.equal(video.querySelector("track"), null);
+    assert.equal(video.preload, "none");
+    await act(async () => idle());
+    assert.deepEqual(calls, [[true, 0]]);
+    assert.equal(video.getAttribute("src"), "/videos/sbh-welcome.mp4");
+    assert.equal(one("track").srclang, "es");
+    assert.equal(one(".film-listen").textContent, "Ver con sonido");
+    video.currentTime = 19;
+    await click(".film-toggle");
+    document.dispatchEvent(new w.Event("visibilitychange"));
+    assert(video.paused);
+    await click(".film-listen");
+    assert.deepEqual(calls, [[true, 0], [false, 0]]);
+    assert(video.controls && !video.muted);
+    assert.equal(all(".film-listen").length, 0);
+    await act(async () => root.render(null));
+    assert.equal(idle, null);
+    w.matchMedia = (query) => Object.assign(originals.match(query), { matches: true });
+    await render("/", en, h(FounderFilm));
+    await act(async () => idle());
+    assert.equal(one("video").getAttribute("src"), null, "Respect reduced motion");
+    await click(".film-listen");
+    assert.equal(one("video").getAttribute("src"), "/videos/sbh-welcome-640.mp4");
+    assert.equal(one("video").muted, false);
+    assert.equal(calls.length, 3);
+    await act(async () => root.render(null));
+    console.log("PASS: deferred muted film, Spanish track, manual pause, sound restart, reduced motion and small-screen source.");
+  } finally {
+    Object.assign(media, { play: originals.play, pause: originals.pause });
+    w.matchMedia = originals.match;
+    delete w.requestIdleCallback;
+    delete w.cancelIdleCallback;
+  }
+
   await render("/faq?lang=es", es, h(Faq));
   const search = one("input[type=search]");
   const filter = async (value) =>

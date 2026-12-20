@@ -1507,18 +1507,6 @@ p + .read-note,
   gap: 1rem;
   align-items: center;
 }
-.opening-photos {
-  display: grid;
-  gap: clamp(0.36rem, 0.64vw, 0.86rem);
-  align-items: end;
-}
-.opening-photos img {
-  object-fit: cover;
-  display: block;
-  height: auto;
-  width: 100%;
-  aspect-ratio: 16/9;
-}
 .page-opening {
   background: var(--tint);
   padding: clamp(1.6rem, 2.4vw, 3.5rem) 0 clamp(3.2rem, 4.6vw, 6.8rem);
