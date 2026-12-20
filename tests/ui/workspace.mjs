@@ -87,9 +87,11 @@ w.ResizeObserver = global.ResizeObserver = class {
 w.scrollTo = () => {};
 w.HTMLCanvasElement.prototype.getContext = () => null;
 const notifications = [];
+let permissionRequests = 0;
 w.Notification = global.Notification = class {
   static permission = "default";
   static async requestPermission() {
+    permissionRequests++;
     this.permission = "granted";
     return "granted";
   }
@@ -235,12 +237,35 @@ try {
   await until(() => btn("Last 7 days") && !$("dialog"));
   await wait(60);
   const before = router.state.location.search;
+  const alertAction = () => $(".desk-toolbar .desk-notification-action");
+  assert.equal(alertAction().textContent.trim(), "Enable notifications");
+  assert.equal(permissionRequests, 0);
+  await click(alertAction());
+  await until(() => alertAction().textContent.trim() === "Notifications on");
+  assert.equal(permissionRequests, 1);
+  await click(alertAction());
+  await until(() => $("dialog .desk-switch")?.getAttribute("aria-checked") === "true");
+  assert.equal(all(".desk-delivery-options input:checked").length, 3);
+  await click($("dialog .desk-switch"));
+  await click($("dialog button[aria-label=Close]"));
+  Notification.permission = "denied";
+  fire();
+  await until(() => alertAction().textContent.trim() === "Notifications blocked");
+  await click(alertAction());
+  await until(() => exists("Open the site settings"));
+  assert.equal(permissionRequests, 1);
+  await click($("dialog button[aria-label=Close]"));
+  Notification.permission = "granted";
+  fire();
+  await until(() => alertAction().textContent.trim() === "Enable notifications");
   await click($(".desk-bell"));
 
   await until(() => $("dialog .desk-alert-items"));
   await check("drawer");
+  await click($("dialog .desk-notification-action"));
+  await until(() => alertAction().textContent.trim() === "Notifications on");
+  assert.equal(permissionRequests, 1);
   await click("Delivery settings");
-  await click($(".desk-switch"));
   await until(() => $(".desk-switch").getAttribute("aria-checked") === "true");
   await click(all(".desk-delivery-options input")[1]);
   await check("delivery");

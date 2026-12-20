@@ -5,7 +5,7 @@ import { can, roleLabels, type StaffRole } from "../../lib/permissions";
 import type { AdminAlerts } from "../../lib/use-admin-alerts";
 import { Icon, type WorkspaceIcon } from "./icon";
 import { IconButton, Portrait, Sheet } from "./ui";
-import { Notifications } from "./notifications";
+import { NotificationAction, Notifications } from "./notifications";
 
 type Destination = {
   name: string;
@@ -134,7 +134,7 @@ export function workspaceLocation(path: string, search: string, kind?: string) {
   };
 }
 
-type OpenPanel = "account" | "search" | "nav" | "notifications" | null;
+type OpenPanel = "account" | "search" | "nav" | "notifications" | "delivery" | null;
 type NavProps = {
   identity: AdminIdentity;
   alerts: AdminAlerts;
@@ -283,6 +283,14 @@ export function WorkspaceNav({ identity: user, alerts, service, section, panel, 
             <span>Find a workspace</span>
             <kbd>⌘ K</kbd>
           </button>
+          <NotificationAction
+            alerts={alerts}
+            toolbar
+            onSettings={() => {
+              alerts.dismiss();
+              setPanel("delivery");
+            }}
+          />
           <button
             type="button"
             className="desk-bell desk-icon-button"
@@ -338,7 +346,9 @@ export function WorkspaceNav({ identity: user, alerts, service, section, panel, 
           {rail}
         </Sheet>
       )}
-      {panel === "notifications" && <Notifications alerts={alerts} onClose={close} />}
+      {(panel === "notifications" || panel === "delivery") && (
+        <Notifications alerts={alerts} onClose={close} startInSettings={panel === "delivery"} />
+      )}
       {panel === "search" && (
         <Sheet title="Find a workspace" variant="search" onClose={close}>
           <label className="desk-search">

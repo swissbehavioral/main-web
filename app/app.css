@@ -1,10 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans:
-    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-display: "Times New Roman", Times, Georgia, serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-display: "Times New Roman", Times, serif;
 
   /*
    * Brand navy — primary scale, derived from the SBH logo
@@ -1361,7 +1359,7 @@
     animation: navigation-reveal 0.18s ease-out;
   }
   .mobile-nav-eyebrow {
-    color: #318f82;
+    color: var(--sbh-navy);
     font-size: .875rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1430,7 +1428,7 @@
     align-items: center;
     gap: 6px;
     font-size: .875rem;
-    color: #318f82;
+    color: var(--sbh-navy);
     padding-block: 4px;
   }
 }

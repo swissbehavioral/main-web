@@ -11,20 +11,60 @@ const glyphs: Record<AlertKind, WorkspaceIcon> = {
   insurance: "ShieldCheck",
   inquiry: "Tray",
 };
+
+/** Only request browser permission on a direct click. The bell still opens the inbox. */
+export function NotificationAction({
+  alerts: a,
+  onSettings,
+  toolbar = false,
+}: {
+  alerts: AdminAlerts;
+  onSettings: () => void;
+  toolbar?: boolean;
+}) {
+  const blocked = a.permission === "denied";
+  const needsHelp = blocked || (a.support !== null && a.support !== "available");
+  const settings = a.enabled || needsHelp;
+  const label = a.requesting
+    ? "Waiting for permission…"
+    : a.enabled
+      ? "Notifications on"
+      : blocked
+        ? "Notifications blocked"
+        : needsHelp
+          ? "Set up notifications"
+          : "Enable notifications";
+  return (
+    <button
+      type="button"
+      className={"desk-notification-action" + (settings ? " settings" : "")}
+      disabled={a.support === null || a.requesting || a.sessionExpired}
+      aria-haspopup={toolbar && settings ? "dialog" : undefined}
+      title={settings ? "Open notification settings" : "Receive alerts while the dashboard is open"}
+      onClick={async () => {
+        if (settings || !(await a.toggle())) onSettings();
+      }}
+    >
+      {a.enabled && <Icon name="CheckCircle" />}
+      <span aria-live="polite">{label}</span>
+    </button>
+  );
+}
+
 function DeviceSettings({ alerts: a }: { alerts: AdminAlerts }) {
   const supported = a.support === "available",
     blocked = a.permission === "denied";
   let hint =
-    "Only while this workspace is open. Your browser or device can delay alerts in the background.";
+    "Keep the dashboard open in a tab to receive alerts. Your browser may delay them in the background.";
   if (a.support === "insecure")
     hint = "Browser alerts require a secure connection. The inbox and badges are still available here.";
   else if (a.support === "home-screen")
     hint =
-      "Use this inbox on your phone. Browser alerts need a supported Home Screen web app on this device.";
+      "On iPhone or iPad, open this site in Safari, choose Share and Add to Home Screen, then open the saved app to enable notifications.";
   else if (!supported)
     hint = "This browser supports in-app updates only. Check the bell and section badges here.";
   else if (blocked)
-    hint = "Notifications are blocked. Allow them in site settings, then return here to switch them on.";
+    hint = "Open the site settings beside the address bar and allow notifications for this site. Return here to switch them on.";
   return (
     <div className="desk-stack">
       <section className="desk-alert-settings">
@@ -86,11 +126,19 @@ function DeviceSettings({ alerts: a }: { alerts: AdminAlerts }) {
     </div>
   );
 }
-export function Notifications({ alerts: a, onClose }: { alerts: AdminAlerts; onClose: () => void }) {
+export function Notifications({
+  alerts: a,
+  onClose,
+  startInSettings = false,
+}: {
+  alerts: AdminAlerts;
+  onClose: () => void;
+  startInSettings?: boolean;
+}) {
   const [filter, setFilter] = useState("all"),
     [unreadOnly, setUnreadOnly] = useState(false),
     [count, setCount] = useState(25);
-  const [delivery, setDelivery] = useState(false);
+  const [delivery, setDelivery] = useState(startInSettings);
   const visible = a.events.filter(
     (e) => (filter === "all" || e.kind === filter) && (!unreadOnly || e.unread),
   );
@@ -110,6 +158,12 @@ export function Notifications({ alerts: a, onClose }: { alerts: AdminAlerts; onC
           <DeviceSettings alerts={a} />
         ) : (
           <>
+            {!a.sessionExpired && !a.enabled && (
+              <div className="desk-inbox-enable">
+                <NotificationAction alerts={a} onSettings={() => setDelivery(true)} />
+                <p>Get alerts for inquiries, insurance requests and chats while the dashboard is open.</p>
+              </div>
+            )}
             {a.deliveryStatus && (
               <button type="button" className="desk-link" onClick={() => setDelivery(true)}>
                 Check browser delivery <Icon name="CaretRight" />

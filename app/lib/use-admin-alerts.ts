@@ -79,7 +79,7 @@ export function useAdminAlerts(userId: string) {
   const [feed, setFeed] = useState(() => workspaceFeed([], {}));
   const [loaded, setLoaded] = useState(false);
   const [permission, setPermission] = useState<NotificationPermission>("default");
-  const [support, setSupport] = useState<AlertSupport>("in-app");
+  const [support, setSupport] = useState<AlertSupport | null>(null);
   const [enabled, setEnabled] = useState(false),
     [requesting, setRequesting] = useState(false);
   const [problem, setProblem] = useState(false),
@@ -336,6 +336,7 @@ export function useAdminAlerts(userId: string) {
         return;
       }
       setEnabled(!enabled);
+      return true;
     } catch {
       setDeliveryStatus(
         "Permission could not be requested. Check the notification settings for this site.",

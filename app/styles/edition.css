@@ -1,7 +1,4 @@
 /* Practice edition. The familiar split opening and open reading columns. */
-.public-body {
-  --heading: "Fraunces", Georgia, serif;
-}
 .on-home .levels-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.39fr);
@@ -186,7 +183,7 @@
   color: white;
   background: var(--inverse);
   --ink: white;
-  --accent: var(--light);
+  --accent: white;
   --divider: #ffffff48;
 }
 .people-image,
@@ -225,7 +222,11 @@
 }
 .admit-steps summary:is(:hover, :focus-visible),
 .admit-steps details[open] summary {
-  color: var(--accent);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
 }
 .admit-steps summary svg {
   color: var(--accent);
@@ -236,7 +237,7 @@
 }
 .admit-step-index {
   font: 560 var(--public-size)/1.45 var(--copy);
-  color: var(--accent);
+  color: var(--ink);
   letter-spacing: 0;
 }
 .admit-step-detail {
@@ -265,7 +266,7 @@
 /* Use a clean open counter for the numerals at display sizes. */
 .scale-opening h2 span {
   font-family: var(--copy);
-  font-weight: 350;
+  font-weight: 400;
   font-size: 2.24em;
   letter-spacing: -0.075em;
   line-height: 1.06;

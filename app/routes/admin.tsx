@@ -179,7 +179,7 @@ export default function AdminLayout({
           }}
         />
       </main>
-      {alerts.notice && panel !== "notifications" && (
+      {alerts.notice && panel !== "notifications" && panel !== "delivery" && (
         <div role="status" className="desk-pop">
           <button type="button" onClick={openNotifications}>
             <Icon name="Bell" />

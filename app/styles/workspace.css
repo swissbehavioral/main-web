@@ -1,11 +1,4 @@
 /* Only the authenticated workspace uses this stylesheet. Tones share the public logo's blue and teal. */
-@font-face {
-  font-family: Workspace;
-  src: url("/fonts/workspace-dm.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 100 1000;
-  font-display: swap;
-}
 body.admin-body:has(.desk-sheet[open]) {
   overflow: hidden;
 }
@@ -15,12 +8,12 @@ html:has(.desk) {
 }
 .desk,
 .desk-signin {
-  --wb: color-mix(in srgb, #082e6b 87%, #318f82);
-  --wd: color-mix(in srgb, var(--wb) 79%, black);
-  --wi: color-mix(in srgb, var(--wd) 88%, #5da4a2);
-  --wt: color-mix(in srgb, #318f82 72%, black);
-  --wcopy: color-mix(in srgb, var(--wi) 81%, #d3d2d4);
-  --wmuted: color-mix(in srgb, var(--wi) 68%, white);
+  --wb: var(--sbh-navy);
+  --wd: var(--sbh-navy);
+  --wi: var(--sbh-navy);
+  --wt: var(--sbh-teal);
+  --wcopy: var(--sbh-navy);
+  --wmuted: var(--sbh-navy);
   --wline: color-mix(in srgb, var(--wi) 12%, white);
   --wborder: color-mix(in srgb, var(--wi) 28%, white);
   --wmint: color-mix(in srgb, #5ca5a5 37%, white);
@@ -33,12 +26,12 @@ html:has(.desk) {
   --win: clamp(18px, 1.56vw, 31px);
   --wtop: 68px;
   --wr: 11px;
-  --wfont: Workspace, system-ui, sans-serif;
+  --wfont: var(--font-sans);
   --wshadow: 0 1px 3px rgb(8 46 107 / 0.035);
   --wgradient: linear-gradient(170deg, var(--wb), color-mix(in srgb, var(--wb) 85%, black) 63%, var(--wd));
   background: var(--wbase);
   color: var(--wi);
-  font: 415 clamp(14.5px, 1.04vw, 18px)/1.5 var(--wfont);
+  font: 400 clamp(14.5px, 1.04vw, 18px)/1.5 var(--wfont);
   letter-spacing: 0;
   min-height: 100dvh;
 }
@@ -190,14 +183,14 @@ html:has(.desk) {
   border-color: var(--wborder);
 }
 .desk .desk-btn.accent {
-  background: var(--wt);
+  background: var(--wb);
   color: white;
 }
 .desk .desk-link,
 .desk .desk-back {
   font-size: max(0.94em, 13px);
   min-height: 34px;
-  color: var(--wt);
+  color: var(--wi);
 }
 .desk .desk-back {
   margin: -8px 0 7px;
@@ -219,7 +212,7 @@ html:has(.desk) {
   font-weight: 560;
 }
 .desk .desk-tag.positive {
-  color: var(--wt);
+  color: var(--wi);
   background: var(--wice);
 }
 .desk .desk-tag.muted {
@@ -299,7 +292,7 @@ html:has(.desk) {
   padding: 12px 15px;
   border-radius: 8px;
   background: var(--wice);
-  color: var(--wt);
+  color: var(--wi);
   overflow-wrap: anywhere;
   line-height: 1.55;
 }
@@ -359,7 +352,7 @@ html:has(.desk) {
 }
 .desk-nav-group h2 {
   text-transform: uppercase;
-  color: var(--wmint);
+  color: white;
   font-size: 11.5px;
   letter-spacing: 0.116em;
   margin: 0 0 6px 13px;
@@ -376,14 +369,14 @@ html:has(.desk) {
   border-radius: 8px;
   line-height: 1.35;
   text-align: left;
-  color: var(--wsky);
+  color: white;
   font-weight: 505;
   text-decoration: none;
 }
 .desk-nav-item .desk-icon {
   width: 21px;
   height: 21px;
-  color: var(--wice);
+  color: white;
 }
 .desk-nav-item:hover,
 .desk-sheet.navigation .desk-icon-button:hover {
@@ -416,7 +409,7 @@ html:has(.desk) {
 }
 .desk-nav-item[aria-current="page"] b,
 .desk-bell b {
-  background: var(--wt);
+  background: var(--wb);
   color: white;
 }
 .desk-rail-end {
@@ -430,7 +423,7 @@ html:has(.desk) {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--wice);
+  color: white;
   font-size: 13px;
 }
 .desk-service i {
@@ -507,6 +500,68 @@ html:has(.desk) {
   padding: 2px 6px;
   border: 1px solid var(--wline);
 }
+.desk .desk-notification-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--wb);
+  border-radius: 8px;
+  background: var(--wb);
+  color: white;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+.desk .desk-notification-action.settings {
+  background: white;
+  border-color: var(--wborder);
+  color: var(--wb);
+}
+.desk-notification-action .desk-icon {
+  color: var(--wt);
+  width: 18px;
+  height: 18px;
+}
+.desk .desk-notification-action span {
+  overflow-wrap: normal;
+}
+.desk-notification-action:not(:disabled):is(:hover, :focus-visible) {
+  box-shadow: inset 0 -3px var(--wt);
+}
+.desk-inbox-enable {
+  border-bottom: 1px solid var(--wline);
+  padding-bottom: 15px;
+}
+.desk-inbox-enable p {
+  margin-top: 8px;
+}
+@media (max-width: 560px) {
+  .desk-toolbar .desk-crumb {
+    display: none;
+  }
+  .desk-toolbar .desk-tools {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .desk-tools .desk-search-open,
+  .desk-tools .desk-me {
+    flex: none;
+  }
+  .desk .desk-tools .desk-notification-action {
+    padding: 5px 7px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .desk-tools .desk-notification-action .desk-icon {
+    display: none;
+  }
+}
 .desk-bell {
   position: relative;
 }
@@ -531,7 +586,7 @@ html:has(.desk) {
   min-height: 44px;
 }
 .desk-identity:hover strong {
-  color: var(--wt);
+  color: var(--wi);
 }
 .desk-identity > .desk-icon {
   width: 14px;
@@ -604,7 +659,7 @@ html:has(.desk) {
 }
 .desk :is(.desk-personal, .desk-options) :is(a, button):hover {
   background: var(--wice);
-  color: var(--wt);
+  color: var(--wi);
 }
 .desk-options {
   margin-top: 14px;
@@ -760,7 +815,7 @@ html:has(.desk) {
   text-decoration: none;
 }
 .desk-alert-items a:hover strong {
-  color: var(--wt);
+  color: var(--wi);
 }
 .desk-channel {
   align-items: center;
@@ -970,8 +1025,8 @@ html:has(.desk) {
   margin-bottom: -1px;
 }
 .desk .desk-switcher :is(a, button):is([aria-current="page"], [aria-pressed="true"], :hover) {
-  color: var(--wt);
-  border-bottom-color: currentColor;
+  color: var(--wi);
+  border-bottom-color: var(--wt);
 }
 .desk .desk-switcher :is(a, button):is([aria-current="page"], [aria-pressed="true"]) {
   font-weight: 635;
@@ -1045,7 +1100,7 @@ html:has(.desk) {
   margin-top: 18px;
 }
 .desk-role h3 {
-  color: var(--wt);
+  color: var(--wi);
 }
 .desk-role p {
   margin-top: 5px;
@@ -1073,7 +1128,7 @@ html:has(.desk) {
   font-size: max(0.93em, 13px);
 }
 .desk-role dd.is-allowed {
-  color: var(--wt);
+  color: var(--wi);
 }
 .desk-sessions li > span:first-of-type {
   flex: 1;
@@ -1087,6 +1142,8 @@ html:has(.desk) {
     --wgap: 16px;
     --win: 17px;
   }
+}
+@media (max-width: 1280px) {
   .desk-search-open span,
   .desk-search-open kbd {
     display: none;
@@ -1154,6 +1211,10 @@ html:has(.desk) {
   }
   .desk-tools {
     gap: 5px;
+  }
+  .desk .desk-notification-action {
+    min-height: 44px;
+    padding-inline: 10px;
   }
   .desk-search-open {
     width: 44px;
@@ -1236,19 +1297,6 @@ html:has(.desk) {
 }
 
 /* Overview */
-@font-face {
-  font-family: WorkspaceNews;
-  src: url("/fonts/workspace-newsreader.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: WorkspaceNews;
-  src: url("/fonts/workspace-newsreader-italic.woff2") format("woff2");
-  font-style: italic;
-  font-weight: 200 800;
-  font-display: swap;
-}
 .desk-today,
 .desk-today p,
 .desk-summary > :is(a, button) > span,
@@ -1267,13 +1315,11 @@ html:has(.desk) {
   margin: 4px 0 23px;
 }
 .desk-today h1 {
-  font:
-    405 clamp(34px, 2.8vw, 54px)/1.1 WorkspaceNews,
-    Georgia,
-    serif;
+  font: 400 clamp(34px, 2.8vw, 54px)/1.1 var(--font-display);
   letter-spacing: -0.018em;
 }
 .desk-today h1 em {
+  font-style: normal;
   font-weight: 400;
   color: var(--wt);
   padding: 0 0.07em 0 0.04em;
@@ -1805,7 +1851,7 @@ html:has(.desk) {
 }
 .desk-periods button:is(:hover, [aria-pressed="true"]) {
   background: var(--wice);
-  color: var(--wt);
+  color: var(--wi);
 }
 .desk-month {
   margin-top: 10px;
@@ -1869,7 +1915,7 @@ html:has(.desk) {
   text-align: center;
 }
 .desk-month .rdp-today button {
-  color: var(--wt);
+  color: var(--wi);
   font-weight: 660;
   box-shadow: inset 0 0 0 1px var(--wt);
 }
@@ -2222,7 +2268,7 @@ html:has(.desk) {
   white-space: pre-line;
 }
 .desk-facts dd a {
-  color: var(--wt);
+  color: var(--wi);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -2623,7 +2669,7 @@ html:has(.desk) {
   min-width: 21px;
   min-height: 21px;
   padding: 1px 5px;
-  background: var(--wt);
+  background: var(--wb);
   color: white;
   border-radius: 14px;
 }
@@ -2668,7 +2714,7 @@ html:has(.desk) {
   flex-wrap: wrap;
   padding: 2px var(--win);
   background: var(--wice);
-  color: var(--wt);
+  color: var(--wi);
   font-weight: 530;
   font-size: 14px;
 }
@@ -3017,7 +3063,7 @@ html:has(.desk) {
   align-items: center;
   gap: 6px;
   justify-self: end;
-  color: var(--wt);
+  color: var(--wi);
   font-weight: 585;
 }
 .desk-doc-edit .desk-icon {
@@ -3169,7 +3215,7 @@ html:has(.desk) {
   background: var(--wbase);
 }
 .desk-outline nav button[aria-current="true"] {
-  color: var(--wt);
+  color: var(--wi);
   background: var(--wice);
   font-weight: 625;
 }
@@ -3319,7 +3365,7 @@ html:has(.desk) {
   padding-left: 20px;
 }
 .desk .desk-article-preview .editorial-prose a {
-  color: var(--wt);
+  color: var(--wi);
   text-decoration: underline;
 }
 .desk .desk-article-preview .editorial-prose :is(aside, blockquote) {
@@ -3424,22 +3470,20 @@ html:has(.desk) {
 }
 .desk-login > aside h2,
 .desk-login > section h1 {
-  font:
-    405 clamp(39px, 3.84vw, 78px)/1.09 WorkspaceNews,
-    Georgia,
-    serif;
+  font: 400 clamp(39px, 3.84vw, 78px)/1.09 var(--font-display);
   letter-spacing: -0.023em;
   color: white;
 }
 .desk-login > aside h2 em {
-  font-weight: 375;
-  color: var(--wmint);
+  font-style: normal;
+  font-weight: 400;
+  color: white;
 }
 .desk-login > aside p {
   font-size: clamp(16px, 1.16vw, 22px);
   max-width: 38ch;
   margin-top: 22px;
-  color: var(--wice);
+  color: white;
 }
 .desk-login > aside .desk-shore {
   width: calc(100% + 2 * clamp(34px, 5.6vw, 95px));
@@ -3460,7 +3504,7 @@ html:has(.desk) {
   gap: 24px;
 }
 .desk-login > section header small {
-  color: var(--wt);
+  color: var(--wi);
   font-weight: 620;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -3535,10 +3579,7 @@ html:has(.desk) {
   justify-content: center;
   flex-wrap: wrap;
   padding: 10px clamp(12px, 3vw, 48px);
-  font:
-    450 15px/1.4 Workspace,
-    system-ui,
-    sans-serif;
+  font: 400 15px/1.4 var(--font-sans);
   color: white;
   background: #082e6b;
   position: sticky;

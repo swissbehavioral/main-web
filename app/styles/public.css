@@ -1,26 +1,27 @@
 /* Public pages only. The dashboard has its own tokens, typography and navigation. */
 .public-body {
-  --prose-color: color-mix(in srgb, #082e6b 87%, #5da4a2);
-  --ink: #082e6b;
-  --accent: color-mix(in srgb, #318f82 58%, #082e6b);
-  --muted: color-mix(in srgb, #082e6b 70%, #d3d2d4);
+  /* Wordmark navy for reading, teal for large type and graphic accents. */
+  --ink: var(--sbh-navy);
+  --prose-color: var(--sbh-navy);
+  --muted: var(--sbh-navy);
+  --accent: var(--sbh-teal);
   --divider: color-mix(in srgb, #318f82 24%, white);
   --tint: color-mix(in srgb, #5da4a2 8%, white);
   --faint: color-mix(in srgb, #082e6b 3.2%, white);
   --inverse: #082e6b;
-  --light: color-mix(in srgb, #5ca5a5 30%, white);
+  --light: white;
   --white: #fff;
-  --heading: "Fraunces", Georgia, serif;
-  --copy: "Inter", system-ui, sans-serif;
+  --heading: var(--font-display);
+  --copy: var(--font-sans);
   --public-size: clamp(1rem, 0.88rem + 0.19vw, 1.23rem);
   --caption-size: clamp(0.875rem, 0.81rem + 0.13vw, 1.04rem);
   --intro: clamp(1.06rem, 0.91rem + 0.32vw, 1.39rem);
   --display: clamp(2.75rem, 4.75vw, 6.15rem);
   --h2: clamp(2.08rem, 3.08vw, 4.05rem);
   --h3: clamp(1.48rem, 1.85vw, 2.7rem);
-  --title-weight: 391;
-  --body-leading: 1.66;
-  --title-leading: 1.115;
+  --title-weight: 400;
+  --body-leading: 1.65;
+  --title-leading: 1.08;
   --edge: clamp(1.18rem, 5.55vw, 8.6rem);
   --measure: 92rem;
   --section-space: clamp(4.5rem, 6.1vw, 8.1rem);
@@ -33,7 +34,7 @@
 .public-body #main-content {
   font: 400 var(--public-size)/var(--body-leading) var(--copy);
   color: var(--prose-color);
-  letter-spacing: -0.013em;
+  letter-spacing: normal;
 }
 .public-body #main-content :where(section, header, article, nav, div, li, aside, button, a, dd, dt) {
   min-width: 0;
@@ -44,18 +45,18 @@
 .public-body #main-content :where(h1, h2, h3, h4) {
   font: var(--title-weight) var(--h3)/var(--title-leading) var(--heading);
   color: var(--ink);
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .public-body #main-content :where(h1) {
   font-size: var(--display);
-  line-height: 1.055;
-  letter-spacing: -0.048em;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
 }
 .public-body #main-content :where(h2) {
   font-size: var(--h2);
-  letter-spacing: -0.041em;
+  letter-spacing: -0.03em;
 }
 .public-body #main-content p {
   text-wrap: pretty;
@@ -107,8 +108,9 @@
 }
 .public-body #main-content [data-button-variant]:is(:hover, :focus-visible) {
   color: white;
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--inverse);
+  border-color: var(--inverse);
+  box-shadow: inset 0 -3px var(--accent);
 }
 .public-body #main-content .read-label {
   font: 570 var(--caption-size)/1.45 var(--copy);
@@ -116,11 +118,12 @@
   align-items: center;
   gap: 0.78rem;
   letter-spacing: 0.055em;
-  color: var(--accent);
+  color: var(--ink);
   margin: 0 0 1.12rem;
   text-transform: uppercase;
 }
 .read-label:before {
+  color: var(--accent);
   content: "";
   display: inline-block;
   width: 2.25em;
@@ -145,7 +148,7 @@
   justify-content: flex-start;
   gap: 0.66em;
   min-height: 44px;
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 560;
   font-size: max(0.95em, 1rem);
   line-height: 1.38;
@@ -154,6 +157,7 @@
 .read-all svg,
 .place-links svg,
 .contact-routes a > svg:last-child {
+  color: var(--accent);
   flex: none;
   transition: transform 0.22s var(--fast);
 }
@@ -255,7 +259,7 @@ p + .read-note,
 }
 .read-answers summary:is(:hover, :focus-visible),
 .read-answers details[open] summary {
-  color: var(--accent);
+  color: var(--ink);
 }
 .read-answers details p {
   padding-bottom: 1.55em;
@@ -290,7 +294,7 @@ p + .read-note,
 .public-body #main-content .care-availability a {
   display: inline-flex;
   min-height: 40px;
-  color: var(--accent);
+  color: var(--ink);
   align-items: center;
   gap: 0.4em;
 }
@@ -381,7 +385,7 @@ p + .read-note,
 }
 :is(.level-filters, .place-picker) button:is(:hover, [aria-pressed="true"], :focus-visible),
 .week-bar nav :is(a, span):is(:hover, [aria-current], :focus-visible) {
-  color: var(--accent);
+  color: var(--ink);
 }
 :is(.level-filters, .place-picker) button:is(:hover, [aria-pressed="true"], :focus-visible):after,
 .week-bar nav :is(a, span):is(:hover, [aria-current], :focus-visible):after {
@@ -412,7 +416,7 @@ p + .read-note,
 }
 .course-code {
   font-size: 1em;
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 610;
   letter-spacing: 0.01em;
 }
@@ -420,7 +424,7 @@ p + .read-note,
   transition: color 0.25s;
 }
 .course:is(:hover, :focus-within) .course-name a {
-  color: var(--accent);
+  color: var(--ink);
 }
 .course:is(:hover, :focus-within) .course-action svg {
   transform: translateX(4px);
@@ -438,7 +442,7 @@ p + .read-note,
   justify-content: flex-start;
   min-height: 44px;
   padding: 0;
-  color: var(--accent);
+  color: var(--ink);
 }
 .course-fit summary {
   margin-top: 0.4em;
@@ -513,7 +517,7 @@ p + .read-note,
   min-height: 44px;
   font-size: max(var(--caption-size), 0.935em);
   font-weight: 540;
-  color: var(--accent);
+  color: var(--ink);
 }
 .level-links svg {
   transform: rotate(90deg);
@@ -591,7 +595,7 @@ p + .read-note,
 #week-comparison th {
   font-size: var(--public-size);
   font-weight: 570;
-  color: var(--accent);
+  color: var(--ink);
   text-align: left;
 }
 .week-terms dd {
@@ -669,7 +673,7 @@ p + .read-note,
   margin-right: 0.75em;
 }
 .method-index a {
-  color: var(--accent);
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 0.25em;
   text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
@@ -790,7 +794,7 @@ p + .read-note,
   #week-comparison td span {
     display: block;
     font-size: var(--caption-size);
-    color: var(--accent);
+    color: var(--ink);
     font-weight: 550;
     margin: 0.75em 0 0.2em;
   }
@@ -875,7 +879,7 @@ p + .read-note,
     opacity 0.16s ease;
 }
 .method-nav button:is(:hover, :focus-visible, [aria-selected="true"]) {
-  color: var(--accent);
+  color: var(--ink);
 }
 .method-nav button[aria-selected="true"] {
   font-weight: 615;
@@ -1109,7 +1113,7 @@ p + .read-note,
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    color: var(--accent);
+    color: var(--ink);
     padding: 0.3em 0 1em;
     font-weight: 540;
   }
@@ -1229,7 +1233,7 @@ p + .read-note,
   flex: none;
 }
 .place-image button:hover {
-  color: var(--accent);
+  color: var(--ink);
 }
 .place-story h3 + p {
   margin-top: 1em;
@@ -1339,7 +1343,7 @@ p + .read-note,
 .continuity li span {
   font-weight: 565;
   font-size: var(--caption-size);
-  color: var(--continuum-color);
+  color: var(--ink);
 }
 .continuity li h3 {
   margin: 0.36em 0 0.78em;
@@ -1466,7 +1470,7 @@ p + .read-note,
 .page-opening em {
   font-weight: inherit;
   color: var(--accent);
-  font-style: italic;
+  font-style: normal;
 }
 .opening-summary {
   font-size: var(--intro);
@@ -1581,7 +1585,8 @@ p + .read-note,
   visibility: visible;
 }
 .public-body button.support-launcher:is(:hover, :focus-visible) {
-  background: var(--accent);
+  background: var(--inverse);
+  box-shadow: inset 0 -3px var(--accent);
 }
 @media (max-width: 940px) {
   .page-opening .site-container > div {
@@ -1757,7 +1762,7 @@ p + .read-note,
   min-height: 44px;
   padding: 0.52em 0;
   line-height: 1.4;
-  color: var(--accent);
+  color: var(--ink);
   font-size: max(0.96em, 1rem);
 }
 .topic-guide a:is(:hover, :focus-visible) {
@@ -1803,7 +1808,7 @@ p + .read-note,
 .question-sample .read-note a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  color: var(--accent);
+  color: var(--ink);
 }
 @media (max-width: 960px) {
   .care-paths-content,
@@ -1901,13 +1906,14 @@ p + .read-note,
 }
 .scale-opening h2 span {
   display: block;
-  letter-spacing: -0.078em;
+  letter-spacing: -0.04em;
   color: var(--accent);
   font-size: 2.6em;
-  font-weight: 335;
+  font-weight: 400;
   line-height: 1;
 }
 .scale-opening h2 em {
+  font-style: normal;
   font-weight: inherit;
 }
 .scale-opening blockquote {
@@ -1974,7 +1980,7 @@ p + .read-note,
   line-height: 1.45;
 }
 .people-caption .people-role {
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 570;
   font-size: max(0.92em, var(--caption-size));
 }
@@ -2028,7 +2034,7 @@ p + .read-note,
 }
 .portrait-credentials {
   margin-top: 0.65em;
-  color: var(--accent);
+  color: var(--ink);
   font-size: var(--intro);
 }
 .public-body #main-content .portrait-biography h2 {
@@ -2078,7 +2084,7 @@ p + .read-note,
     font-size: max(0.92rem, 2.65vw);
   }
   .practice-facts dd {
-    font-size: clamp(1.28rem, 4.15vw, 1.94rem);
+    font-size: clamp(1.5rem, 4.15vw, 1.94rem);
   }
   .public-body #main-content .scale-opening h2 {
     font-size: clamp(2.26rem, 8vw, 3.2rem);
@@ -2175,7 +2181,7 @@ p + .read-note,
   font-size: max(0.94em, var(--caption-size));
   line-height: 1.43;
   font-weight: 510;
-  color: var(--accent);
+  color: var(--ink);
 }
 .admit-number strong {
   display: block;
@@ -2303,7 +2309,7 @@ p + .read-note,
   text-underline-offset: 0.27em;
 }
 .public-body .switch-language:is(:hover, :focus-visible) span {
-  color: var(--accent);
+  color: var(--ink);
   text-decoration-color: currentColor;
 }
 .public-body .floating-header .mobile-menu-language {
@@ -2348,7 +2354,7 @@ p + .read-note,
   display: flex;
   align-items: center;
   gap: 0.63em;
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 600;
   margin-top: 0.86em;
 }
@@ -2465,7 +2471,7 @@ p + .read-note,
 }
 .direct-label {
   display: block;
-  color: var(--accent);
+  color: var(--ink);
   font-size: max(0.92em, var(--caption-size));
   font-weight: 570;
 }
@@ -2482,7 +2488,7 @@ p + .read-note,
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
-  color: var(--accent);
+  color: var(--ink);
   font-size: max(0.91em, var(--caption-size));
   margin-top: 0.38em;
 }
@@ -2554,7 +2560,7 @@ p + .read-note,
   min-height: 44px;
   font-weight: 540;
   padding: 0.6em 0;
-  color: var(--accent);
+  color: var(--ink);
   border-bottom: 1px solid var(--divider);
 }
 .care-footer nav a:hover {
@@ -2576,7 +2582,7 @@ p + .read-note,
   text-align: left;
 }
 .contact-routes button:is(:hover, :focus-visible) strong {
-  color: var(--accent);
+  color: var(--ink);
 }
 .admission-choice .read-link {
   overflow-wrap: anywhere;
@@ -2681,7 +2687,8 @@ p + .read-note,
   font-size: var(--public-size);
 }
 .public-body #main-content .entry-form button[type="submit"]:hover {
-  background: var(--accent);
+  background: var(--inverse);
+  box-shadow: inset 0 -3px var(--accent);
 }
 .public-body #main-content .entry-form [aria-invalid="true"] {
   outline: 2px solid var(--ink);
@@ -2950,7 +2957,7 @@ p + .read-note,
   gap: 1.1em;
 }
 .numbered-answers li > span {
-  font: italic var(--title-weight) var(--h3)/1 var(--heading);
+  font: var(--title-weight) var(--h3)/1 var(--heading);
   letter-spacing: -0.018em;
   color: var(--accent);
 }
@@ -2993,7 +3000,7 @@ p + .read-note,
   font-size: 1.08em;
 }
 .call-notes > label:is(:hover, :has(:checked)) strong {
-  color: var(--accent);
+  color: var(--ink);
 }
 .call-notes input {
   flex: none;
@@ -3247,7 +3254,7 @@ p + .read-note,
 }
 .article-meta strong {
   font-weight: 550;
-  color: var(--accent);
+  color: var(--ink);
 }
 .reading-list .article-meta {
   display: grid;
@@ -3260,7 +3267,7 @@ p + .read-note,
 }
 .reading-list a:is(:hover, :focus-visible),
 .more-articles a:is(:hover, :focus-visible) h3 {
-  color: var(--accent);
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
@@ -3335,7 +3342,7 @@ p + .read-note,
   margin-top: 0;
 }
 .story-text blockquote {
-  font: italic var(--title-weight) var(--h3)/1.45 var(--heading);
+  font: var(--title-weight) max(1.5rem, var(--h3))/1.45 var(--heading);
   color: var(--accent);
   margin: 1.42em 0;
   padding-left: 1.2em;
@@ -3347,7 +3354,7 @@ p + .read-note,
 }
 .public-body #main-content .story-text :target,
 .public-body #main-content .policy-copy :target :is(h2, h3) {
-  color: var(--accent);
+  color: var(--ink);
 }
 .more-articles ul {
   display: grid;
@@ -3676,7 +3683,7 @@ body:has(.photo-viewer[open]) {
   display: flex;
   align-items: center;
   gap: 0.78rem;
-  color: var(--accent);
+  color: var(--ink);
   font-size: var(--caption-size);
   font-weight: 580;
   text-transform: uppercase;
@@ -3722,7 +3729,7 @@ body:has(.photo-viewer[open]) {
   white-space: nowrap;
 }
 .conversation-actions > a:first-child:is(:focus-visible, :hover) strong {
-  color: var(--accent);
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.17em;
@@ -3739,7 +3746,8 @@ body:has(.photo-viewer[open]) {
 }
 .conversation-actions .read-link:is(:hover, :focus-visible) {
   color: white;
-  background: var(--accent);
+  background: var(--inverse);
+  box-shadow: inset 0 -3px var(--accent);
   text-decoration: none;
 }
 .next-conversation a:focus-visible {
@@ -3766,7 +3774,7 @@ body:has(.photo-viewer[open]) {
 }
 .site-footer p,
 .site-footer li a {
-  color: rgb(255 255 255/0.88);
+  color: white;
   text-wrap: pretty;
 }
 .site-footer address {

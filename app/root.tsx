@@ -46,7 +46,6 @@ export const links: Route.LinksFunction = () => [
   // Brand favicon (SBH isotipo on a cream tile)
   { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
   { rel: "apple-touch-icon", href: "/logos/SBH_Isotipo_Color.svg" },
-  { rel: "stylesheet", href: "/fonts/fonts.css" },
 ];
 export function meta({ matches }: Route.MetaArgs) {
   return localizedMeta(

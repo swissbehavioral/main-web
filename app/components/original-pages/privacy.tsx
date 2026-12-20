@@ -36,13 +36,13 @@ export default function PrivacyPage() {
 
       <section id="notice-of-privacy-practices" className="border-t border-navy-900/10 bg-sand">
         <Container className="pt-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-teal-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-navy-900">
             <T>{nppDoc.eyebrow}</T>
           </p>
           <h2 className="mt-4 max-w-3xl font-display text-3xl font-semibold leading-tight text-navy-950 sm:text-4xl">
             <T>{nppDoc.title}</T>
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-navy-900/75">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-navy-900">
             <T>{nppDoc.intro}</T>
           </p>
         </Container>

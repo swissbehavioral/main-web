@@ -14,12 +14,12 @@ export function NoticeBar() {
           <span className="relative inline-flex h-2 w-2 rounded-full bg-teal-400"/>
         </span>
         <p className="text-xs font-medium tracking-wide sm:text-[0.875rem]">
-          <span className="mr-2 font-semibold uppercase tracking-[0.18em] text-teal-300">
+          <span className="mr-2 font-semibold uppercase tracking-[0.18em] text-white">
             <T>{notice.label}</T>
           </span>
           <Link to="/licensing" className="notice-status-link"><span className="notice-status-full"><T>{notice.text}</T></span><span className="notice-status-short"><T>{"Licensing in progress"}</T></span></Link>
-          <span className="mx-2 text-cream/30"><T>{"\u00B7"}</T></span>
-          <a href={`tel:${site.phone.href.replace("tel:", "")}`} className="font-semibold text-cream/90 underline-offset-4 hover:text-teal-300 hover:underline">
+          <span className="mx-2 text-white"><T>{"\u00B7"}</T></span>
+          <a href={`tel:${site.phone.href.replace("tel:", "")}`} className="font-semibold text-white underline-offset-4 hover:underline">
             <T>{site.phone.display}</T>
           </a>
         </p>
