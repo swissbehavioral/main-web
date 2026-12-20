@@ -13,6 +13,12 @@ for (const name of [
   "document",
   "HTMLElement",
   "HTMLInputElement",
+  "HTMLButtonElement",
+  "NodeFilter",
+  "CustomEvent",
+  "DocumentFragment",
+  "SVGElement",
+  "HTMLSelectElement",
   "HTMLDialogElement",
   "Event",
   "EventTarget",
@@ -40,8 +46,9 @@ w.HTMLDialogElement.prototype.close = function () {
   this.open = false;
   this.dispatchEvent(new w.Event("close"));
 };
-globalThis.ResizeObserver = class {
+w.ResizeObserver = globalThis.ResizeObserver = class {
   observe() {}
+  unobserve() {}
   disconnect() {}
 };
 
@@ -242,6 +249,55 @@ try {
     assert(!viewer.open);
   }
   console.log("PASS: both facility galleries open on demand, cycle, and close.");
+
+  const { DateField } = await component("date-field");
+  await render(
+    "/verify-insurance",
+    es,
+    h(DateField, {
+      name: "birthday",
+      label: "Fecha de nacimiento",
+      maxDate: "2026-12-20",
+    }),
+  );
+  const field = one(".date-field-control input");
+  const calendarButton = one(".date-trigger");
+  assert(!field.hasAttribute("aria-controls"));
+  await click(calendarButton);
+  const calendar = one('[role="dialog"]', document);
+  assert.equal(field.getAttribute("aria-controls"), calendar.id);
+  assert.equal(calendarButton.getAttribute("aria-controls"), calendar.id);
+  assert.match(calendar.getAttribute("aria-label"), /^Calendario/);
+  await click(one(".calendar-footer button", calendar));
+  assert.equal(field.value, "2026-12-20");
+  assert(!field.hasAttribute("aria-controls"));
+  await key(field, "ArrowDown");
+  assert(document.getElementById(field.getAttribute("aria-controls")));
+  await click(one(".calendar-footer button:last-child", document));
+  assert(!calendarButton.hasAttribute("aria-controls"));
+
+  const { LiveChat } = await component("live-chat");
+  const network = globalThis.fetch;
+  try {
+    globalThis.fetch = async (url, opts) => {
+      assert.equal(url, "/api/chat");
+      return Response.json(
+        opts?.method === "POST" ? { ok: true } : { initialized: false, messages: [], conversation: null },
+      );
+    };
+    await render("/", en, h(LiveChat));
+    const launch = one(".support-launcher");
+    assert(!launch.hasAttribute("aria-controls"));
+    await click(launch);
+    assert.equal(launch.getAttribute("aria-controls"), one(".support-widget").id);
+    await key(one(".support-widget"), "Escape");
+    assert(!launch.hasAttribute("aria-controls"));
+  } finally {
+    globalThis.fetch = network;
+  }
+  console.log(
+    "PASS: Spanish calendar, keyboard opening, selected date, and conditional chat and calendar links.",
+  );
 
   // Simulate Appwrite's origin policy at the transport layer. The installed
   // SDK receives a real error frame without any attempt to reach Appwrite.

@@ -78,7 +78,7 @@ export function DateField({
               aria-describedby={`${id}-hint`}
               aria-haspopup="dialog"
               aria-expanded={open}
-              aria-controls={`${id}-calendar`}
+              aria-controls={open ? `${id}-calendar` : undefined}
               autoComplete="off"
               onKeyDown={(event) => {
                 if (event.key === "ArrowDown") {
@@ -100,6 +100,7 @@ export function DateField({
                 type="button"
                 variant="ghost"
                 className="date-trigger"
+                aria-controls={open ? `${id}-calendar` : undefined}
                 aria-label={`${t("Choose date")}: ${label}`}
               >
                 <CalendarDays className="size-5" aria-hidden="true" />
@@ -114,7 +115,7 @@ export function DateField({
           collisionPadding={12}
           onOpenAutoFocus={(event) => event.preventDefault()}
           className="sbh-date-popover"
-          aria-label={`${label} calendar`}
+          aria-label={locale === "es" ? `Calendario de ${label}` : `${label} calendar`}
         >
           <p className="calendar-kicker">{label}</p>
           <Calendar
