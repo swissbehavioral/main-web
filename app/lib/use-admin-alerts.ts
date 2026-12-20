@@ -1,74 +1,201 @@
 import { showDesktopNotification } from "./desktop-notification";
 import { coalescedRefresh } from "./coalesced-refresh";
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate, useMatches } from "react-router";
+import { useLocation, useNavigate, useMatches, useNavigation } from "react-router";
 import {
-  shouldShowDesktopAlert,
-  saveDesktopAlertPreference,
-  newWorkspaceArrivals,
+  alertChannels,
+  alertLabels,
+  alertSupport,
   isWorkspaceEventOpen,
-  unreadEvents,
-  updatePendingAlerts,
+  markWorkspaceEventsRead,
+  newWorkspaceArrivals,
+  saveDesktopAlertPreference,
   shouldDeliverWorkspaceAlert,
+  shouldShowDesktopAlert,
+  updatePendingAlerts,
+  workspaceFeed,
   type AlertKind,
+  type AlertSupport,
   type WorkspaceEvent,
   type OpenWorkspaceRecord,
 } from "./admin-alerts";
-const empty = { inquiry: 0, insurance: 0, chat: 0 };
+
+function deviceSupport() {
+  const appleMobile =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return alertSupport({
+    secure: window.isSecureContext,
+    notifications:
+      typeof Notification !== "undefined" && typeof Notification.requestPermission === "function",
+    worker:
+      "serviceWorker" in navigator &&
+      typeof ServiceWorkerRegistration !== "undefined" &&
+      "showNotification" in ServiceWorkerRegistration.prototype,
+    mobile: navigator.maxTouchPoints > 0 && window.matchMedia("(pointer: coarse)").matches,
+    appleMobile,
+    standalone:
+      window.matchMedia("(display-mode: standalone)").matches ||
+      !!(navigator as Navigator & { standalone?: boolean }).standalone,
+  });
+}
+function stored<T>(key: string, fallback: T): T {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function save(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function useAdminAlerts(userId: string) {
   const location = useLocation(),
     navigate = useNavigate(),
     navigateRef = useRef(navigate);
   navigateRef.current = navigate;
-  const visible = useMatches().flatMap(match => {
+  const visible = useMatches().flatMap((match) => {
     const data = match.data as OpenWorkspaceRecord | undefined;
-    return data?.lead || data?.selected ? [{ lead: data.lead ? { id: data.lead.id } : undefined, selected: data.selected ? { $id: data.selected.$id } : undefined, messagesUnavailable: data.messagesUnavailable, messages: data.messages?.map(message => ({ $id: message.$id })) }] : [];
+    return data?.lead || data?.selected
+      ? [
+          {
+            lead: data.lead ? { id: data.lead.id } : undefined,
+            selected: data.selected ? { $id: data.selected.$id } : undefined,
+            messagesUnavailable: data.messagesUnavailable,
+            messages: data.messages?.map((message) => ({ $id: message.$id })),
+          },
+        ]
+      : [];
   });
-  const readable = JSON.stringify(visible);
-  const visibleRefs = useRef<OpenWorkspaceRecord[]>([]);
+  const readable = JSON.stringify(visible),
+    visibleRefs = useRef<OpenWorkspaceRecord[]>([]);
   visibleRefs.current = visible;
-  const [counts, setCounts] = useState(empty),
-    [permission, setPermission] = useState("default"),
-    [enabled, setEnabled] = useState(false),
-    [problem, setProblem] = useState(false),
-    [sessionExpired, setSessionExpired] = useState(false),
-    [deliveryStatus, setDeliveryStatus] = useState(""),
+  const [feed, setFeed] = useState(() => workspaceFeed([], {}));
+  const [loaded, setLoaded] = useState(false);
+  const [permission, setPermission] = useState<NotificationPermission>("default");
+  const [support, setSupport] = useState<AlertSupport>("in-app");
+  const [enabled, setEnabled] = useState(false),
+    [requesting, setRequesting] = useState(false);
+  const [problem, setProblem] = useState(false),
+    [sessionExpired, setSessionExpired] = useState(false);
+  const [deliveryStatus, setDeliveryStatus] = useState(""),
     [notice, setNotice] = useState<WorkspaceEvent | null>(null);
+  const [localOnly, setLocalOnly] = useState(false);
+  const [channels, setChannels] = useState<AlertKind[]>(() => alertChannels(null));
+  const navigation = useNavigation(),
+    submitted = useRef(false);
   const refresh = useRef<() => void>(() => {}),
-    key = `sbh-alerts:${userId}`;
+    mark = useRef<(events: WorkspaceEvent[]) => void>(() => {});
+  const key = `sbh-alerts:${userId}`;
   useEffect(() => {
-    let stopped = false, baseline: Set<string> | null = null;
+    let stopped = false,
+      paused = false,
+      baseline: Set<string> | null = null;
     let lastEvents: WorkspaceEvent[] = [];
-    const startedAt = Date.now();
-    const ready = new Set<AlertKind>();
-    const pending = new Map<string, WorkspaceEvent>();
+    let seen = stored<Record<string, string>>(key + ":seen", {});
+    const startedAt = Date.now(),
+      ready = new Set<AlertKind>(),
+      pending = new Map<string, WorkspaceEvent>();
     const controller = new AbortController();
-    const read = (suffix: string, fallback: any) => {
-      try {
-        return (
-          JSON.parse(localStorage.getItem(key + suffix) || "null") ?? fallback
-        );
-      } catch {
-        return fallback;
-      }
-    };
-    const write = (suffix: string, value: unknown) => {
-      try {
-        localStorage.setItem(key + suffix, JSON.stringify(value));
-      } catch {}
-    };
-    setPermission(
-      "Notification" in window ? Notification.permission : "unsupported",
-    );
-    setEnabled(read(":enabled", false));
-    const inBackground = () => document.hidden || !document.hasFocus();
+    const background = () => document.hidden || !document.hasFocus();
+    const sessionActive = () => !stopped && !paused;
+    const readSeen = () => stored(key + ":seen", seen);
+    const readChannels = () => alertChannels(stored<unknown>(key + ":channels", null));
+    let total = 0;
     const title = () => {
       const base = document.title.replace(/^\(\d+ new\) /, "");
-      const total = Object.values(
-        read(":counts", empty) as typeof empty,
-      ).reduce((a, b) => a + b, 0);
-      document.title =
-        inBackground() && total ? `(${total} new) ${base}` : base;
+      document.title = background() && total ? `(${total} new) ${base}` : base;
+    };
+    const settings = () => {
+      const available = deviceSupport();
+      setSupport(available);
+      const granted = available === "available" ? Notification.permission : "default";
+      setPermission(granted);
+      setEnabled(granted === "granted" && stored(key + ":enabled", false));
+      setChannels(readChannels());
+    };
+    settings();
+    setLocalOnly(false);
+    setDeliveryStatus("");
+    setSessionExpired(false);
+    setNotice(null);
+    setLoaded(false);
+    setFeed(workspaceFeed([], {}));
+    const publish = () => {
+      const next = workspaceFeed(lastEvents, seen);
+      setFeed(next);
+      setNotice((prev) => (prev && next.events.some((e) => e.id === prev.id && e.unread) ? prev : null));
+      const unread = next.events.filter((e) => e.unread);
+      total = unread.length;
+      title();
+      return unread;
+    };
+    const remember = (items: WorkspaceEvent[]) => {
+      seen = markWorkspaceEventsRead(readSeen(), items);
+      const ok = save(key + ":seen", seen);
+      setLocalOnly(!ok);
+    };
+    mark.current = (items) => {
+      if (sessionActive()) {
+        remember(items);
+        publish();
+      }
+    };
+    const expire = () => {
+      if (stopped) return;
+      paused = true;
+      lastEvents = [];
+      pending.clear();
+      publish();
+      setSessionExpired(true);
+      setProblem(false);
+    };
+    const canSend = () =>
+      sessionActive() &&
+      deviceSupport() === "available" &&
+      shouldShowDesktopAlert({
+        enabled: stored(key + ":enabled", false),
+        permission: Notification.permission,
+      });
+    const send = async () => {
+      const delivered = new Set<string>(stored<string[]>(key + ":delivered", []));
+      for (const event of pending.values()) {
+        if (!canSend()) return;
+        if (
+          !readChannels().includes(event.kind) ||
+          delivered.has(event.id) ||
+          !shouldDeliverWorkspaceAlert(event, readSeen(), !background(), visibleRefs.current)
+        ) {
+          pending.delete(event.id);
+          continue;
+        }
+        try {
+          await showDesktopNotification({
+            body: alertLabels[event.kind],
+            tag: event.id,
+            to: event.to,
+            onClick: () => {
+              if (sessionActive()) void navigateRef.current(event.to);
+            },
+          });
+          delivered.add(event.id);
+          save(key + ":delivered", [...delivered].slice(-200));
+          pending.delete(event.id);
+          if (sessionActive()) setDeliveryStatus("");
+        } catch {
+          if (sessionActive())
+            setDeliveryStatus(
+              "The browser couldn’t show an alert. Check device notification settings. In-app updates are still available.",
+            );
+          break;
+        }
+      }
     };
     const update = async () => {
       if (stopped) return;
@@ -78,151 +205,85 @@ export function useAdminAlerts(userId: string) {
           cache: "no-store",
           redirect: "error",
         });
-        if (response.status === 401) {
-          setSessionExpired(true);
-          setProblem(false);
+        if (stopped) return;
+        if ([401, 403].includes(response.status)) {
+          expire();
           return;
         }
         if (!response.ok) throw Error("Unavailable");
-        setSessionExpired(false);
         const payload = await response.json();
         if (stopped) return;
         if (payload.userId !== userId) {
-          setSessionExpired(true);
-          setProblem(false);
+          expire();
           return;
         }
+        paused = false;
+        setSessionExpired(false);
+        setLoaded(true);
         const delayed = new Set<AlertKind>(payload.delayed ?? []);
         setProblem(delayed.size > 0);
         const events = [
           ...(payload.events as WorkspaceEvent[]),
-          ...lastEvents.filter(event => delayed.has(event.kind)),
+          ...lastEvents.filter((e) => delayed.has(e.kind)),
         ];
-        const seen = read(":seen", {}) as Record<string, string>;
-        if (!inBackground()) {
-          let changed = false;
-          for (const event of events)
-            if (
-              visibleRefs.current.some(record => isWorkspaceEventOpen(event, record)) &&
-              Date.parse(event.at) > (Date.parse(seen[event.to] || "") || 0)
-            ) {
-              seen[event.to] = event.at;
-              changed = true;
-            }
-          if (changed)
-            write(
-              ":seen",
-              Object.fromEntries(
-                Object.entries(seen)
-                  .sort((a, b) => Date.parse(b[1]) - Date.parse(a[1]))
-                  .slice(0, 2000),
-              ),
-            );
+        seen = readSeen();
+        if (!background()) {
+          const open = events.filter(
+            (e) =>
+              visibleRefs.current.some((r) => isWorkspaceEventOpen(e, r)) &&
+              Date.parse(e.at) > (Date.parse(seen[e.to] || "") || 0),
+          );
+          if (open.length) remember(open);
         }
         lastEvents = events;
-        const unread = unreadEvents(events, seen),
-          next = { ...empty };
-        unread.forEach((event) => next[event.kind]++);
-        setCounts(next);
-        write(":counts", next);
-        title();
+        const unread = publish();
         const arrivals = newWorkspaceArrivals(events, baseline, ready, startedAt);
-        for (const kind of ["chat", "insurance", "inquiry"] as const) {
+        for (const kind of ["chat", "insurance", "inquiry"] as const)
           if (!delayed.has(kind)) ready.add(kind);
-        }
-        baseline = new Set(events.map(event => event.id));
+        baseline = new Set(events.map((e) => e.id));
         if (arrivals.length) {
           window.dispatchEvent(new Event("sbh-workspace-update"));
-          const unreadIds = new Set(unread.map(event => event.id));
-          const latestUnread = arrivals.filter(event => unreadIds.has(event.id))
-            .sort((a, b) => b.at.localeCompare(a.at))[0];
-          if (latestUnread) setNotice(latestUnread);
+          const ids = new Set(arrivals.map((e) => e.id));
+          const latest = unread.find((e) => ids.has(e.id));
+          if (latest) setNotice(latest);
         }
-
-        const canSend = () => "Notification" in window && shouldShowDesktopAlert({
-          enabled: read(":enabled", false),
-          permission: Notification.permission,
-        });
         if (!canSend()) {
           pending.clear();
           return;
         }
         updatePendingAlerts(pending, arrivals, unread);
         if (!pending.size) return;
-
-        const send = async () => {
-          const delivered = new Set<string>(read(":delivered", []));
-          const labels = {
-            chat: "New chat activity",
-            insurance: "New insurance inquiry",
-            inquiry: "New website inquiry",
-          };
-          for (const event of pending.values()) {
-            if (stopped || !canSend()) return;
-            if (delivered.has(event.id) || !shouldDeliverWorkspaceAlert(event, read(":seen", {}), !inBackground(), visibleRefs.current)) {
-              pending.delete(event.id);
-              continue;
-            }
-            try {
-              await showDesktopNotification({
-                body: labels[event.kind],
-                to: event.to,
-                onClick: () => void navigateRef.current(event.to),
-              });
-              delivered.add(event.id);
-              write(":delivered", [...delivered].slice(-200));
-              pending.delete(event.id);
-              if (!stopped) setDeliveryStatus("");
-            } catch {
-              if (!stopped) setDeliveryStatus("The browser couldn’t show the alert. Check notification settings or use the dashboard badges.");
-              break;
-            }
-          }
-        };
-        // Serialize across staff tabs and keep the batch pending until accepted.
-        if (navigator.locks) {
+        if (navigator.locks)
           await navigator.locks.request(key + ":delivery", { signal: controller.signal }, send);
-        } else {
-          await send();
-        }
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          setProblem(true);
-        }
+        else await send();
+      } catch {
+        if (!controller.signal.aborted) setProblem(true);
       }
     };
     const scheduler = coalescedRefresh(update);
     refresh.current = () => {
       void scheduler.request();
     };
-    void scheduler.request();
-    const timer = setInterval(() => void scheduler.request(), 15000);
+    const timer = setInterval(refresh.current, 15000);
     const change = () => {
-      setPermission("Notification" in window ? Notification.permission : "unsupported");
+      settings();
       title();
-      void scheduler.request();
+      refresh.current();
     };
     const sync = (event: StorageEvent) => {
-      if (event.key?.startsWith(key)) {
-        setEnabled(read(":enabled", false));
-        if (event.key === key + ":seen") {
-          const next = { ...empty };
-          unreadEvents(lastEvents, read(":seen", {})).forEach(
-            (event) => next[event.kind]++,
-          );
-          setCounts(next);
-          write(":counts", next);
-          title();
-        }
+      if (event.key === key + ":enabled" || event.key === key + ":channels" || event.key === null)
+        settings();
+      if (event.key === key + ":seen" || event.key === null) {
+        seen = stored(key + ":seen", {});
+        publish();
       }
     };
-    const expired = () => { setSessionExpired(true); setProblem(false); };
     document.addEventListener("visibilitychange", change);
     window.addEventListener("focus", change);
     window.addEventListener("blur", change);
     window.addEventListener("online", change);
     window.addEventListener("storage", sync);
-    window.addEventListener("sbh-session-expired", expired);
+    window.addEventListener("sbh-session-expired", expire);
     return () => {
       stopped = true;
       scheduler.stop();
@@ -233,52 +294,87 @@ export function useAdminAlerts(userId: string) {
       window.removeEventListener("blur", change);
       window.removeEventListener("online", change);
       window.removeEventListener("storage", sync);
-      window.removeEventListener("sbh-session-expired", expired);
-      document.title = document.title.replace(/^\(\d+ new\) /, "");
+      window.removeEventListener("sbh-session-expired", expire);
+      total = 0;
+      title();
     };
   }, [key]);
   useEffect(() => {
     refresh.current();
-  }, [location.pathname, location.search, readable]);
+  }, [key, location.pathname, location.search, readable]);
+  useEffect(() => {
+    if (navigation.state === "submitting" && navigation.formMethod !== "GET") submitted.current = true;
+    if (navigation.state === "idle" && submitted.current) {
+      submitted.current = false;
+      refresh.current();
+    }
+  }, [navigation.state, navigation.formMethod]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 8000);
+    return () => clearTimeout(timer);
+  }, [notice]);
   async function toggle() {
+    if (requesting || sessionExpired || deviceSupport() !== "available") return;
     setDeliveryStatus("");
-    if (!("Notification" in window)) {
-      setPermission("unsupported");
-      return;
-    }
-    if (enabled) {
-      if (!saveDesktopAlertPreference(key, false)) {
-        setDeliveryStatus("The alert preference couldn’t be saved. Check browser storage settings.");
-        return;
-      }
-      setEnabled(false);
-      return;
-    }
-    let status: NotificationPermission;
+    setRequesting(true);
     try {
-      status = await Notification.requestPermission();
-    } catch {
-      setPermission("unsupported");
-      return;
-    }
-    setPermission(status);
-    if (status === "granted") {
-      if (!saveDesktopAlertPreference(key, true)) {
-        setDeliveryStatus("The alert preference couldn’t be saved. Check browser storage settings.");
+      if (!enabled) {
+        const result =
+          Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+        setPermission(result);
+        if (result !== "granted") {
+          if (result === "default")
+            setDeliveryStatus("Permission was dismissed. In-app notifications remain on.");
+          return;
+        }
+      }
+      if (!saveDesktopAlertPreference(key, !enabled)) {
+        setDeliveryStatus(
+          "This browser blocked access to notification settings. Check site storage permissions.",
+        );
         return;
       }
-      setEnabled(true);
+      setEnabled(!enabled);
+    } catch {
+      setDeliveryStatus(
+        "Permission could not be requested. Check the notification settings for this site.",
+      );
+    } finally {
+      setRequesting(false);
     }
   }
+  function channel(kind: AlertKind) {
+    if (!enabled || sessionExpired || requesting) return;
+    const current = alertChannels(stored<unknown>(key + ":channels", null));
+    const next = current.includes(kind) ? current.filter((k) => k !== kind) : [...current, kind];
+    if (!next.length) {
+      setDeliveryStatus("Leave at least one category on, or turn browser alerts off.");
+      return;
+    }
+    if (save(key + ":channels", next)) {
+      setChannels(next);
+      setDeliveryStatus("");
+    } else setDeliveryStatus("Changes couldn’t be saved. Check site storage permissions.");
+  }
   return {
-    counts,
+    ...feed,
+    loaded,
+    channels,
+    channel,
+    support,
     permission,
+    requesting,
     enabled,
     toggle,
-    deliveryStatus,
     problem,
     sessionExpired,
     notice,
+    localOnly,
+    deliveryStatus,
+    markRead: (items: WorkspaceEvent[]) => mark.current(items),
+    retry: () => refresh.current(),
     dismiss: () => setNotice(null),
   };
 }
+export type AdminAlerts = ReturnType<typeof useAdminAlerts>;

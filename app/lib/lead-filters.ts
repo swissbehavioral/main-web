@@ -29,7 +29,7 @@ export function filterLeads(leads: Lead[], params: URLSearchParams) {
   const from = params.get("from") || "",
     to = params.get("to") || "";
   if (dateRangeError(from, to)) return [];
-  return leads.filter((l) => {
+  const matches=leads.filter((l) => {
     if (params.get("scope") === "leads" && l.kind === "insurance") return false;
     if (status === "all" ? l.status === "deleted" : l.status !== status)
       return false;
@@ -51,10 +51,18 @@ export function filterLeads(leads: Lead[], params: URLSearchParams) {
     }
     return (
       !q ||
-      [l.name, l.email, l.phone, l.insurer, l.message].some((v) =>
+      [l.id, l.name, l.email, l.phone, l.insurer, l.message, l.reason].some((v) =>
         v?.toLowerCase().includes(q),
       )
     );
+  });
+  if(!params.has('order'))return matches;
+  const direction=params.get("order")==="asc"?1:-1;
+  return matches.sort((a,b)=>{
+    const x=Date.parse(a.createdAt),y=Date.parse(b.createdAt);
+    if(!Number.isFinite(x))return Number.isFinite(y)?1:0;
+    if(!Number.isFinite(y))return -1;
+    return (x-y)*direction;
   });
 }
 export function csvCell(value: unknown) {

@@ -1,75 +1,82 @@
-import { useEffect, useRef } from "react";
-import { useAdminAlerts } from "../lib/use-admin-alerts";
-import { adminBackLink } from "../lib/admin-navigation";
-import type { ShouldRevalidateFunctionArgs } from "react-router";
-import { MessageSquare, FileText, ShieldCheck, LayoutDashboard, Users, UserRoundCog } from "lucide-react";
-import { Logo } from "../components/logo";
-import { IconArrowUpRight } from "../components/icons";
+import { useEffect, useRef, useState } from "react";
 import {
-  Form,
   Link,
-  NavLink,
   Outlet,
+  data,
   useLocation,
   useMatches,
-  data,
-  useRevalidator,
   useNavigation,
+  useRevalidator,
+  type ShouldRevalidateFunctionArgs,
 } from "react-router";
-
-import { can, roleLabels } from "../lib/permissions";
+import { useAdminAlerts } from "../lib/use-admin-alerts";
+import { adminBackLink } from "../lib/admin-navigation";
+import { alertLabels } from "../lib/admin-alerts";
+import { Icon } from "../components/workspace/icon";
+import { IconButton, Notice } from "../components/workspace/ui";
+import { WorkspaceNav, workspaceLocation, type WorkspacePanel } from "../components/workspace/navigation";
 import { privateHeaders } from "../lib/security.server";
-import { checkAppwriteHealth } from "../lib/appwrite.server";
+import { checkAppwriteHealth, workspaceSample } from "../lib/appwrite.server";
 import { requireAdmin } from "../lib/auth.server";
 import { leadsProvider } from "../lib/leads.server";
 import type { Route } from "./+types/admin";
+import "../styles/workspace.css";
 
-/**
- * Admin area layout (§3.1). Every child route is guarded here — the loader
- * redirects unauthenticated visitors to the login screen.
- */
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [
-    { title: "Admin Dashboard | Swiss Behavioral Health" },
+    { title: "Admissions workspace | Swiss Behavioral Health" },
     { name: "robots", content: "noindex, nofollow" },
   ];
 }
-
 export function shouldRevalidate({
   currentUrl,
   nextUrl,
   defaultShouldRevalidate,
+  formMethod,
 }: ShouldRevalidateFunctionArgs) {
-  return currentUrl.pathname === nextUrl.pathname &&
-    nextUrl.pathname === "/admin/content" &&
+  if (
+    !formMethod &&
+    currentUrl.pathname === nextUrl.pathname &&
+    currentUrl.pathname === "/admin/content" &&
     currentUrl.search !== nextUrl.search
-    ? false
-    : defaultShouldRevalidate;
+  )
+    return false;
+  return defaultShouldRevalidate;
 }
-
 export async function loader({ request }: Route.LoaderArgs) {
   const identity = await requireAdmin(request);
-  const health = await checkAppwriteHealth();
+  const healthy = leadsProvider === "file" || (await checkAppwriteHealth()).reachable;
   return data(
-    { identity, health, provider: leadsProvider },
+    { identity, healthy, provider: leadsProvider, sample: workspaceSample },
     { headers: privateHeaders },
   );
 }
+export function headers() {
+  return privateHeaders;
+}
 
-export default function AdminLayout({ loaderData }: Route.ComponentProps) {
-  const { identity, health, provider } = loaderData;
+export default function AdminLayout({
+  loaderData: { identity, healthy, provider, sample },
+}: Route.ComponentProps) {
+  const [panel, setPanel] = useState<WorkspacePanel>(null);
   const location = useLocation(),
     path = location.pathname,
     matches = useMatches();
-  const heading = useRef<HTMLHeadingElement>(null);
-  const previousPath = useRef(path);
-  useEffect(() => {
-    if (previousPath.current !== path) heading.current?.focus({ preventScroll: true });
-    previousPath.current = path;
-  }, [path]);
+  const main = useRef<HTMLElement>(null);
   const alerts = useAdminAlerts(identity.id);
   const revalidator = useRevalidator(),
     navigation = useNavigation();
+  const data = matches.at(-1)?.data as
+    { record?: { kind?: string }; lead?: { kind?: string }; doc?: { kind?: string } } | undefined;
+  const kind = data?.record?.kind || data?.lead?.kind || data?.doc?.kind;
+  const section = workspaceLocation(path, location.search, kind);
+  const back = adminBackLink(path, location.search, kind);
+  const previous = useRef(path);
+  useEffect(() => {
+    if (previous.current !== path)
+      (main.current?.querySelector("h1") ?? main.current)?.focus({ preventScroll: true });
+    previous.current = path;
+  }, [path]);
   useEffect(() => {
     const update = () => {
       if (
@@ -90,179 +97,98 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
       document.removeEventListener("visibilitychange", update);
     };
   }, [revalidator, navigation.state, path, alerts.sessionExpired]);
-  const badge = (count: number) =>
-    count > 0 ? (
-      <span className="workspace-unread" aria-label={`${count} unread`}>
-        {count > 99 ? "99+" : count}
-      </span>
-    ) : null;
-  const record = matches
-    .map(
-      (match) =>
-        (match.data as { record?: { kind?: string } } | undefined)?.record,
-    )
-    .find(Boolean);
-  const back = adminBackLink(
-    path,
-    location.search,
-    record?.kind ||
-      matches
-        .map(
-          (match) =>
-            (match.data as { lead?: { kind?: string } } | undefined)?.lead
-              ?.kind,
-        )
-        .find(Boolean),
-  );
-  const contentWorkspace = path.startsWith("/admin/content");
-  const home = /^\/admin\/?$/.test(path);
-  const title = home ? "Dashboard home" : path.startsWith("/admin/chat")
-    ? "Conversations"
-    : path.startsWith("/admin/staff")
-      ? "Staff & access"
-      : contentWorkspace
-        ? "Pages & blog"
-        : path.startsWith("/admin/insurance")
-          ? "Insurance inquiries"
-          : "Leads & inquiries";
+  const showBack = !!back && section.child && path !== "/admin/staff" && path !== "/admin/chat";
+  const chat = path === "/admin/chat";
+  const preview = /^\/admin\/content\/[^/]+\/preview\/?$/.test(path);
+  const openNotifications = () => {
+    alerts.dismiss();
+    setPanel("notifications");
+  };
+  // Give private drafts the same viewport and typography as a public page.
+  if (preview) return <Outlet />;
   return (
-    <div className="admin-workspace">
-      <aside className="admin-sidebar">
-        <Link to="/admin" aria-label="Admissions workspace home">
-          <Logo variant="footer" />
-        </Link>
-        <p className="sidebar-label">Admissions workspace</p>
-        <nav aria-label="Admin sections">
-          <NavLink to="/admin" end className="sidebar-nav">
-            <LayoutDashboard aria-hidden="true" /> Home
-          </NavLink>
-          <NavLink to="/admin/leads" className="sidebar-nav">
-            <Users aria-hidden="true" />
-            Leads & inquiries{badge(alerts.counts.inquiry)}
-          </NavLink>
-          <NavLink to="/admin/insurance" className="sidebar-nav">
-            <ShieldCheck aria-hidden="true" />
-            Insurance inquiries{badge(alerts.counts.insurance)}
-          </NavLink>
-          <NavLink to="/admin/chat" className="sidebar-nav">
-            <MessageSquare aria-hidden="true" /> Live chat{" "}
-            {badge(alerts.counts.chat)}
-          </NavLink>
-          {can(identity.role, "content") && (
-            <NavLink to="/admin/content" className="sidebar-nav">
-              <FileText aria-hidden="true" /> Pages & blog
-            </NavLink>
-          )}
-          {can(identity.role, "staff") && (
-            <NavLink to="/admin/staff" className="sidebar-nav">
-              <UserRoundCog aria-hidden="true" /> Staff & access
-            </NavLink>
-          )}
-        </nav>
-        <p className="sidebar-scroll-hint" aria-hidden="true">Swipe to see all sections ↔</p>
-        <div className="workspace-alert-settings">
-          <button type="button" disabled={alerts.permission === "unsupported"} aria-describedby="desktop-alert-help" onClick={() => void alerts.toggle()}>
-            {alerts.enabled
-              ? "Disable desktop alerts"
-              : "Enable desktop alerts"}
-          </button>
-          <small id="desktop-alert-help">
-            {alerts.enabled
-              ? alerts.permission === "granted" ? "Alerts are on while this workspace is open." : "Alerts require browser permission."
-              : alerts.permission === "unsupported" ? "Desktop alerts are unavailable in this browser." : alerts.permission === "denied" ? "Allow notifications in your browser’s site settings to enable alerts." : "Get desktop alerts for new chats and inquiries while the dashboard is open."}
-          </small>
-        </div>
-      </aside>
-      <main id="main-content" className="admin-main">
-        <header className="admin-topbar">
-          <p>
-            Swiss Behavioral Health <span>/</span> Admissions
-          </p>
-          <span
-            className={`connection-badge ${provider === "appwrite" && !health.reachable ? "connection-warning" : ""}`}
-            title={
-              provider === "appwrite" ? (health.reachable ? "Services available" : "Services unavailable") : "Local workspace"
-            }
-          >
-            <i />
-            {provider === "appwrite"
-              ? health.reachable
+    <div className="desk">
+      <WorkspaceNav
+        identity={identity}
+        alerts={alerts}
+        service={
+          sample
+            ? "Local sample data"
+            : provider === "file"
+              ? "Local workspace"
+              : healthy
                 ? "Connected"
                 : "Connection issue"
-              : "Workspace"}
-          </span>
-          <details className="workspace-profile"><summary><span className="workspace-profile-avatar" aria-hidden="true">{(identity.name||roleLabels[identity.role]).slice(0,1).toUpperCase()}</span><span><strong>{identity.name||roleLabels[identity.role]}</strong><small>{roleLabels[identity.role]}</small></span><span aria-hidden="true">⌄</span></summary><div><p>Signed in as {identity.name||roleLabels[identity.role]}</p><Form method="post" action="/admin/logout"><button type="submit" aria-label="Sign out">Sign out</button></Form></div></details>
-        </header>
-        <div
-          className={`admin-content ${["/admin/leads", "/admin/insurance"].includes(path) ? "lead-directory-page" : ""} ${path.startsWith("/admin/chat")?"chat-workspace-page":""}`}
-        >
-          {back ? (
-            <Link className="admin-context-back" to={back.to}>
-              <span aria-hidden="true">←</span>
-              {back.label}
+        }
+        section={section}
+        panel={panel}
+        setPanel={setPanel}
+      />
+      <main
+        id="main-content"
+        ref={main}
+        tabIndex={-1}
+        className={"desk-content" + (chat ? " desk-content-chat" : "")}
+      >
+        {showBack && (
+          <Link className="desk-back" to={back.to}>
+            <Icon name="ArrowLeft" />
+            {back.label}
+          </Link>
+        )}
+        {!path.startsWith("/admin/content/") &&
+          ![
+            "/admin",
+            "/admin/",
+            "/admin/leads",
+            "/admin/insurance",
+            "/admin/staff",
+            "/admin/content",
+          ].includes(path) && (
+            <div className={"desk-head" + (chat ? " desk-visually-hidden" : "")}>
+              <h1 tabIndex={-1}>{section.title}</h1>
+            </div>
+          )}
+        {!healthy && (
+          <Notice error>The service is temporarily unavailable. Please try again shortly.</Notice>
+        )}
+        {alerts.sessionExpired ? (
+          <Notice error>
+            Your session has ended or changed. Copy unsaved changes, then{" "}
+            <Link to={"/admin/login?redirectTo=" + encodeURIComponent(path + location.search)}>
+              sign in again
             </Link>
-          ) : null}
-          <div className="admin-page-heading">
-            <div>
-              <p className="workspace-kicker">{contentWorkspace ? "Website content" : "Admissions"}</p>
-              <h1 ref={heading} tabIndex={-1}>{title}</h1>
-              {home && <p>Review admissions activity and open the queue that needs attention.</p>}
-            </div>
-            {path === "/admin/insurance" && <Link
-              to={
-                path.startsWith("/admin/insurance")
-                  ? "/verify-insurance"
-                  : "/contact"
-              }
-              className="admin-secondary-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Inquiry form (new tab) <IconArrowUpRight className="h-4 w-4" />
-            </Link>}
-          </div>
-          {!health.reachable && provider === "appwrite" ? (
-            <p
-              role="status"
-              className="mb-6 rounded-md border border-navy-200 bg-navy-50 p-4 text-sm text-navy-900"
-            >
-              The service is temporarily unavailable. Please try again shortly.
-            </p>
-          ) : null}
-          {(alerts.permission === "denied" || alerts.permission === "unsupported") && (
-            <p role="status" className="workspace-alert-issue">
-              {alerts.permission === "denied" ? "Desktop alerts are blocked in this browser’s site settings." : "Desktop alerts are unavailable in this browser. Tab and section badges remain available."}
-            </p>
-          )}
-          {alerts.deliveryStatus && <p role="status" className="workspace-alert-issue">{alerts.deliveryStatus}</p>}
-          {alerts.sessionExpired && <p role="alert" className="workspace-alert-issue">Your session has ended or changed, so alerts have stopped. Copy any unsaved changes, then <Link to={`/admin/login?redirectTo=${encodeURIComponent(location.pathname + location.search)}`}>sign in again</Link>.</p>}
-          {alerts.problem && <p role="status" className="workspace-alert-issue">Notification updates are delayed. Counts may be out of date; retrying automatically.</p>}
-          {alerts.notice && (
-            <div className="workspace-alert-toast" role="status">
-              <Link to={alerts.notice.to} onClick={alerts.dismiss}>
-                {alerts.notice.kind === "chat"
-                  ? "New chat activity"
-                  : alerts.notice.kind === "insurance"
-                    ? "New insurance inquiry"
-                    : "New website inquiry"}{" "}
-                — Open →
-              </Link>
-              <button
-                type="button"
-                onClick={alerts.dismiss}
-                aria-label="Dismiss notification"
-              >
-                ×
+            .
+          </Notice>
+        ) : (
+          alerts.problem && (
+            <Notice error>
+              Notification updates are delayed.{" "}
+              <button className="desk-link" onClick={alerts.retry}>
+                Retry
               </button>
-            </div>
-          )}
-          <Outlet context={{ sessionExpired: alerts.sessionExpired }} />
-        </div>
+            </Notice>
+          )
+        )}
+        <Outlet
+          context={{
+            sessionExpired: alerts.sessionExpired,
+            openNotifications,
+            alertEvents: alerts.events,
+            alertsReady: alerts.loaded && !alerts.problem,
+          }}
+        />
       </main>
+      {alerts.notice && panel !== "notifications" && (
+        <div role="status" className="desk-pop">
+          <button type="button" onClick={openNotifications}>
+            <Icon name="Bell" />
+            {alertLabels[alerts.notice.kind]}
+            <Icon name="CaretRight" />
+          </button>
+          <IconButton label="Dismiss notification" icon="X" onClick={alerts.dismiss} />
+        </div>
+      )}
     </div>
   );
-}
-
-export function headers() {
-  return privateHeaders;
 }

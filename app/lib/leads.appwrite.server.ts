@@ -153,7 +153,7 @@ export async function createLead(input: LeadInput): Promise<Lead> {
  * Newest-first list. Documents are ordered in application code so the provider
  * does not depend on a custom index for correct ordering.
  */
-export async function listLeads(): Promise<Lead[]> {
+export async function listLeads(options?: { signalsOnly?: boolean }): Promise<Lead[]> {
   const all: Lead[] = [];
   let cursor: string | undefined;
   for (;;) {
@@ -162,6 +162,7 @@ export async function listLeads(): Promise<Lead[]> {
       appwriteConfig.leadsCollectionId,
       [
         Query.limit(100),
+        ...(options?.signalsOnly ? [Query.equal("status", ["new"]), Query.select(["$id","$createdAt","kind","status","assignedTo"])] : []),
         Query.orderDesc("$createdAt"),
         ...(cursor ? [Query.cursorAfter(cursor)] : []),
       ],

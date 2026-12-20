@@ -1,0 +1,7 @@
+{
+  "name":"sbh-local-ui-tests",
+  "private":true,
+  "type":"module",
+  "description":"Optional isolated interaction and accessibility checks. No production dependencies.",
+  "devDependencies":{"jsdom":"31.3.0","@testing-library/dom":"10.4.2","axe-core":"4.14.1"}
+}

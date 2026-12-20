@@ -1,0 +1,7 @@
+Solar icons by 480 Design
+https://www.figma.com/community/file/1166831539721848736
+Distributed with @iconify-json/solar 1.2.18
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Selected Bold and Bold Duotone icons were renamed and packaged as local SVG symbols. Colors inherit from the interface. No endorsement is implied.

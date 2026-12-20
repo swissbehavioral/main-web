@@ -119,3 +119,12 @@ export function safeJsonLd(value: unknown) {
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
 }
+
+/** Keep private editor notes out of public document payloads, including old stored snapshots. */
+export function publicCopy(doc:ContentDocument):ContentDocument {
+  return {...doc,reviewNotes:""};
+}
+
+export function matchesPublished(record:ContentRecord) {
+  return !!record.published && JSON.stringify(publicCopy(record.draft)) === JSON.stringify(publicCopy(record.published));
+}

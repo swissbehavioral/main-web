@@ -21,6 +21,7 @@ export default [
     route("leads", "routes/admin.dashboard.tsx"),
     route("insurance", "routes/admin.insurance.tsx"),
     route("leads/:id", "routes/admin.lead.tsx"),
+    route("account", "routes/admin.account.tsx"),
     route("staff", "routes/admin.staff.tsx"),
     route("chat", "routes/admin.chat.tsx"),
     route("content", "routes/admin.content.tsx"),

@@ -1,18 +1,15 @@
-import { Button } from "../components/ui/button";
-import { useEffect, useState } from "react";
-import { DateField } from "../components/date-field";
+import { Icon } from "../components/workspace/icon";
+import { Blank, Notice, Portrait } from "../components/workspace/ui";
+import { useRef, useEffect, useState } from "react";
+import { AdminReceivedCalendar } from "../components/admin-received-calendar";
 import { applyReceivedShortcut, dateRangeError, facilityToday, formatFacilityDate } from "../lib/calendar";
-import { Form, Link, data, useNavigation, useRevalidator } from "react-router";
+import { Link, data, useNavigate, useNavigation, useRevalidator } from "react-router";
 import { requireAdmin } from "../lib/auth.server";
 import { can } from "../lib/permissions";
 import { listLeads } from "../lib/leads.server";
 import { listStaff } from "../lib/staff.server";
 import { filterLeads, leadPage, leadPageLinks, LEADS_PAGE_SIZE } from "../lib/lead-filters";
-import {
-  leadKindLabels,
-  leadStatusLabels,
-  verificationLabels,
-} from "../lib/leads.types";
+import { leadKindLabels, leadStatusLabels, verificationLabels } from "../lib/leads.types";
 import { privateHeaders } from "../lib/security.server";
 import type { Route } from "./+types/admin.dashboard";
 export function meta() {
@@ -23,7 +20,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url),
     insuranceOnly = url.pathname === "/admin/insurance";
   const params = new URLSearchParams(url.search);
-  const notice = params.get("notice") === "deleted" ? `${insuranceOnly ? "Insurance inquiry" : "Lead"} moved to Deleted.` : "";
+  const notice =
+    params.get("notice") === "deleted"
+      ? `${insuranceOnly ? "Insurance inquiry" : "Lead"} moved to Deleted.`
+      : "";
   params.delete("notice");
   const today = facilityToday();
   applyReceivedShortcut(params, today);
@@ -34,9 +34,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     params.set("scope", "leads");
   }
   const [all, staff] = await Promise.all([listLeads().catch(() => null), listStaff().catch(() => null)]);
-  const visible = (all ?? []).filter(
-    (l) => identity.role !== "agent" || l.assignedTo === identity.id,
-  );
+  const visible = (all ?? []).filter((l) => identity.role !== "agent" || l.assignedTo === identity.id);
+  if (identity.role === "agent") params.delete("assignedTo");
+  if (!insuranceOnly) params.delete("verification");
   const matches = filterLeads(visible, params);
   const page = leadPage(params.get("page"), matches.length);
   return data(
@@ -45,238 +45,398 @@ export async function loader({ request }: Route.LoaderArgs) {
       notice,
       today,
       identity,
-      staff: staff ?? [],
+      staff: (staff ?? [])
+        .filter((s) => identity.role !== "agent" || s.id === identity.id)
+        .map((s) => ({ id: s.id, name: s.name || s.email, active: s.active, role: s.role })),
       staffUnavailable: staff === null,
       leadsUnavailable: all === null,
       leads: matches
         .slice((page - 1) * LEADS_PAGE_SIZE, page * LEADS_PAGE_SIZE)
-        .map(({ insuranceDetails, memberId, ...lead }) => lead),
+        .map(({ id, name, kind, reason, insurer, status, verificationStatus, assignedTo, createdAt }) => ({
+          id,
+          name,
+          kind,
+          reason,
+          insurer,
+          status,
+          verificationStatus,
+          assignedTo,
+          createdAt,
+        })),
       count: matches.length,
       page,
       filters: Object.fromEntries(params),
       query: params.toString(),
-      dateError: dateRangeError(
-        params.get("from") || "",
-        params.get("to") || "",
-      ),
+      dateError: dateRangeError(params.get("from") || "", params.get("to") || ""),
     },
     { headers: privateHeaders },
   );
 }
 export default function Dashboard({ loaderData: d }: Route.ComponentProps) {
-
-  const base = d.insuranceOnly ? "/admin/insurance" : "/admin/leads";
-  const busy = useNavigation().state !== "idle";
-  const revalidator = useRevalidator();
-  const [filtersChanged, setFiltersChanged] = useState(false);
-  const [resetKey, setResetKey] = useState(0);
-  useEffect(() => setFiltersChanged(false), [d.query]);
-  function pageUrl(page: number) {
+  const base = d.insuranceOnly ? "/admin/insurance" : "/admin/leads",
+    filters = d.filters;
+  const navigate = useNavigate(),
+    navigation = useNavigation(),
+    revalidator = useRevalidator();
+  const busy = navigation.state !== "idle",
+    [query, setQuery] = useState(filters.q ?? "");
+  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const panel = useRef<HTMLFormElement>(null);
+  const editableAssignment = d.identity.role !== "agent",
+    canExport = can(d.identity.role, "export");
+  const dirty = query.trim() !== (filters.q || "").trim();
+  const order = filters.order === "asc" ? "asc" : "desc";
+  useEffect(() => {
+    if (!pending.current) setQuery(filters.q ?? "");
+  }, [filters.q]);
+  useEffect(() => () => clearTimeout(pending.current), []);
+  function update(extra: Record<string, string> = {}, replace = false) {
+    clearTimeout(pending.current);
+    pending.current = undefined;
+    const params = new URLSearchParams();
+    if (panel.current)
+      for (const [field, value] of new FormData(panel.current)) {
+        if (typeof value === "string" && value.trim() && (field === "q" || value !== "all"))
+          params.set(field, value.trim());
+      }
+    for (const [key, value] of Object.entries(extra)) value ? params.set(key, value) : params.delete(key);
+    void navigate(base + (params.size ? "?" + params : ""), { replace, preventScrollReset: true });
+  }
+  const pageUrl = (page: number) => {
     const p = new URLSearchParams(d.query);
     p.set("page", String(page));
-    return `${base}?${p}`;
-  }
+    return base + "?" + p;
+  };
+  const pageCount = Math.ceil(d.count / LEADS_PAGE_SIZE);
+  const filtered = !!(
+    filters.q ||
+    filters.from ||
+    filters.to ||
+    ["status", "assignedTo", d.insuranceOnly ? "verification" : "kind"].some(
+      (k) => filters[k] && filters[k] !== "all",
+    )
+  );
+  const reset = () => {
+    clearTimeout(pending.current);
+    pending.current = undefined;
+    setQuery("");
+    void navigate(base, { preventScrollReset: true });
+  };
+  const toggleOrder = () => update({ order: order === "asc" ? "desc" : "asc" });
+  const heading = d.insuranceOnly ? "Insurance inquiry filters" : "Lead filters";
+  const sortButton = (
+    <button
+      type="button"
+      className="desk-sort"
+      aria-label={"Sort by received date, " + (order === "asc" ? "newest" : "oldest") + " first"}
+      onClick={toggleOrder}
+    >
+      Received <Icon name={order === "asc" ? "ArrowUp" : "ArrowDown"} />
+    </button>
+  );
   return (
-    <div className={`management directory-workbench ${d.insuranceOnly?"insurance-workbench":""}`}>
-      {d.notice && <p role="status" className="management-success">{d.notice}</p>}
-      <Form method="get" className="management-filters directory-toolbar" key={`${d.query}:${resetKey}`} aria-label={d.insuranceOnly ? "Insurance inquiry filters" : "Lead filters"} aria-busy={busy} onChange={() => setFiltersChanged(true)} onSubmit={() => setFiltersChanged(false)} onKeyDown={event => {
-        if (event.key !== "Enter" || event.nativeEvent.isComposing || !(event.target instanceof HTMLInputElement) || !["text", "search"].includes(event.target.type)) return;
-        const apply = event.currentTarget.querySelector<HTMLButtonElement>("[data-apply-filters]");
-        if (apply && !apply.disabled) { event.preventDefault(); event.currentTarget.requestSubmit(apply); }
-      }}>
-        <header className="directory-filter-header">
-          <h2>{d.insuranceOnly ? "Find an insurance request" : "Find a lead"}</h2>
-          <span role="status">{d.leadsUnavailable ? "Results unavailable" : d.dateError ? "Check date filters" : `${d.count} ${d.count === 1 ? "result" : "results"}`}</span>
-        </header>
-        {d.staffUnavailable && <div className="management-error" role="status"><p>Staff names are temporarily unavailable. The current assignment filter is retained.</p>{!d.leadsUnavailable && <button type="button" className="admin-button secondary" disabled={busy || revalidator.state !== "idle"} onClick={() => void revalidator.revalidate()}>{revalidator.state === "idle" ? "Retry loading staff" : "Retrying…"}</button>}</div>}
-        {d.leadsUnavailable && <div className="management-error" role="status"><p>Inquiries are temporarily unavailable. Your filters are still here.</p><button type="button" className="admin-button secondary" disabled={busy || revalidator.state !== "idle"} onClick={() => void revalidator.revalidate()}>{revalidator.state === "idle" ? "Retry loading" : "Retrying…"}</button></div>}
-        <fieldset className="directory-record-filters">
-          <legend>Record details</legend>
-          <label>
-            Search
-            <input
-              name="q"
-              type="search"
-              defaultValue={d.filters.q}
-              placeholder="Name, contact, insurer or message"
-            />
-          </label>
-          {!d.insuranceOnly && <label>
-            Type
-            <select
-              name="kind"
-              defaultValue={d.filters.kind || "all"}
-            >
-              <option value="all">All types</option>
-              {Object.entries(leadKindLabels).filter(([kind]) => kind !== "insurance").map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>}
-          <label>
-            Status
-            <select name="status" defaultValue={d.filters.status || "all"}>
-              <option value="all">{d.insuranceOnly ? "All active inquiries" : "All active leads"}</option>
-              {Object.entries(leadStatusLabels).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Assigned to
-            <select
-              name="assignedTo"
-              defaultValue={d.filters.assignedTo || "all"}
-              disabled={d.staffUnavailable}
-            >
-              {d.filters.assignedTo && d.filters.assignedTo !== "all" && d.filters.assignedTo !== "unassigned" && !d.staff.some(s => s.id === d.filters.assignedTo) && <option value={d.filters.assignedTo}>Selected assignment (name unavailable)</option>}
-              <option value="all">Everyone</option>
-              <option value="unassigned">Unassigned</option>
-              {d.staff.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name || s.email}
-                  {!s.active ? " (inactive)" : ""}
-                </option>
-              ))}
-            </select>
-            {d.staffUnavailable && <input type="hidden" name="assignedTo" value={d.filters.assignedTo || "all"} />}
-          </label>
-          {d.insuranceOnly && (
-          <label>
-            Insurance review
-            <select
-              name="verification"
-              defaultValue={d.filters.verification || "all"}
-            >
-              <option value="all">All outcomes</option>
-              <option value="to_review">Needs review or follow-up</option>
-              {Object.entries(verificationLabels).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-          )}
-        </fieldset>
-        <fieldset className="directory-received-filters" aria-describedby="received-date-help">
-          <legend>Date received</legend>
-          <div className="directory-received-fields">
-            <DateField name="from" label="From date" defaultValue={d.filters.from} maxDate={d.today} onValueChange={() => setFiltersChanged(true)} />
-            <DateField name="to" label="Through date" defaultValue={d.filters.to} maxDate={d.today} onValueChange={() => setFiltersChanged(true)} />
+    <section
+      className="desk-directory"
+      aria-label={d.insuranceOnly ? "Insurance requests" : "Inquiry directory"}
+    >
+      <div className="desk-head">
+        <h1 tabIndex={-1}>{d.insuranceOnly ? "Insurance inquiries" : "Leads & inquiries"}</h1>
+        {canExport && (
+          <div className="desk-top-actions">
+            {dirty || busy || d.dateError || d.leadsUnavailable || !d.count ? (
+              <button className="desk-btn secondary" disabled>
+                <Icon name="DownloadSimple" />
+                Export CSV
+              </button>
+            ) : (
+              <a
+                href={"/admin/export?" + d.query}
+                className="desk-btn secondary"
+                download
+                title={"Download " + d.count + " matching records"}
+              >
+                <Icon name="DownloadSimple" />
+                Export CSV
+              </a>
+            )}
           </div>
-          <div className="directory-date-shortcuts" role="group" aria-label="Received date shortcuts">
-            {[["today", 0, "Today"], ["week", 6, "Last 7 days"], ["month", 29, "Last 30 days"]].map(([shortcut, days, label]) => {
-              const today = d.today;
-              const start = new Date(today + "T12:00:00Z");
-              start.setUTCDate(start.getUTCDate() - Number(days));
-              const active = !filtersChanged && start.toISOString().slice(0, 10) === d.filters.from && today === d.filters.to;
-              return <button key={shortcut} type="submit" name="received" value={shortcut} formNoValidate disabled={busy} className="admin-button secondary" aria-pressed={active}>{label}</button>;
-            })}
-          </div>
-          <p id="received-date-help" className="management-help">Both dates are included, in Eastern Time. Records without a valid received date are excluded when filtering by date.</p>
-          {d.dateError && <p className="management-error" role="alert">{filtersChanged ? "Previous filter: " : ""}{d.dateError}</p>}
-        </fieldset>
-        <div className="management-actions">
-          <Button className="admin-button" disabled={busy} data-apply-filters>
-            {busy ? "Loading…" : "Apply filters"}
-          </Button>
-          {d.insuranceOnly && (
-            <input type="hidden" name="kind" value="insurance" />
-          )}
-          <Link to={base} onClick={() => { setFiltersChanged(false); setResetKey(key => key + 1); }}>Reset</Link>
-          {can(d.identity.role, "export") && (
-            filtersChanged || busy || d.dateError || d.leadsUnavailable
-              ? <button type="button" className="admin-button secondary" disabled>{d.leadsUnavailable ? "Export unavailable" : d.dateError && !filtersChanged ? "Correct dates to export" : "Apply filters to export"}</button>
-              : <a className="admin-button secondary" href={`/admin/export?${d.query}`}>Export filtered CSV ↓</a>
-          )}
-        </div>
-      </Form>
-      {filtersChanged && <p className="management-help" role="status">Filters have changed. Apply them to update results and browse result pages{can(d.identity.role, "export") ? " or export" : ""}.</p>}
-      {d.leads.length > 0 && <p className="directory-scroll-hint" id="directory-scroll-hint">Scroll sideways to see all columns. Keyboard users can focus the table and use the left and right arrow keys.</p>}
-      {d.dateError && !d.leadsUnavailable && <p className="management-empty">Correct the date filters and apply them to see results.</p>}
-      {!d.leadsUnavailable && !d.dateError && <div className="management-table" role="region" aria-label={d.insuranceOnly ? "Insurance inquiries" : "Leads and inquiries"} aria-describedby={d.leads.length ? "directory-scroll-hint" : undefined} tabIndex={0}>
-        <table>
-          <caption className="sr-only">{d.insuranceOnly ? "Insurance inquiry results" : "Lead and inquiry results"}</caption>
-          <thead>
-            <tr>
-              {[
-                "Received",
-                "Name / contact",
-                d.insuranceOnly ? "Insurance provider" : "Type",
-                "Assigned to",
-                "Status",
-                ...(d.insuranceOnly ? ["Review"] : []),
-                "Action",
-              ].map((t, i) => (
-                <th key={i} scope="col">{t}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {d.leads.map((l) => (
-              <tr key={l.id}>
-                <td>
-                  {formatFacilityDate(l.createdAt)}
-                </td>
-                <td>
-                  <strong>{l.name}</strong>
-                  <small>{l.email || l.phone || "—"}</small>
-                </td>
-                <td>
-                  {d.insuranceOnly
-                    ? l.insurer || "Not provided"
-                    : leadKindLabels[l.kind]}
-                </td>
-                <td>
-                  {d.staff.find((s) => s.id === l.assignedTo)?.name ||
-                    d.staff.find((s) => s.id === l.assignedTo)?.email ||
-                    (l.assignedTo ? "Assigned (name unavailable)" : "Unassigned")}
-                </td>
-                <td>
-                  <span
-                    className={`management-badge ${l.status === "deleted" ? "muted" : ""}`}
-                  >
-                    {leadStatusLabels[l.status]}
-                  </span>
-                </td>
-                {d.insuranceOnly && <td>{verificationLabels[l.verificationStatus || "pending"]}</td>}
-                <td>
-                  <Link to={`/admin/leads/${l.id}?${d.query}`} aria-label={`Open ${l.name}'s ${d.insuranceOnly ? "insurance inquiry" : "lead"}`}>Open →</Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!d.leads.length && (
-          <p className="management-empty">
-            No {d.insuranceOnly ? "insurance inquiries" : "leads"} match this view. Adjust or reset the filters to broaden your search.
-          </p>
         )}
-      </div>}
-      {!d.leadsUnavailable && !d.dateError && <nav className="management-heading" aria-label={d.insuranceOnly ? "Insurance result pages" : "Lead result pages"}>
-        <span role="status">
-          {d.count ? `Showing ${(d.page - 1) * LEADS_PAGE_SIZE + 1}–${Math.min(d.page * LEADS_PAGE_SIZE, d.count)} of ${d.count} · ` : "No results · "}
-          Page {d.page} of {Math.max(1, Math.ceil(d.count / LEADS_PAGE_SIZE))}
-        </span>
-        <div className="directory-pagination">
-          {d.page > 1 && (filtersChanged ? <button type="button" className="admin-button secondary" disabled>← Previous</button> : <Link to={pageUrl(d.page - 1)}>← Previous</Link>)}
-          {Math.ceil(d.count / LEADS_PAGE_SIZE) > 1 && leadPageLinks(d.page, d.count).map((page, index) => page === null
-            ? <span key={`gap-${index}`} aria-hidden="true">…</span>
-            : page === d.page
-              ? <span key={page} className="directory-current-page" aria-current="page" aria-label={`Page ${page}, current page`}>{page}</span>
-              : filtersChanged
-                ? <button key={page} type="button" disabled aria-label={`Page ${page}`}>{page}</button>
-                : <Link key={page} to={pageUrl(page)} aria-label={`Go to page ${page}`}>{page}</Link>)}
-          {d.page * LEADS_PAGE_SIZE < d.count && (
-            filtersChanged ? <button type="button" className="admin-button secondary" disabled>Next →</button> : <Link to={pageUrl(d.page + 1)}>Next →</Link>
+      </div>
+      {d.notice && <Notice>{d.notice}</Notice>}
+      <div className="desk-panel desk-list-panel">
+        <form
+          ref={panel}
+          autoComplete="off"
+          method="get"
+          action={base}
+          aria-label={heading}
+          className={"desk-filters" + (editableAssignment ? "" : " limited")}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!(event.target as HTMLElement).closest("dialog")) update();
+          }}
+        >
+          <input type="hidden" name="from" value={filters.from || ""} />
+          <input type="hidden" name="to" value={filters.to || ""} />
+          {order === "asc" && <input type="hidden" name="order" value={order} />}
+          <label className="desk-field">
+            Search
+            <span className="desk-search">
+              <Icon name="MagnifyingGlass" />
+              <input
+                name="q"
+                type="search"
+                maxLength={256}
+                placeholder={d.insuranceOnly ? "Name, provider or ID" : "Name, message or ID"}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  clearTimeout(pending.current);
+                  pending.current = setTimeout(() => update({}, true), 350);
+                }}
+              />
+            </span>
+          </label>
+          {d.insuranceOnly ? (
+            <label className="desk-field">
+              Verification
+              <select
+                key={filters.verification || "all"}
+                name="verification"
+                defaultValue={filters.verification || "all"}
+                onChange={() => update()}
+              >
+                <option value="all">Any verification</option>
+                <option value="to_review">To review</option>
+                {Object.entries(verificationLabels).map(([id, title]) => (
+                  <option value={id} key={id}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <label className="desk-field">
+              Source
+              <select
+                key={filters.kind || "all"}
+                name="kind"
+                defaultValue={filters.kind || "all"}
+                onChange={() => update()}
+              >
+                <option value="all">All sources</option>
+                <option value="inquiry">General inquiry</option>
+                <option value="chat">Live chat</option>
+              </select>
+            </label>
           )}
+          <label className="desk-field">
+            Status
+            <select
+              name="status"
+              key={filters.status || "all"}
+              defaultValue={filters.status || "all"}
+              onChange={() => update()}
+            >
+              <option value="all">All active</option>
+              {Object.entries(leadStatusLabels).map(([id, name]) => (
+                <option value={id} key={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {editableAssignment && (
+            <label className="desk-field">
+              Assigned to
+              <select
+                name="assignedTo"
+                disabled={d.staffUnavailable}
+                key={filters.assignedTo || "all"}
+                defaultValue={filters.assignedTo || "all"}
+                onChange={() => update()}
+              >
+                <option value="all">Everyone</option>
+                <option value="unassigned">Unassigned</option>
+                {filters.assignedTo &&
+                  !["all", "unassigned"].includes(filters.assignedTo) &&
+                  !d.staff.some((s) => s.id === filters.assignedTo) && (
+                    <option value={filters.assignedTo}>Name unavailable</option>
+                  )}
+                {d.staff
+                  .filter((s) => s.role !== "viewer" || s.id === filters.assignedTo)
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                      {s.id === d.identity.id ? " (me)" : ""}
+                      {!s.active ? " (inactive)" : ""}
+                    </option>
+                  ))}
+              </select>
+              {d.staffUnavailable && (
+                <input type="hidden" name="assignedTo" value={filters.assignedTo || "all"} />
+              )}
+            </label>
+          )}
+          <AdminReceivedCalendar
+            today={d.today}
+            from={filters.from}
+            to={filters.to}
+            onApply={(from, to) => update({ from, to })}
+          />
+          <noscript>
+            <button className="desk-btn" type="submit">
+              Apply filters
+            </button>
+          </noscript>
+        </form>
+        {d.staffUnavailable || d.leadsUnavailable ? (
+          <Notice error>
+            {d.leadsUnavailable
+              ? "Inquiries are temporarily unavailable. Your filters are still here."
+              : "Staff names are temporarily unavailable. The current assignment filter is retained."}{" "}
+            <button
+              type="button"
+              className="desk-link"
+              disabled={busy || revalidator.state !== "idle"}
+              onClick={() => void revalidator.revalidate()}
+            >
+              Retry loading
+            </button>
+          </Notice>
+        ) : null}
+        {d.dateError && <Notice error>{d.dateError}</Notice>}
+        <div className="desk-list-count">
+          <strong role="status">
+            {d.leadsUnavailable
+              ? "Unavailable"
+              : busy || dirty
+                ? "Updating…"
+                : d.count + " " + (d.count === 1 ? "result" : "results")}
+          </strong>
+          {(filtered || dirty) && (
+            <button className="desk-link" type="button" onClick={reset}>
+              <Icon name="X" />
+              Clear filters
+            </button>
+          )}
+          <span>{d.identity.role === "agent" ? "Assigned to me · " : ""}Eastern time</span>
+          {sortButton}
         </div>
-      </nav>}
-    </div>
+        {!d.leadsUnavailable &&
+          !d.dateError &&
+          (d.leads.length ? (
+            <div className="desk-directory-rows" aria-busy={busy}>
+              <div className="desk-directory-header">
+                <span>Name</span>
+                <span>{d.insuranceOnly ? "Provider" : "Reason"}</span>
+                <span>{d.insuranceOnly ? "Verification" : "Source"}</span>
+                <span>Status</span>
+                <span>Assigned to</span>
+                {sortButton}
+                <span />
+              </div>
+              <ul>
+                {d.leads.map((l) => {
+                  const assigned = d.staff.find((s) => s.id === l.assignedTo);
+                  return (
+                    <li key={l.id}>
+                      <Link
+                        className="desk-directory-row"
+                        to={"/admin/leads/" + encodeURIComponent(l.id) + (d.query ? "?" + d.query : "")}
+                      >
+                        <span className="desk-person">
+                          <Portrait name={l.name} small />
+                          <strong>{l.name || "Website visitor"}</strong>
+                        </span>
+                        <span className="desk-origin">
+                          {(d.insuranceOnly ? l.insurer : l.reason) || "Not provided"}
+                        </span>
+                        <span className="desk-source">
+                          {d.insuranceOnly ? (
+                            <span
+                              className={
+                                "desk-tag" + (l.verificationStatus === "verified" ? " positive" : "")
+                              }
+                            >
+                              {verificationLabels[l.verificationStatus || "pending"]}
+                            </span>
+                          ) : (
+                            leadKindLabels[l.kind]
+                          )}
+                        </span>
+                        <span
+                          className={
+                            "desk-tag desk-record-status " + (l.status === "new" ? "positive" : "muted")
+                          }
+                        >
+                          {leadStatusLabels[l.status]}
+                        </span>
+                        <span className="desk-owner">
+                          {!l.assignedTo ? (
+                            <>
+                              <Icon name="User" />
+                              Unassigned
+                            </>
+                          ) : (
+                            <>
+                              <Portrait name={assigned?.name || "Staff"} small />
+                              {assigned?.name || "Assigned"}
+                            </>
+                          )}
+                        </span>
+                        <time dateTime={l.createdAt}>{formatFacilityDate(l.createdAt)}</time>
+                        <Icon name="CaretRight" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : (
+            <Blank
+              title={filtered ? "No matching records" : "No records yet"}
+              icon={filtered ? "MagnifyingGlass" : "Tray"}
+            >
+              {filtered
+                ? "Change your search or clear filters to try again."
+                : "New submissions will appear here."}
+            </Blank>
+          ))}
+        {!d.leadsUnavailable && pageCount > 1 && (
+          <nav className="desk-pagination" aria-label="Result pages">
+            <span>
+              {(d.page - 1) * LEADS_PAGE_SIZE + 1}–{Math.min(d.page * LEADS_PAGE_SIZE, d.count)} of{" "}
+              {d.count}
+            </span>
+            <div>
+              {d.page > 1 && (
+                <Link to={pageUrl(d.page - 1)} aria-label="Previous page">
+                  <Icon name="CaretLeft" />
+                </Link>
+              )}
+              {leadPageLinks(d.page, d.count).map((page, i) =>
+                page === null ? (
+                  <span key={"gap" + i}>…</span>
+                ) : page === d.page ? (
+                  <span key={page} aria-current="page" aria-label={"Page " + page + ", current page"}>
+                    {page}
+                  </span>
+                ) : (
+                  <Link key={page} to={pageUrl(page)} aria-label={"Go to page " + page}>
+                    {page}
+                  </Link>
+                ),
+              )}
+              {d.page < pageCount && (
+                <Link to={pageUrl(d.page + 1)} aria-label="Next page">
+                  <Icon name="CaretRight" />
+                </Link>
+              )}
+            </div>
+          </nav>
+        )}
+      </div>
+    </section>
   );
 }

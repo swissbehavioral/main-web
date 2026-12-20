@@ -12,7 +12,7 @@ import {
   Query,
 } from "./appwrite.server";
 import { contentSeeds } from "../data/content-seeds";
-import type { ContentDocument, ContentRecord } from "./content.types";
+import {publicCopy,type ContentDocument,type ContentRecord} from "./content.types";
 const collectionId = "content";
 // Retain stored drafts without exposing withdrawn pages through lookups or the sitemap.
 const withdrawn = new Map([
@@ -118,13 +118,13 @@ async function readPublishedContent(
   if (seed) {
     const record = await getContentRecord(seed.id);
     return record && !record.archived && record.published?.path === urlPath
-      ? record.published
+      ? publicCopy(record.published)
       : undefined;
   }
   const record = (await listContentRecords()).find(
     (r) => r.path === urlPath && !r.archived,
   );
-  return record?.published || undefined;
+  return record?.published ? publicCopy(record.published) : undefined;
 }
 // Public contract pages remain available during a content-service outage. Never
 // use this recovery path for admin reads/writes or user-submitted information.
@@ -158,7 +158,7 @@ export async function getPublishedContent(
         code: (error as { code?: number })?.code ?? "unavailable",
       },
     );
-    return structuredClone(publishedPageCache.get(urlPath) ?? seed);
+    return publicCopy(structuredClone(publishedPageCache.get(urlPath) ?? seed));
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -166,7 +166,7 @@ export async function getPublishedContent(
 export async function listPublishedPosts() {
   return (await listContentRecords())
     .filter((r) => r.kind === "post" && !r.archived && r.published)
-    .map((r) => r.published!)
+    .map((r) => publicCopy(r.published!))
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 let queue: Promise<unknown> = Promise.resolve();
@@ -224,14 +224,14 @@ export async function saveContent(
     const published =
       intent === "publish"
         ? {
-            ...doc,
+            ...publicCopy(doc),
             customized: true,
             publishedAt: current?.published?.publishedAt || now,
           }
         : intent === "unpublish"
           ? null
           : current?.published || null;
-    const draft = intent === "publish" && published ? { ...published } : doc;
+    const draft = intent === "publish" && published ? { ...published, reviewNotes: doc.reviewNotes } : doc;
     const next: ContentRecord = {
       id: doc.id,
       kind: doc.kind,

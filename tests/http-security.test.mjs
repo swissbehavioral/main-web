@@ -26,3 +26,8 @@ test('Preview domains stay out of search while production and private route poli
  assert.equal(securityHeaders('https://www.swissbehavioralhealth.com/',nonce,true)['X-Robots-Tag'],undefined);
  assert.equal(securityHeaders('https://main-web.marketing-4b5.workers.dev/admin/chat',nonce,true)['X-Robots-Tag'],'noindex, nofollow, noarchive');
 });
+test("Staff form posts retain their origin and external navigation never receives workspace URLs",()=>{
+  assert.equal(securityHeaders('https://example.com/admin/login','nonce',true)['Referrer-Policy'],'same-origin');
+  assert.equal(securityHeaders('https://example.com/admin/leads/one','nonce',true)['Referrer-Policy'],'same-origin');
+  assert.equal(securityHeaders('https://example.com/','nonce',true)['Referrer-Policy'],'no-referrer');
+});

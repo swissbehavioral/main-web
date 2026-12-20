@@ -34,6 +34,10 @@ async function listAll<T extends Models.Document>(collectionId:string, queries:s
   for(;;){const page=await getDatabases().listDocuments<T>({databaseId:dbid,collectionId,queries:[...queries,Query.orderAsc('$createdAt'),Query.limit(100),...(cursor?[Query.cursorAfter(cursor)]:[])]});all.push(...page.documents);if(page.documents.length<100)break;cursor=page.documents.at(-1)!.$id;}
   return all;
 }
+export async function listConversationSignals(user:AdminIdentity) {
+  const all=await listAll<Conversation>("conversations",[Query.select(["$id","$createdAt","status","assignedTo"])]);
+  return all.filter(c=>c.status==="open" && canReadConversation(user,c));
+}
 export async function listConversations(user:AdminIdentity) {
   const all=await listAll<Conversation>('conversations');
   return all.filter(c=>canReadConversation(user,c)).sort((a,b)=>b.$updatedAt.localeCompare(a.$updatedAt));

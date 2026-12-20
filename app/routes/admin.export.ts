@@ -26,7 +26,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="sbh-leads-${new Date().toISOString().slice(0, 10)}.csv"`,
+        "Content-Disposition": `attachment; filename="sbh-${params.get("kind")==="insurance"?"insurance":"leads"}-${new Date().toISOString().slice(0, 10)}.csv"`,
         "Cache-Control": "no-store, private",
         "X-Content-Type-Options": "nosniff",
       },

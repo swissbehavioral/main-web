@@ -108,3 +108,6 @@ export async function checkAppwriteHealth(): Promise<AppwriteHealth> {
 }
 
 export { ID, Query };
+/** Display-only indicator for the isolated local workspace simulator. Never grants access. */
+export const workspaceSample = process.env.NODE_ENV === "development"
+  && endpoint === "http://127.0.0.1:5221/v1" && projectId === "sbh-sample";

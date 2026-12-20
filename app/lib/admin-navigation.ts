@@ -35,7 +35,7 @@ export function chatAfterOrganize(search: string, intent: "trash" | "restore", i
 }
 export function deletedLeadsView(search: string, kind: string) {
  const source=new URLSearchParams(search.slice(0,2048)), params=new URLSearchParams({status:'deleted'});
- for(const key of ['q','kind','assignedTo','from','to','verification']) {
+ for(const key of ['q','kind','assignedTo','from','to','verification','order']) {
   const value=source.get(key);if(value && value.length<=256)params.set(key,value);
  }
  params.set('notice','deleted');

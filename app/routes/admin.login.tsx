@@ -3,13 +3,12 @@ import { sameOrigin, rateLimit, privateHeaders } from "../lib/security.server";
 import { Logo } from "../components/logo";
 import { Form, Link, data, redirect, useNavigation } from "react-router";
 
-import { Container } from "../components/ui/container";
-import { appwriteAuthEnabled } from "../lib/appwrite.server";
-import {
-  isAdmin,
-  startAdminSession,
-  verifyAdminCredentials,
-} from "../lib/auth.server";
+import { useState } from "react";
+import { Icon } from "../components/workspace/icon";
+import { IconButton, Notice } from "../components/workspace/ui";
+import "../styles/workspace.css";
+import { appwriteAuthEnabled, workspaceSample } from "../lib/appwrite.server";
+import { isAdmin, startAdminSession, verifyAdminCredentials } from "../lib/auth.server";
 import type { Route } from "./+types/admin.login";
 
 export function meta({}: Route.MetaArgs) {
@@ -19,14 +18,16 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
+export function headers() {
+  return privateHeaders;
+}
 export async function loader({ request }: Route.LoaderArgs) {
   if (await isAdmin(request)) throw redirect("/admin");
   const url = new URL(request.url);
   const redirectTo = url.searchParams.get("redirectTo") ?? "/admin";
   return {
-    provider: appwriteAuthEnabled
-      ? ("appwrite" as const)
-      : ("shared-password" as const),
+    sample: workspaceSample,
+    provider: appwriteAuthEnabled ? ("appwrite" as const) : ("shared-password" as const),
     redirectTo,
   };
 }
@@ -44,7 +45,13 @@ export async function action({ request }: Route.ActionArgs) {
     if (error instanceof Response && error.status === 429) {
       const retryAfter = Number(error.headers.get("Retry-After")) || 600;
       const minutes = Math.max(1, Math.ceil(retryAfter / 60));
-      return data({ error: `Too many attempts. Please try again in about ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`, email }, { status: 429, headers: { ...privateHeaders, "Retry-After": String(retryAfter) } });
+      return data(
+        {
+          error: `Too many attempts. Please try again in about ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
+          email,
+        },
+        { status: 429, headers: { ...privateHeaders, "Retry-After": String(retryAfter) } },
+      );
     }
     throw error;
   }
@@ -57,112 +64,94 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const cookie = await startAdminSession(request, result.identity);
-  return redirect(
-    /^\/admin(?:[/?]|$)/.test(redirectTo) ? redirectTo : "/admin",
-    {
-      headers: { "Set-Cookie": cookie },
-    },
-  );
+  return redirect(/^\/admin(?:[/?]|$)/.test(redirectTo) ? redirectTo : "/admin", {
+    headers: { "Set-Cookie": cookie },
+  });
 }
 
-export default function AdminLogin({
-  loaderData,
-  actionData,
-}: Route.ComponentProps) {
+export default function AdminLogin({ loaderData, actionData }: Route.ComponentProps) {
   const { provider, redirectTo } = loaderData;
   const navigation = useNavigation();
   const submitting = navigation.state !== "idle";
+  const [visible, show] = useState(false);
   return (
-    <main id="main-content" className="admin-login">
-      <aside className="login-brand">
-        <Link to="/" aria-label="Swiss Behavioral Health home">
-          <Logo variant="footer" />
-        </Link>
-        <div className="login-brand-message">
-          <img src="/logos/SBH_Isotipo_Color.svg" alt="" aria-hidden="true" />
-          <p className="brand-eyebrow">THE PEOPLE BEHIND THE CARE</p>
+    <main id="main-content" className="desk desk-login">
+      <aside>
+        <Logo variant="footer" />
+        <div>
           <h2>
             A personal approach.
             <br />
-            At every step.
+            <em>At every step.</em>
           </h2>
-          <p>
-            A dedicated space for the admissions team to keep conversations
-            moving forward.
-          </p>
+          <p>A dedicated space for the admissions team to keep conversations moving forward.</p>
         </div>
-        <p className="login-brand-footer">
-          Swiss Behavioral Health <span>Tampa Bay, Florida</span>
-        </p>
+        <img
+          className="desk-shore"
+          src="/images/workspace/shore.webp"
+          alt=""
+          width="960"
+          height="450"
+          decoding="async"
+        />
       </aside>
-      <div className="login-form-panel">
-        <Link to="/" className="login-back">
-          ← Back to website
-        </Link>
-        <div className="login-form-content">
-          <p className="brand-eyebrow">STAFF ACCESS</p>
-          <h1>Welcome back.</h1>
-          <p>Sign in to your admissions workspace.</p>
-          {actionData?.error ? (
-            <p
-              role="alert"
-              className="mt-6 rounded-md border border-navy-200 bg-navy-50 p-4 text-sm text-navy-800"
-            >
-              {actionData.error}
-            </p>
-          ) : null}
-          <Form method="post" className="mt-9 space-y-5" aria-busy={submitting}>
+      <section>
+        <div className="desk-stack">
+          <header>
+            <small>Staff access</small>
+            <h1>Welcome back.</h1>
+            <p>Sign in to your admissions workspace.</p>
+          </header>
+          {loaderData.sample && (
+            <Notice>Local preview with sample data. Use fictional details only.</Notice>
+          )}
+          {actionData?.error && <Notice error>{actionData.error}</Notice>}
+          <Form method="post" className="desk-stack" aria-busy={submitting}>
             <input type="hidden" name="redirectTo" value={redirectTo} />
-            <div>
-              <label htmlFor="admin-email">
-                Email address{" "}
-                {provider === "shared-password" && <span>(if configured)</span>}
-              </label>
+            <label className="desk-field" htmlFor="admin-email">
+              Email address{provider === "shared-password" && " (if configured)"}
               <input
                 id="admin-email"
                 name="email"
                 type="email"
+                maxLength={254}
                 autoComplete="username"
                 defaultValue={actionData?.email || ""}
                 readOnly={submitting}
                 required={provider === "appwrite"}
-                placeholder="you@example.com"
               />
-            </div>
-            <div>
+            </label>
+            <div className="desk-field desk-signin-secret">
               <label htmlFor="admin-password">Password</label>
               <input
                 id="admin-password"
                 name="password"
-                type="password"
+                type={visible ? "text" : "password"}
+                required
                 autoComplete="current-password"
                 readOnly={submitting}
-                required
-                placeholder="Enter your password"
+              />
+              <IconButton
+                icon={visible ? "EyeSlash" : "Eye"}
+                label={visible ? "Hide password" : "Show password"}
+                onClick={() => show(!visible)}
               />
             </div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="login-submit"
-            >
+            <button className="desk-btn" type="submit" disabled={submitting}>
               {submitting ? "Signing in…" : "Sign in to workspace"}
-              <span aria-hidden="true">→</span>
+              <Icon name="ArrowRight" />
             </button>
           </Form>
-          <p className="login-help">
-            Access is reserved for authorized team members. Contact your
-            administrator if you need help signing in.
+          <p className="desk-login-help">
+            Access is reserved for authorized team members. Contact your administrator if you need help
+            signing in.
           </p>
+          <Link to="/" className="desk-link">
+            <Icon name="ArrowLeft" />
+            Back to website
+          </Link>
         </div>
-        <p className="login-footer">
-          © {new Date().getFullYear()} Swiss Behavioral Health
-        </p>
-      </div>
+      </section>
     </main>
   );
-}
-
-export function headers() {
-  return privateHeaders;
 }

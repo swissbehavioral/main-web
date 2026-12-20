@@ -76,6 +76,10 @@ export const createLead = (input: LeadInput): Promise<Lead> =>
 
 export const listLeads = (): Promise<Lead[]> => api.listLeads();
 
+/** The notification poll needs identifiers and routing fields only. */
+export const listLeadSignals = (): Promise<Pick<Lead, "id" | "kind" | "status" | "createdAt" | "assignedTo">[]> =>
+  leadsProvider === "appwrite" ? appwriteProvider.listLeads({signalsOnly:true}) : fileProvider.listLeads();
+
 export const getLead = (id: string, options?: { includeInsurance?: boolean }): Promise<Lead | undefined> =>
   api.getLead(id, options);
 

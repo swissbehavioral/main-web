@@ -10,6 +10,9 @@ export function securityHeaders(url: string, nonce: string, production = process
   'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=(), browsing-topics=()',
   'Cross-Origin-Opener-Policy':'same-origin',
  };
+ // Preserve the Origin on same-site form posts, including sign-in before hydration.
+ // Never forward workspace URLs to another origin.
+ if(/^\/admin(?:\/|$)/.test(origin.pathname))headers['Referrer-Policy']='same-origin';
  if(production && origin.protocol==='https:') headers['Strict-Transport-Security']='max-age=31536000';
  if(origin.hostname.endsWith('.workers.dev'))headers['X-Robots-Tag']='noindex, follow';
  if(/^\/(admin|api)(\/|$)/.test(origin.pathname)) {headers['Cache-Control']='no-store, private';headers['X-Robots-Tag']='noindex, nofollow, noarchive';}

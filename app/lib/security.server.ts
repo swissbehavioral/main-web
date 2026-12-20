@@ -19,6 +19,6 @@ export function rateLimit(key: string, limit = 30, duration = 60_000) {
   if (!item || item.until < now) { item = { count: 0, until: now + duration }; attempts.set(key, item); }
   if (++item.count > limit) throw new Response("Too many attempts. Please wait and try again.", { status: 429, headers: { "Retry-After": String(Math.ceil((item.until - now) / 1000)) } });
 }
-export const privateHeaders = { "Cache-Control": "no-store, private", "X-Content-Type-Options":"nosniff", "Referrer-Policy":"no-referrer", "X-Robots-Tag":"noindex, nofollow, noarchive" };
+export const privateHeaders = { "Cache-Control": "no-store, private", "X-Content-Type-Options":"nosniff", "Referrer-Policy":"same-origin", "X-Robots-Tag":"noindex, nofollow, noarchive" };
 
 export { readFormData } from "./http-security.server.ts";

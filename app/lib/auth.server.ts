@@ -1,11 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
+import { profileKey,profilePhoto } from "./account-photo.server";
 import { Account } from "node-appwrite";
 import { createCookieSessionStorage, redirect } from "react-router";
 import { appwriteAuthEnabled, createUserClient, getUsers, getServerClient } from "./appwrite.server";
 import { can, roleFromLabels, type Permission, type StaffRole } from "./permissions";
 import { sessionSecret } from "./security.server";
 export const adminSessionStorage = createCookieSessionStorage({ cookie: { name: "sbh_admin_session", httpOnly: true, path: "/", sameSite: "lax", secrets: [sessionSecret], secure: process.env.NODE_ENV === "production", maxAge: 28800 } });
-export interface AdminIdentity { id: string; email: string; name: string; role: StaffRole; provider: "appwrite" | "shared-password"; }
+export interface AdminIdentity { photo?:string; verified?:boolean; id: string; email: string; name: string; role: StaffRole; provider: "appwrite" | "shared-password"; }
 interface LoginIdentity extends AdminIdentity { secret?: string; }
 export function checkAdminPassword(input: string) {
   const expected = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV !== "production" ? "sbh-admin" : "");
@@ -39,7 +40,7 @@ export async function getAdminIdentity(request: Request): Promise<AdminIdentity 
       const user = await new Account(createUserClient().setSession(secret)).get();
       const role = roleFromLabels(user.labels);
       if (!role || !user.status) return null;
-      return { id: user.$id, email: user.email, name: user.name, role, provider: "appwrite" };
+      return { id: user.$id, email: user.email, name: user.name, role, provider: "appwrite", verified: user.emailVerification, photo: profilePhoto(user.prefs?.[profileKey]) };
     } catch (e) { if ([401,403,404].includes((e as {code:number}).code)) return null; throw new Response("Authentication service unavailable. Try again shortly.", {status:503}); }
   }
   if (session.get("provider") !== "shared-password") return null;

@@ -2,7 +2,9 @@ import { StaffProfile } from "../components/staff-profile";
 import { getStaffProfile } from "../lib/staff-profile";
 import { ResourcesExperience } from "../components/resources-experience";
 import { toResourcePost } from "../lib/resource-adapter";
-import { data } from "react-router";
+import { data, Link, useLocation } from "react-router";
+import { Icon } from "../components/workspace/icon";
+import { adminBackLink } from "../lib/admin-navigation";
 import { useEffect } from "react";
 import { savedPreviewAnchor } from "../lib/page-editor-sections";
 import { requirePermission } from "../lib/auth.server";
@@ -26,34 +28,49 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       previewAnchor: savedPreviewAnchor(record.id, search.get("section")),
       live: !!record.published && !record.archived,
       doc: { ...record.draft, customized: true },
-      posts:
-        record.path === "/resources"
-          ? (await listPublishedPosts()).map(toResourcePost)
-          : [],
+      posts: record.path === "/resources" ? (await listPublishedPosts()).map(toResourcePost) : [],
     },
     { headers: privateHeaders },
   );
 }
 export function meta() {
-  return [
-    { title: "Private draft preview | SBH" },
-    { name: "robots", content: "noindex, nofollow" },
-  ];
+  return [{ title: "Private draft preview | SBH" }, { name: "robots", content: "noindex, nofollow" }];
 }
 export default function Preview({
   loaderData: { doc, posts, member, live, previewAnchor },
 }: Route.ComponentProps) {
+  const location = useLocation();
+  const parent = adminBackLink(location.pathname, location.search);
   useEffect(() => {
     if (previewAnchor && !window.location.hash && window.scrollY === 0)
       document.getElementById(previewAnchor)?.scrollIntoView({ behavior: "instant" });
   }, [previewAnchor]);
   return (
-    <div className="cms-private-preview">
-      <div className="draft-preview-banner">
-        {live ? "Private saved draft. Visitors see the published version." : "Private saved draft. This content is not currently published."}
-      </div>
-      <div className="public-body">
-        {member ? <StaffProfile member={member} /> : doc.kind === "post" ? (
+    <div className="cms-private-preview public-body">
+      <header className="desk-preview-header">
+        <span>
+          <Icon name="LockKey" />
+          Private saved draft
+        </span>
+        <p>{live ? "Visitors see the published version." : "This content is currently unpublished."}</p>
+        {parent && (
+          <Link to={parent.to}>
+            <Icon name="ArrowLeft" />
+            {parent.label}
+          </Link>
+        )}
+      </header>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        onSubmitCapture={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+      >
+        {member ? (
+          <StaffProfile member={member} />
+        ) : doc.kind === "post" ? (
           <article className="management-card article-reading">
             <p>{doc.category}</p>
             <h1 className="cms-preview-title">{doc.title}</h1>
@@ -67,7 +84,7 @@ export default function Preview({
         ) : (
           <ContractPage doc={doc} preview />
         )}
-      </div>
+      </main>
     </div>
   );
 }

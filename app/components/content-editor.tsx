@@ -1,15 +1,24 @@
-import { safeArticleUrl } from "../lib/article-links";
-import { contentPendingMessage, contentSaveMessage, isContentEditField } from "../lib/content-feedback";
+import { articleSlug, insertArticleLink, sectionFieldError } from "../lib/editor-workflow";
+import { Icon } from "./workspace/icon";
+import { Sheet, Notice, Blank, IconButton } from "./workspace/ui";
+import { formatFacilityTimestamp } from "../lib/calendar";
+import { contentPendingMessage, contentSaveMessage } from "../lib/content-feedback";
 import { useUnsavedChanges } from "../lib/use-unsaved-changes";
 import { contentPreviewUrl, sanitizeLibrarySearch } from "../lib/admin-navigation";
 import { designedPageIds, pageBlockLimit } from "../lib/page-copy";
 import { pageSeeds } from "../data/content-seeds";
-import { callSectionLabel, galleryFieldPhoto, pageEditorSections, pageFieldLabel, savedPreviewAnchor } from "../lib/page-editor-sections";
+import {
+  callSectionLabel,
+  galleryFieldPhoto,
+  pageEditorSections,
+  pageFieldLabel,
+  savedPreviewAnchor,
+} from "../lib/page-editor-sections";
 import { hasStaffProfile, team } from "../data/team";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { Form, Link, useLocation, useNavigation, useOutletContext, useSearchParams } from "react-router";
 import type { ContentRecord, ContentBlock } from "../lib/content.types";
-import { BLOCK_TYPES, blockLabels } from "../lib/content.types";
+import { BLOCK_TYPES, blockLabels, matchesPublished } from "../lib/content.types";
 import { ContentBlocks } from "./content-blocks";
 export function ContentEditor({
   record,
@@ -28,545 +37,1045 @@ export function ContentEditor({
   saved?: boolean;
   savedAction?: string | null;
 }) {
-  const [invalidMessage,setInvalidMessage]=useState("");
-  const [editorView,setEditorView] = useState("write");
-  const [blockQuery, setBlockQuery] = useState("");
-  const [linkTarget, setLinkTarget] = useState<number | null>(null), [linkLabel,setLinkLabel] = useState(""), [linkUrl,setLinkUrl] = useState(""), [linkError,setLinkError]=useState("");
-  const [seoTitle,setSeoTitle]=useState(record.draft.seoTitle || ""), [seoDescription,setSeoDescription]=useState(record.draft.metaDescription || ""), [slug,setSlug]=useState(record.path.replace("/resources/", ""));
-  const [title, setTitle] = useState(record.draft.title || ""), [summary, setSummary] = useState(record.draft.summary || "");
-  const fixedLayout = designedPageIds.has(record.id);
-  const seed = fixedLayout ? pageSeeds.find(page => page.id === record.id) : undefined;
-  const sections = fixedLayout ? pageEditorSections(record.id) : [];
-  const [params] = useSearchParams();
-  const location = useLocation();
-  const workspace = useOutletContext<{ sessionExpired: boolean } | undefined>();
-  const [sectionId, setSectionId] = useState(params.get("section") || "");
-  const selectedSection = sections.find(section => section.id === sectionId) ?? sections[0];
-  const profile = record.id === "page-team" && team.members.find(member => hasStaffProfile(member) && member.id === selectedSection?.id);
-  const editingSteps = selectedSection?.label === callSectionLabel;
-  const previewAnchor = savedPreviewAnchor(record.id, selectedSection?.id);
-  const previewUrl = contentPreviewUrl(record.id, selectedSection?.id, params.get("library") || "", profile ? profile.id : undefined)
-    + (previewAnchor ? "#" + previewAnchor : "");
-  const query = blockQuery.trim().toLowerCase();
-  const [blocks, setBlocks] = useState<ContentBlock[]>(
-      record.draft.body.map((block, index) =>
-        fixedLayout
-          ? { ...block, slot: block.slot ?? `${record.id}:${index}` }
-          : block,
+  const [params] = useSearchParams(),
+    location = useLocation(),
+    navigation = useNavigation();
+  const workspace = useOutletContext<{ sessionExpired?: boolean } | undefined>();
+  const post = record.kind === "post",
+    fresh = record.updatedAt === "new";
+  const fixed = designedPageIds.has(record.id);
+  const seed = fixed ? pageSeeds.find((page) => page.id === record.id) : undefined;
+  const sections = useMemo(() => (fixed ? pageEditorSections(record.id) : []), [fixed, record.id]);
+  const [sectionId, choose] = useState(params.get("section") || "");
+  const section = sections.find((s) => s.id === sectionId) ?? sections[0];
+  const member =
+    record.id === "page-team" && team.members.find((m) => hasStaffProfile(m) && m.id === section?.id);
+  const initial = useMemo(
+    () => ({
+      ...record.draft,
+      body: record.draft.body.map((block, i) =>
+        fixed ? { ...block, slot: block.slot ?? `${record.id}:${i}` } : block,
       ),
-    ),
-    [preview, setPreview] = useState(false),
-    [dirty, setDirty] = useState(false);
-  const navigation = useNavigation();
-  const blockKeys = useRef(record.draft.body.map((_, index) => index));
-  const nextBlockKey = useRef(record.draft.body.length);
-  const [blockAnnouncement, setBlockAnnouncement] = useState("");
-  const [removedBlock, setRemovedBlock] = useState<{ block: ContentBlock; key: number; index: number } | null>(null);
+    }),
+    [fixed, record],
+  );
+  const [doc, setDoc] = useState(initial);
+  const { title, summary, body: blocks } = doc;
+  const [slugEdited, setSlugEdited] = useState(!fresh);
+  const slug = post
+    ? fresh && !slugEdited
+      ? articleSlug(title)
+      : doc.path.replace(/^\/resources\//, "")
+    : "";
+  const path = post ? "/resources/" + slug : record.path;
+  const library = sanitizeLibrarySearch(params.get("library") || "");
+  const anchor = savedPreviewAnchor(record.id, section?.id);
+  const previewUrl =
+    contentPreviewUrl(record.id, section?.id, library, member ? member.id : undefined) +
+    (anchor ? "#" + anchor : "");
+  const [query, search] = useState("");
+  const [view, selectView] = useState(
+    ["details", "seo"].includes(params.get("pane") || "") ? params.get("pane")! : "write",
+  );
+  const [pending, setPending] = useState<"publish" | "unpublish" | "archive" | "restore" | null>(null);
+  const [preview, setPreview] = useState(false);
+  const [link, setLink] = useState<{
+    index: number;
+    start: number;
+    end: number;
+    label: string;
+    url: string;
+    error: string;
+  } | null>(null);
+  const keys = useRef(doc.body.map((_, i) => i));
+  const nextKey = useRef(doc.body.length);
+  const [removed, undo] = useState<{ index: number; key: number; block: ContentBlock } | null>(null);
+  const [announcement, announce] = useState("");
+  const [issues, setIssues] = useState<string[]>([]);
+  const [showResult, setShowResult] = useState(true);
+  const [checked, confirm] = useState(false);
+  const snapshot = useMemo(
+    () => JSON.stringify({ ...initial, path: fresh ? "/resources/" : record.path }),
+    [initial, fresh, record.path],
+  );
+  const dirty = useMemo(() => JSON.stringify({ ...doc, path }) !== snapshot, [doc, path, snapshot]);
   const busy = navigation.state !== "idle";
-  const pendingIntent = navigation.formMethod === "POST" ? navigation.formData?.get("intent") : null;
-  useUnsavedChanges(dirty || (linkTarget !== null && !!(linkLabel.trim() || linkUrl.trim())));
+  const locked = busy || sessionExpired || !!workspace?.sessionExpired;
+  const intent = navigation.formMethod === "POST" ? navigation.formData?.get("intent") : null;
+  const errorRef = useRef<HTMLDivElement>(null);
+  const work = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  const focusingInvalid = useRef(false);
-  function update(index: number, patch: Partial<ContentBlock>) {
-    setDirty(true);
-    setBlocks((items) =>
-      items.map((b, i) => (i === index ? { ...b, ...patch } : b)),
+  const edited = blocks.flatMap((b, i) => (b.text !== record.draft.body[i]?.text ? [i] : []));
+  const fields = useMemo(
+    () =>
+      seed
+        ? blocks.map((block, index) => {
+            const original = seed.body[index] ?? block;
+            const group = sections.find((s) => s.start <= index && s.end > index);
+            const label = pageFieldLabel(record.id, original, index);
+            const limit = pageBlockLimit(original, record.draft.body[index]);
+            return {
+              block,
+              index,
+              group,
+              label,
+              original,
+              limit,
+              photo: galleryFieldPhoto(record.id, index),
+              error: sectionFieldError(record.id, index, block, original, record.draft.body[index]),
+            };
+          })
+        : [],
+    [record, sections, seed, blocks],
+  );
+  const term = query.toLowerCase().trim();
+  const matches = fields.filter(({ block, original, group, label }) =>
+    term
+      ? [block.text, original.text, group?.label, label].some((s) => s?.toLowerCase().includes(term))
+      : group?.id === section?.id,
+  );
+  const fieldIssues = fields.filter((f) => f.error);
+  const missing = [
+    !title.trim() && "a title",
+    post && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && "a valid URL slug",
+    !summary.trim() && "an introduction",
+    !blocks.some((b) => b.text.trim()) && "body text",
+    post && !doc.author.trim() && "an author",
+  ].filter(Boolean);
+  useUnsavedChanges(dirty || !!(link && (link.label.trim() || link.url.trim())));
+  useEffect(() => {
+    if (errors.length) {
+      setShowResult(true);
+      setPending(null);
+      confirm(false);
+      requestAnimationFrame(() => errorRef.current?.focus());
+    }
+  }, [errors]);
+  const first = fieldIssues[0];
+  const feedback = issues.length ? issues : showResult || conflict || sessionExpired ? errors : [];
+  const unchanged = matchesPublished(record);
+  const visible = !!record.published && !record.archived;
+  const status = record.archived
+    ? "Archived"
+    : !record.published
+      ? "Private draft"
+      : unchanged
+        ? "Published"
+        : "Unpublished edits";
+  const paneLabels = [
+    ["write", post ? "Write article" : "Page text"],
+    ["details", post ? "Details & review" : "Page details"],
+    ["seo", "Search & sharing"],
+  ];
+  function change(patch: Partial<typeof doc>) {
+    setShowResult(false);
+    setIssues([]);
+    setDoc((old) => ({ ...old, ...patch }));
+  }
+  function updateBlock(index: number, patch: Partial<ContentBlock>) {
+    change({ body: blocks.map((block, i) => (i === index ? { ...block, ...patch } : block)) });
+  }
+  function showSection(id: string, field?: number) {
+    choose(id);
+    selectView("write");
+    search("");
+    requestAnimationFrame(() => {
+      const el = field === undefined ? work.current : document.getElementById("page-field-" + field);
+      if (el) {
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: field === undefined ? "start" : "center" });
+      }
+    });
+  }
+  function focusBlock(index: number, caret?: number) {
+    requestAnimationFrame(() => {
+      const field = form.current?.querySelector<HTMLTextAreaElement>("#block-" + index);
+      if (field) {
+        field.focus();
+        if (caret !== undefined) field.setSelectionRange(caret, caret);
+      }
+    });
+  }
+  function shift(index: number, offset: number) {
+    const body = blocks.slice(),
+      next = index + offset;
+    [body[index], body[next]] = [body[next], body[index]];
+    [keys.current[index], keys.current[next]] = [keys.current[next], keys.current[index]];
+    change({ body });
+    announce(`Moved to position ${next + 1} of ${body.length}.`);
+    requestAnimationFrame(() => {
+      const target = form.current?.querySelector<HTMLButtonElement>(
+        `[data-blocks="${next}"] button[data-move="${offset}"]:not(:disabled)`,
+      );
+      if (target) target.focus();
+      else focusBlock(next);
+    });
+  }
+  function addBlock(type: ContentBlock["type"] = "paragraph") {
+    if (blocks.length >= 80) return;
+    keys.current.push(nextKey.current++);
+    change({ body: [...blocks, { type, text: "" }] });
+    announce(`${blockLabels[type]} added.`);
+    focusBlock(blocks.length);
+  }
+  function removeBlock(index: number) {
+    undo({ index, key: keys.current[index], block: blocks[index] });
+    keys.current.splice(index, 1);
+    change({ body: blocks.filter((_, i) => i !== index) });
+    announce(`Block ${index + 1} removed. You can undo the removal.`);
+    requestAnimationFrame(() =>
+      form.current?.querySelector<HTMLButtonElement>("#desk-undo-block")?.focus(),
     );
   }
-  function move(index: number, offset: number) {
-    setDirty(true);
-    const key = blockKeys.current[index];
-    [blockKeys.current[index], blockKeys.current[index + offset]] = [blockKeys.current[index + offset], blockKeys.current[index]];
-    setBlockAnnouncement(`Block moved to position ${index + offset + 1} of ${blocks.length}.`);
-    setBlocks((items) => {
-      const next = [...items];
-      [next[index], next[index + offset]] = [next[index + offset], next[index]];
-      return next;
-    });
-    requestAnimationFrame(() => {
-      const block = form.current?.querySelector<HTMLElement>(`[data-block-key="${key}"]`);
-      const direction = offset < 0 ? "up" : "down";
-      (block?.querySelector<HTMLButtonElement>(`[data-move="${direction}"]:not(:disabled)`) ?? block?.querySelector<HTMLElement>("summary"))?.focus();
-    });
+  function insertLink() {
+    if (!link) return;
+    const result = insertArticleLink(blocks[link.index].text, link.start, link.end, link.label, link.url);
+    if (result.error || result.text === undefined) {
+      setLink({ ...link, error: result.error || "Check the link." });
+      return;
+    }
+    updateBlock(link.index, { text: result.text });
+    setLink(null);
+    focusBlock(link.index, result.caret);
   }
-  const matchingFields = blocks.flatMap((block, index) => {
-    if (!seed) return [];
-    const section = sections.find(group => index >= group.start && index < group.end);
-    const original = seed.body[index] ?? block;
-    const label = pageFieldLabel(record.id, original, index);
-    const match = query
-      ? [block.text, original.text, section?.label, label].some(text => text?.toLowerCase().includes(query))
-      : section?.id === selectedSection?.id;
-    return match ? [{ block, original, label, section, index }] : [];
-  });
-  return (
-    <div className="management">
-      <div className="management-heading">
-        <div>
-          <h2>
-            {record.kind === "page" ? profile ? `Edit profile · ${profile.name}` : record.draft.title : "Blog editor"}
-          </h2>
+  function review(action: NonNullable<typeof pending>) {
+    setIssues([]);
+    confirm(false);
+    setPending(action);
+  }
+  const actionName =
+    pending === "unpublish"
+      ? "Unpublish article"
+      : pending === "archive"
+        ? "Archive article"
+        : pending === "restore"
+          ? "Restore article"
+          : post
+            ? "Publish article"
+            : "Publish changes";
+  const articleWordCount = blocks.reduce(
+    (n, b) => n + (b.text.trim() ? b.text.trim().split(/\s+/).length : 0),
+    0,
+  );
+
+  const liveValues = {
+    title,
+    summary,
+    slug,
+    eyebrow: doc.eyebrow,
+    metaDescription: doc.metaDescription,
+    seoTitle: doc.seoTitle || "",
+    author: doc.author,
+    reviewer: doc.reviewer,
+    category: doc.category,
+    sources: doc.sources,
+    reviewNotes: doc.reviewNotes,
+    editorSection: section?.id || "",
+    editorPane: view,
+    revision: record.updatedAt,
+    body: JSON.stringify(blocks),
+    library,
+    staffId,
+  };
+  const intro = (
+    <section className="desk-panel desk-stack">
+      <h2>{post ? "Article introduction" : "Page introduction"}</h2>
+      <label className="desk-field">
+        {post ? "Article title" : "Page title"}
+        <input
+          id="doc-title"
+          value={title}
+          aria-required="true"
+          maxLength={180}
+          onChange={(e) => change({ title: e.target.value })}
+        />
+        <small>{title.length} / 180</small>
+      </label>
+      {post && (
+        <label className="desk-field">
+          URL slug
+          <input
+            value={slug}
+            maxLength={169}
+            readOnly={!!record.published}
+            id="doc-slug"
+            autoComplete="off"
+            aria-required="true"
+            spellCheck={false}
+            onChange={(e) => {
+              setSlugEdited(true);
+              change({ path: "/resources/" + e.target.value });
+            }}
+          />
+          <small>
+            {record.published
+              ? "Published URLs are locked to preserve links."
+              : "Use lowercase words separated by hyphens."}{" "}
+            {path}
+          </small>
+        </label>
+      )}
+      <label className="desk-field">
+        {post ? "Article excerpt" : "Introduction"}
+        <textarea
+          value={summary}
+          id="doc-summary"
+          rows={3}
+          maxLength={1000}
+          onChange={(e) => change({ summary: e.target.value })}
+        />
+        <small>{summary.length.toLocaleString("en-US")} / 1,000</small>
+      </label>
+      <label className="desk-field">
+        Section label
+        <input value={doc.eyebrow} maxLength={100} onChange={(e) => change({ eyebrow: e.target.value })} />
+      </label>
+    </section>
+  );
+  const menu = (
+    <div className="desk-outline desk-panel">
+      {fixed ? (
+        <>
+          <h2>Sections</h2>
+          <label className="desk-search">
+            <Icon name="MagnifyingGlass" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                selectView("write");
+                search(e.target.value);
+              }}
+              placeholder="Find text on this page"
+              aria-label="Find text on this page"
+            />
+          </label>
+          <label className="desk-field desk-outline-jump">
+            Page section
+            <select value={section?.id || ""} onChange={(e) => showSection(e.target.value)}>
+              {sections.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <nav aria-label="Page sections">
+            {sections.map((s) => {
+              const count = edited.filter((i) => i >= s.start && i < s.end).length;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-current={s.id === section?.id && !term && view === "write" ? "true" : undefined}
+                  onClick={() => showSection(s.id)}
+                >
+                  <span>{s.label}</span>
+                  {count ? <b aria-label={count + " changed"}>{count}</b> : <Icon name="CaretRight" />}
+                </button>
+              );
+            })}
+          </nav>
+        </>
+      ) : (
+        <>
+          <h2>Article outline</h2>
           <p>
-            {record.kind === "page"
-              ? "Update page text, preview your draft, and publish when ready."
-              : "Compose an article using headings, paragraphs, lists, quotations, and notices."}
+            {articleWordCount.toLocaleString("en-US")} {articleWordCount === 1 ? "word" : "words"} ·{" "}
+            {blocks.length} of 80 blocks
           </p>
+          <nav aria-label="Article blocks">
+            {blocks.map((block, i) => (
+              <button
+                type="button"
+                key={keys.current[i]}
+                onClick={() => {
+                  selectView("write");
+                  focusBlock(i);
+                }}
+              >
+                <span>
+                  {i + 1}. {block.text.trim().slice(0, 48) || blockLabels[block.type]}
+                </span>
+                <Icon name="CaretRight" />
+              </button>
+            ))}
+          </nav>
+          <button type="button" className="desk-btn secondary" onClick={() => setPreview(true)}>
+            <Icon name="Eye" />
+            Preview unsaved text
+          </button>
+        </>
+      )}
+    </div>
+  );
+  const heading = member
+    ? member.name
+    : fresh
+      ? "New article"
+      : record.path === "/"
+        ? "Home"
+        : record.draft.title || "Edit content";
+  return (
+    <div className="desk-editor">
+      <div className="desk-edit-top">
+        <div>
+          <h1 tabIndex={-1}>{heading}</h1>
+          <div className="desk-actions">
+            <span className={"desk-tag" + (visible && unchanged ? " positive" : "")}>{status}</span>
+            <span>{member ? "/team/" + member.id : path}</span>
+            {dirty ? (
+              <span role="status" className="desk-tag">
+                Unsaved changes
+              </span>
+            ) : Number.isFinite(Date.parse(record.updatedAt)) ? (
+              <small>Saved {formatFacilityTimestamp(record.updatedAt)}</small>
+            ) : null}
+          </div>
         </div>
-        <div className="management-actions">
-          {!fixedLayout && (
-            <button
-              className="admin-button secondary"
-              type="button"
-              aria-expanded={preview}
-              aria-controls={preview ? "current-block-preview" : undefined}
-              onClick={() => { if (!preview) setEditorView("write"); setPreview(!preview); }}
-            >
-              {preview ? "Hide block preview" : "Preview current blocks"}
-            </button>
-          )}
-          {record.updatedAt !== "new" && (
-            <Link
-              to={previewUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Preview saved draft <span className="sr-only">(opens in a new tab)</span>↗
+        <div className="desk-actions">
+          {!fresh && (
+            <Link className="desk-link" to={previewUrl} target="_blank" rel="noreferrer">
+              Saved preview <Icon name="ArrowUpRight" />
+              <span className="desk-visually-hidden"> in a new tab</span>
             </Link>
           )}
+          <button
+            className="desk-btn secondary"
+            form="edit-document"
+            type="submit"
+            name="intent"
+            value="save"
+            disabled={locked || !dirty}
+          >
+            {intent === "save" ? "Saving…" : "Save draft"}
+          </button>
+          <button
+            type="button"
+            className="desk-btn"
+            disabled={locked}
+            onClick={() => review(record.archived ? "restore" : "publish")}
+          >
+            {record.archived ? "Review & restore" : "Review & publish"}
+          </button>
         </div>
       </div>
-      {invalidMessage && <p role="alert" className="management-error">{invalidMessage}</p>}
-      {pendingIntent && <p role="status" className="management-help">{contentPendingMessage(pendingIntent)}</p>}
-      {dirty && record.updatedAt !== "new" && <p className="management-help">The saved draft preview does not include your unsaved changes.</p>}
-      {errors.length > 0 && (
-        <div role="alert" className="management-error">
-          {errors.map((e) => (
-            <p key={e}>{sessionExpired && workspace?.sessionExpired ? "Your changes were not saved. Your edits are still here." : e}</p>
-          ))}
-          {sessionExpired && !workspace?.sessionExpired && <p><Link to={`/admin/login?redirectTo=${encodeURIComponent(location.pathname + location.search)}`}>Sign in again</Link></p>}
-          {conflict && record.updatedAt !== "new" && <p><Link to={previewUrl} target="_blank" rel="noopener noreferrer">Review the latest saved draft in a new tab ↗<span className="sr-only"> (opens in a new tab)</span></Link></p>}
+      {feedback.length > 0 && (
+        <div tabIndex={-1} ref={errorRef}>
+          <Notice error>
+            {feedback.map((e, i) => (
+              <p key={i}>
+                {sessionExpired && workspace?.sessionExpired
+                  ? "Your edits are still here. Sign in again before saving."
+                  : e}
+              </p>
+            ))}
+            {sessionExpired && !workspace?.sessionExpired && (
+              <Link
+                className="desk-link"
+                to={`/admin/login?redirectTo=${encodeURIComponent(location.pathname + location.search)}`}
+              >
+                Sign in again
+              </Link>
+            )}
+            {conflict && !fresh && (
+              <Link to={previewUrl} className="desk-link" target="_blank" rel="noopener noreferrer">
+                Review latest draft in a new tab <Icon name="ArrowUpRight" />
+              </Link>
+            )}
+            {first && (
+              <button
+                className="desk-link"
+                type="button"
+                onClick={() => showSection(first.group?.id || "", first.index)}
+              >
+                Go to {first.label}
+              </button>
+            )}
+          </Notice>
         </div>
       )}
-      {saved && !dirty && (
-        <p role="status" className="management-success">
-          {contentSaveMessage(savedAction, !!record.published)}
-        </p>
+      {intent && <p role="status">{contentPendingMessage(intent)}</p>}
+      {saved && showResult && !dirty && !feedback.length && (
+        <Notice>{contentSaveMessage(savedAction, !!record.published)}</Notice>
       )}
-      <nav className="editor-workflow" aria-label="Editor sections"><button type="button" aria-pressed={editorView==="write"} onClick={()=>setEditorView("write")}>{record.kind==="post"?"Write article":"Page text"}</button><button type="button" aria-pressed={editorView==="settings"} onClick={()=>setEditorView("settings")}>{record.kind==="post"?"Article details & SEO":"Search settings"}</button></nav>
+      <nav className="desk-switcher" aria-label="Editor sections">
+        {paneLabels.map(([id, title]) => (
+          <button type="button" key={id} aria-pressed={view === id} onClick={() => selectView(id)}>
+            {title}
+          </button>
+        ))}
+      </nav>
       <Form
         method="post"
+        id="edit-document"
         ref={form}
-        className="cms-editor"
+        className="desk-edit-grid"
         aria-busy={busy}
-        onSubmit={event => {
-          if (linkTarget !== null) {
+        onSubmit={(event) => {
+          const action = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
+          const messages = [];
+          if (link || !action || locked || (action !== "save" && (!checked || action !== pending))) {
             event.preventDefault();
-            setEditorView("write");
-            setInvalidMessage("Add or cancel the pending link before saving or publishing.");
-            requestAnimationFrame(() => {
-              const field = form.current?.querySelector<HTMLInputElement>(".cms-link-controls input");
-              const panel = field?.closest("details");
-              if (panel) panel.open = true;
-              field?.focus();
-            });
+            return;
           }
+          if (!title.trim()) messages.push("Enter a title before saving.");
+          if (post && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
+            messages.push("Use lowercase words and hyphens for the URL slug.");
+          if (first)
+            messages.push((first.group?.label || "Page text") + " · " + first.label + ". " + first.error);
+          if (messages.length) {
+            event.preventDefault();
+            setPending(null);
+            setIssues(messages);
+            if (!title.trim() || (post && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)))
+              selectView(post ? "write" : "details");
+            requestAnimationFrame(() => errorRef.current?.focus());
+            return;
+          }
+          setPending(null);
+          setIssues([]);
+          setShowResult(false);
         }}
-        onInvalidCapture={(event) => {
-          event.preventDefault();
-          if (focusingInvalid.current) return;
-          focusingInvalid.current = true;
-          const field = event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-          const panel = field.closest("details");
-          if (panel) panel.open = true;
-          setEditorView(field.closest(".cms-edit-details") ? "settings" : "write");
-          setInvalidMessage(field.validationMessage || "Check the highlighted field before saving or publishing.");
-          requestAnimationFrame(() => {
-            field.focus();
-            focusingInvalid.current = false;
-          });
-        }}
-        onChange={event => {if (isContentEditField((event.target as Element).getAttribute("name") || "")) setDirty(true);setInvalidMessage("");}}
       >
-        <input type="hidden" name="editorSection" value={selectedSection?.id ?? ""} />
-        <input type="hidden" name="library" value={sanitizeLibrarySearch(params.get("library") || "")} />
-        <input type="hidden" name="revision" value={record.updatedAt} />
-        <input type="hidden" name="staffId" value={staffId} />
-        <input type="hidden" name="body" value={JSON.stringify(blocks)} />
-        <div className="cms-editor-main" inert={busy}>
-          <div hidden={editorView!=="write"}>
-          <details className="cms-page-intro" open={!fixedLayout}>
-            <summary>{fixedLayout ? "Page title & introduction" : "Article title & introduction"}</summary>
-            <section className="management-form">
-            <label>
-              {record.kind === "post" ? "Article title" : "Page title"}
-              <input
-                name="title"
-                required
-                maxLength={180}
-                aria-describedby="content-title-count"
-                value={title} onChange={event => setTitle(event.target.value)}
-              />
-              <small id="content-title-count">{title.length} / 180 characters</small>
-            </label>
-            <label>
-              Introduction / excerpt
-              <textarea
-                name="summary"
-                rows={3}
-                maxLength={1000}
-                aria-describedby="content-summary-count"
-                value={summary} onChange={event => setSummary(event.target.value)}
-              />
-              <small id="content-summary-count">{summary.length} / 1,000 characters</small>
-            </label>
-            <div className="cms-fields">
-              <label>
-                Section label
-                <input
-                  name="eyebrow"
-                  maxLength={100}
-                  defaultValue={record.draft.eyebrow}
-                />
-              </label>
-              {record.kind === "post" ? (
-                <label>
-                  URL slug
-                  <input
-                    name="slug"
-                    required
-                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                    aria-describedby="article-slug-help"
-                    value={slug} onChange={e=>setSlug(e.target.value)}
-                    readOnly={!!record.published}
-                  />
-                  <small id="article-slug-help">
-                    Lowercase words separated by hyphens. Published URLs are
-                    protected.
-                  </small>
-                </label>
-              ) : (
-                <label>
-                  Public URL
-                  <input value={record.path} readOnly />
-                </label>
-              )}
-            </div>
-            </section>
-          </details>
-          {fixedLayout ? (
-            <section className="cms-section-editor" aria-labelledby="cms-section-heading">
-              <header className="cms-section-controls">
-                <label>Page section
-                  <select value={selectedSection?.id ?? ""} onChange={event => { setSectionId(event.target.value); setBlockQuery(""); }}>
-                    {sections.map(section => <option key={section.id} value={section.id}>{section.label}</option>)}
-                  </select>
-                </label>
-                <label>Find text across this page
-                  <input type="search" value={blockQuery} onChange={event => setBlockQuery(event.target.value)} placeholder="Search headings and copy" />
-                </label>
-              </header>
-              <div className="cms-section-heading">
-                <h3 id="cms-section-heading">{query ? "Search results" : selectedSection?.label}</h3>
-                <span>{matchingFields.length} {matchingFields.length === 1 ? "field" : "fields"}</span>
-              </div>
-              {matchingFields.length === 0 && <p className="management-empty">No matching text. Try a different search.</p>}
-              <div className={!query && editingSteps ? "cms-step-pairs" : undefined}>
-                {matchingFields.map(({ block, original, label, section, index }) => {
-                  const limit = pageBlockLimit(original, record.draft.body[index]);
-                  const photo = galleryFieldPhoto(record.id, index);
-                  return (
-                    <div className={photo ? "cms-section-field cms-photo-field" : "cms-section-field"} key={block.slot ?? index}>
-                      {photo && (
-                        <img src={photo.src} srcSet={photo.srcSet} sizes="(max-width: 600px) 92px, 148px"
-                          width={photo.width} height={photo.height} loading="lazy" decoding="async"
-                          alt={original.text} />
-                      )}
-                      <label htmlFor={`page-field-${index}`}>{query && section ? `${section.label} · ` : ""}{label}</label>
-                      <textarea id={`page-field-${index}`} value={block.text} maxLength={limit}
-                        rows={photo ? 3 : limit <= 240 ? 2 : 4}
-                        aria-describedby={`page-limit-${index}`}
-                        onChange={event => update(index, { text: event.target.value })} />
-                      <small id={`page-limit-${index}`}>{original.text.includes("\n") ? `Keep ${original.text.split("\n").length} lines · ` : ""}{block.text.length} / {limit}</small>
+        {Object.entries(liveValues).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value ?? ""} />
+        ))}
+        {post && doc.reviewRequired && <input type="hidden" name="reviewRequired" value="on" />}
+        {view === "write" && menu}
+        <div className="desk-stack desk-edit-work" tabIndex={-1} ref={work} inert={busy}>
+          {view === "write" ? (
+            <>
+              {post && intro}
+              {fixed ? (
+                <section className="desk-panel desk-stack">
+                  <header className="desk-row-title">
+                    <h2>{term ? "Search results" : section?.label}</h2>
+                    <small>
+                      {matches.length} {matches.length === 1 ? "field" : "fields"}
+                    </small>
+                  </header>
+                  {member && !term && (
+                    <p>Publishing updates the team page and its individual profiles together.</p>
+                  )}
+                  {!matches.length ? (
+                    <Blank icon="MagnifyingGlass" title="No matching text">
+                      <button type="button" className="desk-link" onClick={() => search("")}>
+                        Clear search
+                      </button>
+                    </Blank>
+                  ) : (
+                    <div
+                      className={
+                        !term && section?.label === callSectionLabel ? "cms-step-pairs" : "desk-field-grid"
+                      }
+                    >
+                      {matches.map(({ block, index, group, label, original, photo, limit, error }) => (
+                        <div
+                          className={"desk-fixed-field" + (photo ? " desk-fixed-photo" : "")}
+                          key={block.slot || index}
+                        >
+                          {photo && (
+                            <img
+                              src={photo.src}
+                              srcSet={photo.srcSet}
+                              sizes="(max-width:600px) 92px, 148px"
+                              width={photo.width}
+                              height={photo.height}
+                              loading="lazy"
+                              decoding="async"
+                              alt={original.text}
+                            />
+                          )}
+                          <label htmlFor={`page-field-${index}`}>
+                            {term && group ? group.label + " · " : ""}
+                            {label}
+                          </label>
+                          <textarea
+                            id={`page-field-${index}`}
+                            className="desk-input"
+                            value={block.text}
+                            maxLength={limit}
+                            aria-invalid={!!error}
+                            aria-describedby={`page-limit-${index}`}
+                            rows={
+                              photo
+                                ? 3
+                                : limit <= 240
+                                  ? 2
+                                  : Math.max(2, Math.min(9, Math.ceil(block.text.length / 73) + 1))
+                            }
+                            onChange={(e) => updateBlock(index, { text: e.target.value })}
+                          />
+                          <div className="desk-row-title">
+                            <small id={`page-limit-${index}`}>
+                              {error
+                                ? error + " "
+                                : original.text.includes("\n")
+                                  ? `Keep ${original.text.split("\n").length} lines · `
+                                  : ""}
+                              {block.text.length} / {limit}
+                            </small>
+                            {edited.includes(index) && (
+                              <button
+                                type="button"
+                                className="desk-link"
+                                aria-label={"Undo changes to " + label}
+                                onClick={() => updateBlock(index, { text: record.draft.body[index].text })}
+                              >
+                                <Icon name="ArrowBendUpLeft" />
+                                Revert field
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  );
-                })}
-              </div>
-            </section>
-          ) : <div className="management-heading"><h3>Content blocks</h3><span>{blocks.length} / 80 blocks</span></div>}
-          {!fixedLayout && <p className="sr-only" role="status" aria-live="polite">{blockAnnouncement}</p>}
-          {!fixedLayout && removedBlock && <div className="management-help" role="status">
-            <span>Block removed. You can restore the most recently removed block before leaving this editor.</span>{" "}
-            <button type="button" className="admin-button secondary" disabled={busy || linkTarget !== null || blocks.length >= 80} onClick={() => {
-              const index = Math.min(removedBlock.index, blocks.length);
-              blockKeys.current.splice(index, 0, removedBlock.key);
-              setBlocks(items => [...items.slice(0, index), removedBlock.block, ...items.slice(index)]);
-              setBlockAnnouncement(`Block restored at position ${index + 1} of ${blocks.length + 1}.`);
-              setRemovedBlock(null);
-              requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`[data-block-key="${removedBlock.key}"] summary`)?.focus());
-            }}>Undo removal</button>
-            {blocks.length >= 80 && <span> The article is at the 80-block limit.</span>}
-            {linkTarget !== null && <span> Finish or cancel the pending link first.</span>}
-          </div>}
-          {!fixedLayout && blocks.map((block, index) => (
-            <details className="cms-block" key={blockKeys.current[index]} data-block-key={blockKeys.current[index]} open>
-              <summary className="cms-block-summary"><span>{String(index+1).padStart(2,"0")} · {blockLabels[block.type]}</span><strong>{block.text.slice(0,100) || "Empty block"}</strong></summary>
-              <div className="cms-block-toolbar">
-                <label>
-                  <span className="sr-only">Block {index + 1} type</span>
-                  <select
-                    disabled={fixedLayout}
-                    value={block.type}
-                    onChange={(e) =>
-                      update(index, {
-                        type: e.target.value as ContentBlock["type"],
-                      })
-                    }
-                  >
-                    {BLOCK_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {blockLabels[t]}
-                      </option>
+                  )}
+                  {!term && sections.length > 1 && (
+                    <div className="desk-row-title desk-section-steps">
+                      <button
+                        type="button"
+                        className="desk-btn secondary"
+                        disabled={section === sections[0]}
+                        onClick={() => showSection(sections[sections.indexOf(section) - 1].id)}
+                      >
+                        <Icon name="CaretLeft" />
+                        Previous
+                      </button>
+                      <small>
+                        {sections.indexOf(section) + 1} of {sections.length}
+                      </small>
+                      <button
+                        type="button"
+                        className="desk-btn secondary"
+                        disabled={section === sections.at(-1)}
+                        onClick={() => showSection(sections[sections.indexOf(section) + 1].id)}
+                      >
+                        Next
+                        <Icon name="CaretRight" />
+                      </button>
+                    </div>
+                  )}
+                </section>
+              ) : (
+                <>
+                  <section className="desk-stack desk-article-body">
+                    <h2>Article body</h2>
+                    <span className="desk-visually-hidden" role="status">
+                      {announcement}
+                    </span>
+                    {removed && (
+                      <Notice>
+                        Block removed.{" "}
+                        <button
+                          className="desk-link"
+                          type="button"
+                          disabled={blocks.length >= 80}
+                          id="desk-undo-block"
+                          onClick={() => {
+                            const body = blocks.slice(),
+                              index = Math.min(removed.index, body.length);
+                            body.splice(index, 0, removed.block);
+                            keys.current.splice(index, 0, removed.key);
+                            change({ body });
+                            undo(null);
+                            announce("Block restored.");
+                            focusBlock(index);
+                          }}
+                        >
+                          Undo removal
+                        </button>
+                      </Notice>
+                    )}
+                    {blocks.map((block, i) => (
+                      <div className="desk-panel desk-stack" key={keys.current[i]} data-blocks={i}>
+                        <header className="desk-row-title">
+                          <span className="desk-actions">
+                            <b>{i + 1}</b>
+                            <select
+                              className="desk-compact-select"
+                              aria-label={`Block ${i + 1} type`}
+                              value={block.type}
+                              onChange={(e) =>
+                                updateBlock(i, { type: e.target.value as ContentBlock["type"] })
+                              }
+                            >
+                              {BLOCK_TYPES.map((type) => (
+                                <option key={type} value={type}>
+                                  {blockLabels[type]}
+                                </option>
+                              ))}
+                            </select>
+                          </span>
+                          <span className="desk-actions">
+                            <button
+                              type="button"
+                              className="desk-link"
+                              onClick={() => {
+                                const field = form.current?.querySelector<HTMLTextAreaElement>(
+                                  "#block-" + i,
+                                );
+                                const selected = field && field.selectionEnd > field.selectionStart;
+                                const start = selected ? field.selectionStart : block.text.length,
+                                  end = selected ? field.selectionEnd : start;
+                                setLink({
+                                  index: i,
+                                  start,
+                                  end,
+                                  label: block.text.slice(start, end),
+                                  url: "",
+                                  error: "",
+                                });
+                              }}
+                            >
+                              Insert link
+                            </button>
+                            <IconButton
+                              label={`Move block ${i + 1} up`}
+                              icon="ArrowUp"
+                              data-move="-1"
+                              disabled={!i}
+                              onClick={() => shift(i, -1)}
+                            />
+                            <IconButton
+                              label={`Move block ${i + 1} down`}
+                              icon="ArrowDown"
+                              data-move="1"
+                              disabled={i === blocks.length - 1}
+                              onClick={() => shift(i, 1)}
+                            />
+                            <IconButton
+                              label={`Remove block ${i + 1}`}
+                              icon="Trash"
+                              onClick={() => removeBlock(i)}
+                            />
+                          </span>
+                        </header>
+                        <textarea
+                          id={"block-" + i}
+                          aria-label={`Block ${i + 1}, ${blockLabels[block.type]}`}
+                          className="desk-input"
+                          value={block.text}
+                          rows={
+                            block.type === "heading"
+                              ? 2
+                              : Math.max(3, Math.min(10, Math.ceil(block.text.length / 72) + 1))
+                          }
+                          maxLength={6000}
+                          placeholder={
+                            block.type === "list"
+                              ? "One item per line"
+                              : "Write " + blockLabels[block.type].toLowerCase() + "…"
+                          }
+                          onChange={(e) => updateBlock(i, { text: e.target.value })}
+                        />
+                        {block.text.length > 5300 && <small>{block.text.length} / 6,000</small>}
+                      </div>
                     ))}
-                  </select>
-                </label>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                {!fixedLayout && <div>
-                  <button
-                    type="button"
-                    data-move="up"
-                    aria-label={`Move block ${index + 1} up`}
-                    disabled={fixedLayout || linkTarget !== null || index === 0}
-                    onClick={() => move(index, -1)}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    data-move="down"
-                    aria-label={`Move block ${index + 1} down`}
-                    disabled={fixedLayout || linkTarget !== null || index === blocks.length - 1}
-                    onClick={() => move(index, 1)}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Remove block ${index + 1}`}
-                    disabled={fixedLayout || linkTarget !== null}
-                    onClick={() => {
-                      if (block.text.trim() && !window.confirm("Remove this content block?")) return;
-                      setDirty(true);
-                      const nextKey = blockKeys.current[index + 1] ?? blockKeys.current[index - 1];
-                      setRemovedBlock({ block, key: blockKeys.current[index], index });
-                      blockKeys.current.splice(index, 1);
-                      setBlockAnnouncement(`Block ${index + 1} removed. ${blocks.length - 1} blocks remain.`);
-                      setBlocks((items) => items.filter((_, i) => i !== index));
-                      requestAnimationFrame(() => {
-                        const target = nextKey === undefined ? form.current?.querySelector<HTMLElement>(".cms-add-block") : form.current?.querySelector<HTMLElement>(`[data-block-key="${nextKey}"] summary`);
-                        target?.focus();
-                      });
-                    }}
-                  >
-                    Remove
-                  </button>
-                </div>}
-              </div>
-              {!fixedLayout && <button className="admin-button secondary" type="button" disabled={linkTarget !== null} onClick={()=>{setLinkTarget(index);setLinkError("");}}>Insert a link</button>}
-              {linkTarget===index && <p className="management-help">Add or cancel this link before moving or removing blocks, saving, or publishing.</p>}
-              {linkTarget===index && <div className="cms-link-controls"><label>Link text<input aria-invalid={!!linkError} aria-describedby={linkError ? "link-error" : undefined} value={linkLabel} onChange={e=>{setLinkLabel(e.target.value);setLinkError("");}} /></label><label>Destination URL<input aria-invalid={!!linkError} aria-describedby={linkError ? "link-error" : undefined} type="text" inputMode="url" value={linkUrl} onChange={e=>{setLinkUrl(e.target.value);setLinkError("");}} placeholder="https://… or /page" /></label><button type="button" className="admin-button secondary" onClick={()=>{const url=safeArticleUrl(linkUrl.trim());if(!url || !linkLabel.trim() || /[\[\]\n]/.test(linkLabel) || /[()\s]/.test(url)){setLinkError("Enter link text and a valid website URL or page path.");return;}update(index,{text:`${block.text} [${linkLabel.trim()}](${url})`});setLinkTarget(null);setInvalidMessage("");setLinkLabel("");setLinkUrl("");}}>Add link</button><button type="button" onClick={()=>{setLinkTarget(null);setInvalidMessage("");setLinkLabel("");setLinkUrl("");setLinkError("");}}>Cancel</button>{linkError&&<p id="link-error" role="alert">{linkError}</p>}</div>}
-              <label className="sr-only" htmlFor={`block-${index}`}>
-                Block {index + 1} text
+                    {blocks.length < 80 ? (
+                      <div className="desk-actions">
+                        <button type="button" className="desk-btn secondary" onClick={() => addBlock()}>
+                          <Icon name="Plus" />
+                          Add paragraph
+                        </button>
+                        <button type="button" className="desk-link" onClick={() => addBlock("heading")}>
+                          <Icon name="Plus" />
+                          Add heading
+                        </button>
+                      </div>
+                    ) : (
+                      <p>All 80 blocks are in use.</p>
+                    )}
+                  </section>
+                </>
+              )}
+            </>
+          ) : view === "details" ? (
+            post ? (
+              <>
+                <section className="desk-panel desk-stack">
+                  <h2>Article details</h2>
+                  <div className="desk-fields">
+                    <label className="desk-field">
+                      Author
+                      <input
+                        value={doc.author}
+                        maxLength={150}
+                        onChange={(e) => change({ author: e.target.value })}
+                      />
+                      <small>Required for publication</small>
+                    </label>
+                    <label className="desk-field">
+                      Category
+                      <input
+                        value={doc.category}
+                        maxLength={80}
+                        onChange={(e) => change({ category: e.target.value })}
+                      />
+                    </label>
+                  </div>
+                  <label className="desk-field">
+                    Reviewed by (optional)
+                    <input
+                      value={doc.reviewer}
+                      maxLength={150}
+                      onChange={(e) => change({ reviewer: e.target.value })}
+                    />
+                  </label>
+                  <label className="desk-field">
+                    Sources and further reading
+                    <textarea
+                      value={doc.sources}
+                      maxLength={3000}
+                      rows={4}
+                      onChange={(e) => change({ sources: e.target.value })}
+                    />
+                  </label>
+                </section>
+                <section className="desk-panel desk-stack">
+                  <h2>Internal review</h2>
+                  <label className="desk-check">
+                    <input
+                      type="checkbox"
+                      checked={doc.reviewRequired}
+                      onChange={(e) => change({ reviewRequired: e.target.checked })}
+                    />
+                    Hold publication until review is complete
+                  </label>
+                  <label className="desk-field">
+                    Review notes
+                    <textarea
+                      value={doc.reviewNotes}
+                      maxLength={3000}
+                      rows={4}
+                      onChange={(e) => change({ reviewNotes: e.target.value })}
+                    />
+                    <small>For website editors only</small>
+                  </label>
+                </section>
+              </>
+            ) : (
+              intro
+            )
+          ) : (
+            <section className="desk-panel desk-stack">
+              <h2>Search & sharing</h2>
+              <p>Leave a field blank to use the {post ? "article" : "page"} title or introduction.</p>
+              <label className="desk-field">
+                SEO title
+                <input
+                  value={doc.seoTitle || ""}
+                  maxLength={180}
+                  onChange={(e) => change({ seoTitle: e.target.value })}
+                  placeholder={title}
+                />
+                <small>{doc.seoTitle?.length || 0} / 180</small>
               </label>
-              <textarea
-                id={`block-${index}`}
-                rows={block.type === "heading" ? 2 : 5}
-                maxLength={6000}
-                value={block.text}
-                onChange={(e) => update(index, { text: e.target.value })}
-                placeholder={
-                  block.type === "list"
-                    ? "One bullet per line…"
-                    : "Write your content…"
-                }
-              />
-            </details>
-          ))}
-          {!fixedLayout && <button
-            type="button"
-            className="cms-add-block"
-            disabled={fixedLayout || blocks.length >= 80}
-            onClick={() => {
-              setDirty(true);
-              const key = nextBlockKey.current++;
-              blockKeys.current.push(key);
-              setBlockAnnouncement(`Block ${blocks.length + 1} added.`);
-              setBlocks((items) => [...items, { type: "paragraph", text: "" }]);
-              requestAnimationFrame(() => form.current?.querySelector<HTMLTextAreaElement>(`[data-block-key="${key}"] textarea`)?.focus());
+              <label className="desk-field">
+                SEO description
+                <textarea
+                  rows={4}
+                  value={doc.metaDescription}
+                  maxLength={300}
+                  onChange={(e) => change({ metaDescription: e.target.value })}
+                  placeholder={summary.slice(0, 120)}
+                />
+                <small>{doc.metaDescription.length} / 300</small>
+              </label>
+            </section>
+          )}
+        </div>
+        {view !== "write" && (
+          <aside className="desk-stack desk-inspect">
+            {view === "seo" ? (
+              <section className="desk-panel desk-stack">
+                <h2>Search result preview</h2>
+                <div className="desk-search-result">
+                  <small>www.swissbehavioralhealth.com{path}</small>
+                  <strong>
+                    {doc.seoTitle?.trim() ||
+                      (title ? title + " | Swiss Behavioral Health" : "Article title")}
+                  </strong>
+                  <p>{doc.metaDescription.trim() || summary || "Add a description or introduction."}</p>
+                </div>
+                <small>Search engines may choose different text.</small>
+              </section>
+            ) : (
+              <section className="desk-panel desk-stack">
+                <h2>Before publishing</h2>
+                {missing.length ? <p>Add {missing.join(", ")}.</p> : <p>Required details complete.</p>}
+                {post && doc.reviewRequired && <p>Publication is on hold for editorial review.</p>}
+                {!post && (
+                  <p>These details apply to the entire page, including any individual team profiles.</p>
+                )}
+                <button type="button" className="desk-link" onClick={() => selectView("write")}>
+                  Back to {post ? "article" : "page text"} <Icon name="ArrowRight" />
+                </button>
+              </section>
+            )}
+            {post && !fresh && (
+              <section className="desk-panel desk-stack">
+                <h2>Article visibility</h2>
+                <p>
+                  {record.archived
+                    ? "Archived articles stay hidden from visitors."
+                    : visible
+                      ? "The published article is visible in Resources."
+                      : "This draft is private."}
+                </p>
+                <div className="desk-actions">
+                  {visible && (
+                    <button
+                      type="button"
+                      className="desk-btn secondary"
+                      onClick={() => review("unpublish")}
+                      disabled={locked}
+                    >
+                      Unpublish
+                    </button>
+                  )}
+                  <button
+                    className="desk-link"
+                    type="button"
+                    disabled={locked}
+                    onClick={() => review(record.archived ? "restore" : "archive")}
+                  >
+                    {record.archived ? "Restore" : "Archive"}
+                  </button>
+                </div>
+              </section>
+            )}
+          </aside>
+        )}
+        {pending && (
+          <Sheet title={actionName} onClose={() => setPending(null)}>
+            <div className="desk-stack">
+              <div>
+                <h3>{title || "Untitled article"}</h3>
+                <p>{path}</p>
+              </div>
+              {pending === "publish" ? (
+                <>
+                  <p>
+                    {post
+                      ? "The article will appear in Resources."
+                      : record.id === "page-team"
+                        ? "Publishing replaces the team page and all linked staff profiles together."
+                        : "Publishing replaces the text on the live page."}{" "}
+                    {dirty && "Your unsaved edits will be included."}
+                  </p>
+                  {missing.length > 0 && <Notice error>Add {missing.join(", ")} before publishing.</Notice>}
+                  {post && doc.reviewRequired && (
+                    <Notice error>Complete editorial review under Details & review first.</Notice>
+                  )}
+                  {first && (
+                    <Notice error>
+                      {first.group?.label} · {first.label}. {first.error}
+                    </Notice>
+                  )}
+                </>
+              ) : (
+                <p>
+                  {pending === "unpublish"
+                    ? "Visitors will lose access to this article. You can still edit the saved draft."
+                    : pending === "archive"
+                      ? "The article will be hidden from visitors and kept in the archive."
+                      : record.published
+                        ? "Restoring this article makes its last published version visible to visitors."
+                        : "This article will return to your draft list."}{" "}
+                  {dirty && "Current edits will be saved."}
+                </p>
+              )}
+              <label className="desk-check">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  name={pending === "publish" ? "confirmPublish" : "confirmVisibility"}
+                  onChange={(e) => confirm(e.target.checked)}
+                />
+                {pending === "publish"
+                  ? "I’ve reviewed this content for publication."
+                  : "I understand how this changes public visibility."}
+              </label>
+              <div className="desk-actions">
+                <button
+                  data-initial-focus
+                  type="button"
+                  className="desk-btn secondary"
+                  onClick={() => setPending(null)}
+                >
+                  Back to editor
+                </button>
+                <button
+                  type="submit"
+                  name="intent"
+                  value={pending}
+                  className="desk-btn"
+                  disabled={
+                    !checked ||
+                    locked ||
+                    !!first ||
+                    (pending === "publish" && (!!missing.length || (post && doc.reviewRequired)))
+                  }
+                >
+                  {actionName}
+                </button>
+              </div>
+            </div>
+          </Sheet>
+        )}
+      </Form>
+      {link && (
+        <Sheet title="Insert a link" onClose={() => setLink(null)}>
+          <form
+            className="desk-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              insertLink();
             }}
           >
-            + Add content block
-          </button>}
-          {!fixedLayout && blocks.length >= 80 && <p className="management-help">This article has reached the limit of 80 content blocks.</p>}
-          {preview && (
-            <section id="current-block-preview" className="management-card cms-live-preview">
-              <h3>Current block preview</h3>
-              <p className="management-help">
-                This preview renders your unsaved blocks. Use “Preview saved
-                draft” to see the whole page after saving.
-              </p>
-              <ContentBlocks blocks={blocks} />
-            </section>
-          )}
-          </div>
-          <div className="cms-edit-details" hidden={editorView!=="settings"}>
-          {record.kind === "post" && <>
-          <details className="management-card management-form">
-            <summary>Editorial review (optional)</summary>
-            <label className="check-label">
+            <label className="desk-field">
+              Link text
               <input
-                type="checkbox"
-                name="reviewRequired"
-                defaultChecked={record.draft.reviewRequired}
-              />
-              Hold for editorial review
-            </label>
-            <label>
-              Review notes
-              <textarea
-                name="reviewNotes"
-                rows={5}
-                maxLength={3000}
-                defaultValue={record.draft.reviewNotes}
+                required
+                data-initial-focus
+                value={link.label}
+                onChange={(e) => setLink({ ...link, label: e.target.value, error: "" })}
               />
             </label>
-
-          </details>
-          </>}
-          {record.kind === "post" && (
-            <section className="management-card management-form">
-              <h3>Article details</h3>
-              <label>
-                Author
-                <input
-                  name="author"
-                  maxLength={150}
-                  defaultValue={record.draft.author}
-                />
-              </label>
-              <label>
-                Reviewed by (optional)
-                <input
-                  name="reviewer"
-                  maxLength={150}
-                  defaultValue={record.draft.reviewer}
-                />
-              </label>
-              <label>
-                Category
-                <input
-                  name="category"
-                  maxLength={80}
-                  defaultValue={record.draft.category}
-                  placeholder="e.g. Family, Recovery, Insurance"
-                />
-              </label>
-              <label>
-                Sources and further reading
-                <textarea
-                  name="sources"
-                  maxLength={3000}
-                  rows={4}
-                  defaultValue={record.draft.sources}
-                />
-              </label>
-            </section>
-          )}
-          <section className="management-card management-form seo-settings">
-            <h3>Search & sharing</h3>
-            <p id="seo-fallback-help" className="management-help">Leave these fields blank to use the {record.kind === "post" ? "article" : "page"} title and introduction.</p>
-            <label>SEO title<input name="seoTitle" maxLength={180} value={seoTitle} onChange={e=>setSeoTitle(e.target.value)} placeholder={title || "Article title"} aria-describedby="seo-fallback-help seo-title-count" /><small id="seo-title-count">{seoTitle.length} / 180 characters</small></label>
-            <p className="management-help">Search preview; search engines may display it differently.</p>
-            <div className="search-result-preview" role="group" aria-label="Search result preview"><small>www.swissbehavioralhealth.com{record.kind==="post"?`/resources/${slug}`:record.path}</small><strong>{seoTitle || (title ? `${title} | Swiss Behavioral Health` : "Article title")}</strong><p>{seoDescription || summary || "Add a search description."}</p></div>
-            <label>
-              SEO description
-              <textarea
-                name="metaDescription"
-                maxLength={300}
-                rows={4}
-                aria-describedby="seo-fallback-help seo-description-count"
-                value={seoDescription} onChange={e=>setSeoDescription(e.target.value)}
+            <label className="desk-field">
+              Destination URL
+              <input
+                required
+                inputMode="url"
+                value={link.url}
+                placeholder="https://… or /page"
+                onChange={(e) => setLink({ ...link, url: e.target.value, error: "" })}
               />
-              <small id="seo-description-count">{seoDescription.length} / 300 characters</small>
             </label>
-          </section>
+            {link.error && <Notice error>{link.error}</Notice>}
+            <div className="desk-actions">
+              <button className="desk-btn" type="submit">
+                Add link
+              </button>
+              <button type="button" className="desk-btn secondary" onClick={() => setLink(null)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Sheet>
+      )}
+      {preview && (
+        <Sheet title="Article preview" variant="drawer" onClose={() => setPreview(false)}>
+          <div className="desk-stack desk-article-preview">
+            <small>Current text, including unsaved edits</small>
+            <h2>{title || "Untitled article"}</h2>
+            <p>{summary}</p>
+            <ContentBlocks blocks={blocks} />
           </div>
-        </div>
-        <aside className="cms-settings" inert={busy}>
-          <section className="management-card management-form">
-            <h3>Publishing</h3>
-            <p className="management-help">
-              {record.archived
-                ? "Archived"
-                : record.published
-                  ? "Published version available"
-                  : "Private draft"}
-              {dirty ? " · Unsaved changes" : ""}
-            </p>
-            <button
-              className="admin-button secondary"
-              name="intent"
-              value="save"
-              disabled={busy}
-            >
-              {pendingIntent === "save" ? "Saving…" : "Save draft"}
-            </button>
-            <label className="check-label">
-              <input type="checkbox" name="confirmPublish" />I have reviewed
-              this content for publication.
-            </label>
-            <button
-              className="admin-button"
-              name="intent"
-              value="publish"
-              disabled={busy || record.archived}
-            >
-              {pendingIntent === "publish" ? "Publishing…" : "Publish changes"}
-            </button>
-            {record.archived && <p className="management-help">Restore this article before publishing changes.</p>}
-            {record.kind === "post" && record.updatedAt !== "new" && (
-              <>
-                <label className="check-label">
-                  <input type="checkbox" name="confirmVisibility" />
-                  Confirm removing or restoring this article’s public visibility
-                </label>
-                {record.published && (
-                  <button
-                    name="intent"
-                    value="unpublish"
-                    className="admin-button secondary"
-                    disabled={busy}
-                  >
-                    {pendingIntent === "unpublish" ? "Unpublishing…" : "Unpublish article"}
-                  </button>
-                )}
-                <button
-                  name="intent"
-                  value={record.archived ? "restore" : "archive"}
-                  className="admin-button secondary"
-                  disabled={busy}
-                >
-                  {pendingIntent === "restore" ? "Restoring…" : pendingIntent === "archive" ? "Archiving…" : record.archived ? "Restore article" : "Archive article"}
-                </button>
-              </>
-            )}
-            <p className="management-help">
-              {fixedLayout
-                ? "Save a draft to review it in the page layout. Publishing replaces the live text."
-                : "Save a draft to review it privately. Archiving hides an article and retains its content."}
-            </p>
-          </section>
-        </aside>
-      </Form>
+        </Sheet>
+      )}
     </div>
   );
 }

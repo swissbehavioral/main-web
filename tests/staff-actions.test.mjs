@@ -85,7 +85,7 @@ test("authenticated staff actions and the live notification feed", async () => {
         const now = new Date().toISOString();
         if (path.includes("/messages/")) {
           if (chatUnavailable) throw new Error("Chat service unavailable");
-          return { documents: [{ $id: "visitor-message", $createdAt: now, senderRole: "visitor" }], total: 1 };
+          return { documents: [{ $id: "visitor-message", $createdAt: now, conversationId: fixtureChat.$id, senderRole: "visitor" }], total: 1 };
         }
         if (path.includes("/conversations/")) return {
           documents: [fixtureChat], total: 1,

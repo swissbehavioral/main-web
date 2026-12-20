@@ -129,6 +129,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       user.email,
     );
     const search = new URLSearchParams({ saved: "1", action: intent });
+    const pane=text("editorPane");if(pane==="details"||pane==="seo")search.set("pane",pane);
     const section = text("editorSection");
     if (/^[a-z0-9-]{1,80}$/.test(section)) search.set("section", section);
     const library = sanitizeLibrarySearch(text("library"));
