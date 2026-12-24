@@ -1,28 +1,20 @@
-import { detox, treatmentAreas } from "./care";
-import { substanceGuides, topicPath, topicsFor } from "./care-topics";
+import { detox } from "./care";
+import { careCategories } from "./care-topics";
 import { galleries } from "./utility-pages";
 
 export interface NavigationGroup {
   title: string;
-  to?: string;
-  links: { label: string; to: string; guide?: boolean }[];
+  links: { label: string; to: string }[];
 }
 
-/** The same groups power the desktop and mobile menus. A linked heading
- * opens the parent care area, while each child has its own page. */
+/** One set of destinations for desktop and mobile navigation. */
 export const navigationPanels: Record<NavigationPanelId, { label: string; groups: NavigationGroup[] }> = {
   care: {
     label: "What We Treat",
-    groups: treatmentAreas.map(area => ({
-      title: area.title,
-      to: "/what-we-treat/" + area.slug,
-      links: [
-        ...topicsFor(area.slug).map(topic => ({ label: topic.menu, to: topicPath(topic) })),
-        ...(area.slug === "substance-use"
-          ? substanceGuides.map(topic => ({ label: topic.menu, to: topicPath(topic), guide: true }))
-          : []),
-      ],
-    })),
+    groups: [{
+      title: "What We Treat",
+      links: careCategories.map(item => ({ label: item.title, to: item.to })),
+    }],
   },
   treatment: {
     label: "Levels of Care",
@@ -53,7 +45,7 @@ export const navigationPanels: Record<NavigationPanelId, { label: string; groups
           { label: "Our story & approach", to: "/about" },
           { label: "Our team", to: "/team" },
           { label: "Support Beyond Treatment", to: "/support-beyond-treatment" },
-          { label: "Licensing & accreditation", to: "/licensing" },
+          { label: "Licensing", to: "/licensing" },
         ],
       },
       {

@@ -1,59 +1,54 @@
-import type { ContentDocument } from "../lib/content.types";
-import { careStatus } from "../data/care";
-import { ArrowRightIcon, MapPinIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
+import { hero } from "../data/site";
 import { FounderFilm } from "./founder-film";
 import { T } from "./locale";
-import { usePageDocument, usePageText } from "./page-copy";
+import { usePageDocument } from "./page-copy";
 import { ButtonLink } from "./ui/button";
 import { Container } from "./ui/container";
 
-export function Hero({ content }: { content?: ContentDocument } = {}) {
-  const page = usePageDocument() ?? content;
-  const copy = usePageText();
-  const title = page?.title ?? "Small by design. Personal by nature.";
+export function AdmissionsActions() {
+  return (
+    <div className="home-actions">
+      <ButtonLink to={hero.primaryCta.to} size="lg">
+        <T>{hero.primaryCta.label}</T>
+        <ArrowRightIcon size={18} aria-hidden />
+      </ButtonLink>
+      <ButtonLink to={hero.secondaryCta.to} variant="outline-dark" size="lg">
+        <T>{hero.secondaryCta.label}</T>
+      </ButtonLink>
+    </div>
+  );
+}
+
+export function Hero() {
+  const page = usePageDocument();
+  const title = page?.title ?? hero.title;
   const split = title.match(/^(.+?[.!?])\s+([\s\S]+)$/);
   return (
     <section className="opening" aria-labelledby="hero-heading">
       <Container>
         <div className="opening-copy">
-          <p className="read-label">
-            <T>{page?.eyebrow ?? "Behavioral health · Tampa Bay, Florida"}</T>
+          <p className="home-label">
+            <T>{page?.eyebrow ?? hero.eyebrow}</T>
           </p>
           <h1 id="hero-heading">
             {split ? (
               <>
                 <T>{split[1]}</T>{" "}
-                <em>
+                <span>
                   <T>{split[2]}</T>
-                </em>
+                </span>
               </>
             ) : (
               <T>{title}</T>
             )}
           </h1>
           <p className="opening-summary">
-            <T>
-              {page?.summary ??
-                "Individualized treatment. Meaningful connection. A smaller setting with the space to focus on you."}
-            </T>
+            <T>{page?.summary ?? hero.body}</T>
           </p>
         </div>
+        <AdmissionsActions />
         <FounderFilm />
-        <div className="opening-actions">
-          <ButtonLink to="/speak-with-admissions" size="lg">
-            <T>Speak With Admissions</T>
-            <ArrowRightIcon size={19} aria-hidden />
-          </ButtonLink>
-          <ButtonLink to="/verify-insurance" variant="outline-dark" size="lg">
-            <T>Verify Insurance</T>
-          </ButtonLink>
-        </div>
-        <p className="opening-location">
-          <MapPinIcon size={21} weight="duotone" aria-hidden />
-          <span>
-            <T>{copy(careStatus.locations)}</T>
-          </span>
-        </p>
       </Container>
     </section>
   );

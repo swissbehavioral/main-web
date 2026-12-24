@@ -23,54 +23,25 @@ function Chevron() {
     </svg>
   );
 }
-function MenuGroups({ panel, mobile = false }: { panel: NavigationPanelId; mobile?: boolean }) {
+function MenuGroups({ panel }: { panel: NavigationPanelId }) {
   const t = useTranslate();
+  const groups = navigationPanels[panel].groups;
   return (
     <>
-      {navigationPanels[panel].groups.map(({ title, to, links }) => {
-        const guides = links.filter(link => link.guide);
-        const guideLinks = (
-          <ul role="list" aria-label={t("Substance use guides")} className="menu-substances">
-            {guides.map(link => (
-              <li key={link.to}>
-                <NavLink end to={link.to}><T>{link.label}</T></NavLink>
-              </li>
-            ))}
-          </ul>
-        );
-        return (
-          <li key={title} className="menu-column">
-            {to ? (
-              <NavLink end to={to} className="menu-heading">
-                <T>{title}</T>
-                <IconArrowUpRight className="h-4 w-4" />
-              </NavLink>
-            ) : (
-              <span className="menu-heading"><T>{title}</T></span>
-            )}
-            <div className="menu-options">
-              <ul role="list" aria-label={t(title)}>
-                {links.filter(link => !link.guide).map(link => (
-                  <li key={link.to}>
-                    <NavLink end to={link.to}><T>{link.label}</T></NavLink>
-                  </li>
-                ))}
-              </ul>
-              {guides.length > 0 && (mobile ? (
-                <details className="guide-disclosure">
-                  <summary><T>Browse by substance</T><Chevron /></summary>
-                  {guideLinks}
-                </details>
-              ) : (
-                <>
-                  <p className="menu-guide-label"><T>Browse by substance</T></p>
-                  {guideLinks}
-                </>
+      {groups.map(({ title, links }) => (
+        <li key={title} className="menu-column">
+          {groups.length > 1 && <span className="menu-heading"><T>{title}</T></span>}
+          <div className="menu-options">
+            <ul role="list" aria-label={t(title)}>
+              {links.map(link => (
+                <li key={link.to}>
+                  <NavLink end to={link.to}><T>{link.label}</T></NavLink>
+                </li>
               ))}
-            </div>
-          </li>
-        );
-      })}
+            </ul>
+          </div>
+        </li>
+      ))}
     </>
   );
 }
@@ -204,9 +175,9 @@ export function SiteHeader() {
               const isOpen = openPanel === id;
               const parentPath = { care: "/what-we-treat", treatment: "/treatment", about: "/about" }[id];
               const isCurrent =
-                location.pathname === parentPath ||
+                location.pathname === parentPath || location.pathname.startsWith(parentPath + "/") ||
                 panel.groups.some(
-                  group => location.pathname === group.to || group.links.some(
+                  group => group.links.some(
                     link => location.pathname === link.to || location.pathname.startsWith(link.to + "/"),
                   ),
                 );
@@ -350,7 +321,7 @@ export function SiteHeader() {
                           <Chevron />
                         </summary>
                         <ul className="menu-columns" role="list">
-                          <MenuGroups panel={item.panel} mobile />
+                          <MenuGroups panel={item.panel} />
                         </ul>
                       </details>
                     ) : (

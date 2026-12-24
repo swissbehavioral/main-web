@@ -1,33 +1,142 @@
-/* Public reading surfaces. All tints and gradients use the two wordmark
-   colors and white. Keep controls, the navigation and the dashboard independent. */
+/* Public only. The SVG wordmarks and staff workspace keep the original logo palette.
+   Rebind shared legacy utility tokens here so form portals, chat and focus states
+   use the same blue scale as public reading surfaces. */
 .public-body {
-  --tint: color-mix(in srgb, var(--sbh-teal) 16%, white);
-  --faint: color-mix(in srgb, var(--sbh-navy) 10%, white);
-  --mint: color-mix(in srgb, var(--sbh-teal) 31%, white);
-  --sea: color-mix(in srgb, var(--sbh-teal) 66%, var(--sbh-navy));
-  --bay: color-mix(in srgb, var(--sbh-teal) 30%, var(--sbh-navy));
-  --shore: linear-gradient(112deg, var(--sbh-navy) 8%, var(--bay) 64%, var(--sea));
-  --shallows: linear-gradient(113deg, var(--mint), var(--tint) 63%, var(--faint));
-  --divider: color-mix(in srgb, var(--sbh-navy) 19%, transparent);
+  --sbh-teal: #295989;
+  --sbh-ring: #325f90;
+  --sbh-mountain: #6d8caf;
+  --color-navy-400: #426d96;
+  --color-teal-50: #f0f5fa;
+  --color-teal-100: #e6eef8;
+  --color-teal-200: #cadbea;
+  --color-teal-300: #b3cbe2;
+  --color-teal-400: #92b6d8;
+  --color-teal-500: #3a6797;
+  --color-teal-600: #315c8b;
+  --color-teal-700: #234f7b;
+  --color-teal-800: #183c68;
+  --color-teal-900: #102f56;
+  --color-teal-950: #0a2341;
+  background: #fff;
 }
 
-/* A consistent change in tone for the service introductions and care milestones. */
-.public-body #main-content :is(.page-opening, .care-paths:where(:not(.standalone)), .practice-facts, .family-section, .question-sample) {
+/* The license and first point of contact share a single quiet line. */
+.public-body .site-notice {
+  background: var(--inverse);
+  color: white;
+}
+.public-body .site-notice .site-container {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--edge));
+  padding-inline: var(--edge);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 36px;
+}
+.public-body .site-notice p {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font: 400 0.875rem/1.3 var(--copy);
+  letter-spacing: 0.012em;
+}
+.site-notice p a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+}
+.site-notice p a + a {
+  font-weight: 600;
+  gap: 1rem;
+  white-space: nowrap;
+}
+.site-notice p a + a::before {
+  content: "";
+  height: 1em;
+  width: 1px;
+  background: #ffffff66;
+}
+.site-notice a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-notice :is(a, button):focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+.public-body .floating-header {
+  top: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: white;
+  border-bottom: 1px solid #0c305e1a;
+}
+.public-body .floating-header .floating-navbar {
+  max-width: var(--measure);
+  width: calc(100% - 2 * var(--edge));
+  margin: 0 auto;
+  padding: 0.55rem 0;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: white;
+}
+.public-body .floating-navbar .floating-brand {
+  border: none;
+  background: none;
+  padding: 0;
+}
+.public-body .floating-navbar :is(.nav-primary-action, .nav-mobile-verify) {
+  border-radius: 5px;
+  background: var(--ink);
+  color: white;
+  box-shadow: none;
+}
+.public-body .floating-navbar :is(.nav-primary-action, .nav-mobile-verify):hover {
+  background: var(--accent);
+}
+@media (max-width: 1320px) {
+  .public-body .floating-header .floating-navbar {
+    width: 95%;
+  }
+}
+@media (max-width: 700px) {
+  .public-body .site-notice .site-container {
+    min-height: 40px;
+    padding-inline: 4vw;
+    justify-content: space-between;
+  }
+  .public-body .site-notice p,
+  .site-notice p a + a {
+    gap: clamp(0.4rem, 2.8vw, 1rem);
+  }
+  .public-body .floating-header .floating-navbar {
+    width: 93%;
+    padding-block: 0.35rem;
+  }
+}
+@media (max-width: 359px) {
+  .public-body .site-notice p {
+    font-size: 0.8125rem;
+  }
+}
+
+/* Use the full navy background sparingly, with warm paper between photographs. */
+.public-body #main-content :is(.page-opening, .practice-facts, .family-section) {
   --ink: white;
   --muted: white;
   --prose-color: white;
   --accent: white;
-  --divider: rgb(255 255 255 / 38%);
+  --divider: rgb(255 255 255 / 35%);
   color: white;
-  background: var(--shore);
+  background: var(--inverse);
 }
-.public-body #main-content :is(.page-opening, .care-paths:where(:not(.standalone)), .practice-facts, .family-section, .question-sample) svg {
-  color: var(--mint);
+.public-body #main-content :is(.page-opening, .family-section) svg {
+  color: #cbdceb;
 }
-.public-body #main-content :is(.page-opening, .care-paths:where(:not(.standalone)), .practice-facts, .family-section, .question-sample) .read-label::before {
-  background: var(--mint);
-}
-.public-body #main-content :is(.page-opening, .care-paths:where(:not(.standalone)), .practice-facts, .family-section, .question-sample) a:focus-visible {
+.public-body #main-content :is(.page-opening, .family-section) a:focus-visible {
   outline: 2px solid white;
   outline-offset: 5px;
 }
@@ -42,54 +151,243 @@
 .public-body #main-content .page-opening [data-button-variant]:hover {
   background: var(--tint);
 }
-.public-body #main-content .family-section {
-  background: linear-gradient(114deg, var(--sea), var(--bay) 65%, var(--sbh-navy));
-}
-.public-body #main-content .practice-facts {
-  background: linear-gradient(104deg, var(--sbh-navy), var(--sea));
-}
-.public-body #main-content :is(.admit-guide, .week-backdrop, .team-practice) {
-  background: var(--shallows);
-}
-.public-body #main-content .places {
-  background: linear-gradient(150deg, var(--faint), var(--tint) 55%, var(--mint));
-}
-.public-body #main-content :is(.methods-section, .level-inclusions, .topic-next, .reader-questions) {
-  background: linear-gradient(118deg, var(--faint), var(--tint));
-}
-.public-body #main-content .outlook { background: white; }
-.public-body #main-content :is(.coverage-section, .continued) {
+.public-body #main-content :is(.admit-guide, .week-backdrop, .team-practice, .places, .coverage-section) {
   background: var(--tint);
 }
-.public-body #main-content .continued + .coverage-section {
+.public-body #main-content :is(.methods-section, .level-inclusions, .topic-next, .reader-questions) {
+  background: var(--faint);
+}
+.public-body #main-content .outlook {
   background: white;
 }
-.public-body #main-content .question-sample {
-  background: linear-gradient(108deg, var(--sea), color-mix(in srgb, var(--sbh-teal) 78%, var(--sbh-navy)));
-}
-.public-body #main-content .write-to-us {
+.public-body #main-content :is(.write-to-us, .continued) {
   background: white;
 }
-.public-body #main-content .question-sample :is(summary, button, a):focus-visible {
-  outline: 2px solid white;
-  outline-offset: 3px;
+.public-body #main-content:is(.review-benefits, .admission-choice, .portrait) {
+  background: var(--tint);
 }
-.public-body #main-content .location-tour button {
-  border-color: color-mix(in srgb, var(--sbh-teal) 78%, var(--sbh-navy));
+.public-body #main-content .care-availability {
+  border-top-color: var(--divider);
+}
+.public-body #main-content .standalone .care-paths-links article {
+  display: block;
+}
+.public-body #main-content .standalone .care-paths-links a {
+  display: flex;
+  justify-content: space-between;
+}
+.public-body #main-content .people-initials {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  background: #dce6ef;
+  color: var(--ink);
+  font: 400 clamp(2.1rem, 4.2vw, 5.25rem)/1 var(--heading);
+  letter-spacing: -0.05em;
+}
+.public-body .next-conversation {
+  background: var(--faint);
+  border-top: 0;
 }
 .public-body .next-conversation .conversation-actions .read-link svg {
   color: currentColor;
 }
-.public-body #main-content:is(.review-benefits, .admission-choice, .portrait) {
-  background: linear-gradient(136deg, var(--tint), white 62%, var(--faint));
+
+/* Reserve the full menu hit area, even at the narrowest breakpoint. */
+@media (max-width: 1099px) {
+  .public-body .floating-header .floating-navbar {
+    grid-template-columns: minmax(0, 1fr) max-content 44px;
+    gap: clamp(8px, 2.55vw, 18px);
+  }
+  .public-body .floating-header .nav-mobile-toggle {
+    width: 44px;
+    height: 44px;
+  }
+  .public-body .floating-navbar .nav-mobile-verify {
+    font-size: clamp(0.81rem, 3.43vw, 1rem);
+  }
 }
-.public-body #main-content .care-availability {
-  border-top-color: var(--sbh-teal);
+@media (max-width: 387px) {
+  .floating-header .mobile-verify-full {
+    display: none;
+  }
+  .floating-header .mobile-verify-short {
+    display: inline;
+  }
 }
-.public-body .next-conversation {
-  background: var(--shallows);
-  border-top: 0;
+@media (max-width: 359px) {
+  .public-body .site-notice .site-container {
+    padding-inline: 0.6rem;
+  }
+  .public-body .site-notice p,
+  .site-notice p a + a {
+    gap: 0.42rem;
+  }
+}
+.site-footer .footer-paths h3 button {
+  display: none;
 }
 .public-body .site-footer {
-  background: linear-gradient(117deg, var(--sbh-navy) 18%, var(--bay));
+  background: var(--inverse);
+  padding-top: clamp(1.8rem, 3vw, 3.1rem);
+}
+.site-footer .footer-paths {
+  padding-block: 1.75rem;
+  margin-top: 1.55rem;
+}
+.site-footer .footer-end {
+  padding-block: 1.25rem 1.5rem;
+}
+@media (min-width: 1021px) {
+  .site-footer .footer-paths nav h3 {
+    margin-bottom: 0.48em;
+  }
+  .site-footer .footer-paths nav a {
+    min-height: 2.2rem;
+  }
+}
+@media (max-width: 760px) and (scripting: enabled) {
+  .site-footer .footer-paths {
+    display: block;
+    padding-block: 0;
+  }
+  .site-footer .footer-paths h3 {
+    margin-bottom: 0;
+  }
+  .site-footer .footer-paths h3 > span,
+  .footer-paths [data-expanded="false"] {
+    display: none;
+  }
+  .site-footer .footer-paths h3 button {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    font: inherit;
+    min-height: 56px;
+  }
+  .site-footer .footer-paths button[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .site-footer .footer-paths nav + nav {
+    border-top: 1px solid #ffffff40;
+  }
+  .site-footer .footer-paths nav ul {
+    padding-bottom: 0.8rem;
+  }
+  .site-footer .footer-origin > p {
+    margin-block: 0.8rem 0.6rem;
+  }
+  .site-footer .footer-end {
+    gap: 0.23rem;
+  }
+}
+
+/* On the directory the clinical team reads as one row, even for a name-only listing. */
+@media (min-width: 780px) {
+  .people-story.directory .site-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .people-story.directory .read-intro {
+    max-width: 58rem;
+  }
+  .people-story.directory .people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.people .people-initials {
+  aspect-ratio: 1.14;
+}
+@media (max-width: 550px) {
+  .people .people-initials {
+    aspect-ratio: 4/5;
+  }
+}
+
+/* Each room or sign stays with the conversation it supports. */
+.family-conversation img,
+.community-life img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.family-conversation img {
+  margin-bottom: 1.2em;
+}
+.community-life section {
+  align-items: center;
+}
+.community-life p {
+  margin-top: 0.85em;
+}
+.inquiry-guidance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1.2em;
+  align-items: center;
+  border-top: 1px solid var(--divider);
+  padding-top: 1.6rem;
+}
+.inquiry-guidance .privacy-guidance {
+  border: 0;
+  padding: 0;
+  display: block;
+}
+.inquiry-guidance .privacy-guidance svg {
+  margin-bottom: 0.75em;
+}
+.inquiry-guidance img,
+.admission-choice .site-container > img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.admission-choice .site-container > img {
+  max-width: 15.25rem;
+  align-self: center;
+}
+@media (min-width: 1024px) {
+  .admission-choice .site-container {
+    grid-template-columns: minmax(0, 0.6fr) 1fr 1.15fr;
+    column-gap: clamp(2rem, 3.65vw, 4.8rem);
+  }
+  .admission-choice .site-container > img {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .admission-choice .contact-routes {
+    grid-column: 3;
+  }
+  .public-body #main-content.admission-choice h1 {
+    font-size: clamp(2.6rem, 4.12vw, 4.5rem);
+  }
+}
+@media (max-width: 1023px) {
+  .admission-choice .site-container > img {
+    width: min(52%, 10.25rem);
+    justify-self: center;
+  }
+  .inquiry-guidance {
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.6fr);
+  }
+}
+@media (max-width: 760px) {
+  .inquiry-guidance {
+    gap: 1rem;
+  }
+  .inquiry-guidance img {
+    max-width: 9rem;
+  }
+  .inquiry-guidance .privacy-guidance svg {
+    display: none;
+  }
+  .community-life section {
+    row-gap: 1.35em;
+  }
+  .family-conversation {
+    border: 0;
+    padding: 0;
+  }
 }

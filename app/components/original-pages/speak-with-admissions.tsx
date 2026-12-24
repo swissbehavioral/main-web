@@ -5,6 +5,8 @@ import {
   PhoneCallIcon,
   ShieldCheckIcon,
 } from "@phosphor-icons/react/ssr";
+import { FacilityImage } from "../facility-image";
+import { photos } from "../../data/facility-photos";
 import { admissionsContactPage as base } from "../../data/utility-pages";
 import { site } from "../../data/site";
 import { openLiveChat } from "../live-chat";
@@ -84,7 +86,7 @@ export default function SpeakWithAdmissions({ preview = false }: { preview?: boo
             <T>{copy.chatNote}</T> <T>{copy.privacyNote}</T> <T>{site.emergencyNote}</T>
           </p>
           <div className="read-actions">
-            <a href={site.email.href} className="read-link" aria-label={t("Email Admissions")}>
+            <a href={site.email.href} className="read-link" aria-label={`${t("Email Admissions")}, ${site.email.display}`}>
               {site.email.display}
             </a>
             <TextLink to="/admissions">
@@ -92,6 +94,7 @@ export default function SpeakWithAdmissions({ preview = false }: { preview?: boo
             </TextLink>
           </div>
         </aside>
+        <FacilityImage photo={photos.help} sizes="(min-width: 1250px) 244px, (min-width: 960px) 19vw, 164px" />
       </Container>
     </main>
   );

@@ -61,7 +61,7 @@ export const faqs: FaqGroup[] = [
       },
       {
         q: "What therapies might be used?",
-        a: "Treatment may draw from individual, group and family therapy, CBT, DBT, trauma-informed care, relapse prevention and psychoeducation, and wellness practices — when clinically appropriate and delivered by qualified clinicians.",
+        a: "Your plan may include individual and group therapy, support for family members with your permission, and recovery planning. Your clinician can explain which approaches fit your goals and program.",
       },
     ],
   },

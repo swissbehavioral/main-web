@@ -1,9 +1,9 @@
-import { ArrowUpRightIcon, HandHeartIcon, IntersectIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { SectionIntro, TextLink } from "./public-reading";
-import { careOverview, careStatus, treatmentAreas, support } from "../data/care";
-import { guideIndex, substanceGuides, topicPath, topicsFor } from "../data/care-topics";
+import { careOverview, careStatus, support } from "../data/care";
+import { careCategories, guideIndex, substanceGuides, topicPath } from "../data/care-topics";
 import { T, LocaleLink as Link, useTranslate } from "./locale";
-import { usePageData } from "./page-copy";
+import { usePageData, usePageText } from "./page-copy";
 import { SupportContinuum } from "./support-continuum";
 import { Container } from "./ui/container";
 
@@ -37,72 +37,38 @@ export function SubstanceGuideIndex() {
   );
 }
 
-/** Both the overview page and the homepage point to the same two services. */
-export function TreatmentAreas({ directory = false }: { directory?: boolean } = {}) {
-  const areas = usePageData(treatmentAreas);
+export function TreatmentAreas() {
+  const categories = usePageData(careCategories);
+  const copy = usePageText();
+  const t = useTranslate();
   return (
-    <section
-      className={directory ? "care-paths standalone" : "care-paths"}
-      aria-labelledby="treatment-areas-title"
-      id={directory ? "care-explore" : "what-we-treat"}
-    >
+    <section className="care-paths standalone" aria-label={t("What We Treat")} id="care-explore">
       <Container>
         <div className="care-paths-content">
           <SectionIntro
-            eyebrow={directory ? undefined : "What We Treat"}
-            title="Care starts with what you need."
+            title={copy("Treatment for adults")}
             id="treatment-areas-title"
-            description={careOverview.intro}
+            description={copy(careOverview.intro)}
           >
-            {!directory && (
-              <TextLink to="/what-we-treat">
-                <T>Explore what we treat</T>
-              </TextLink>
-            )}
+            <TextLink to="/what-we-treat/substance-use"><T>Substance use overview</T></TextLink>
           </SectionIntro>
           <div className="care-paths-links">
-            {areas.map((area) => {
-              const Icon = area.slug === "substance-use" ? HandHeartIcon : IntersectIcon;
-              return (
-                <article key={area.slug}>
-                  <Icon size={40} aria-hidden weight="duotone" />
-                  <div>
-                    <h3>
-                      <Link to={"/what-we-treat/" + area.slug}>
-                        <T>{area.title}</T>
-                        <ArrowUpRightIcon size={22} aria-hidden />
-                      </Link>
-                    </h3>
-                    <p>
-                      <T>{area.summary}</T>
-                    </p>
-                    {directory && (
-                      <ul role="list" className="directory-topics">
-                        {topicsFor(area.slug).map(topic => (
-                          <li key={topic.key}>
-                            <Link to={topicPath(topic)}>
-                              <T>{topic.title}</T>
-                              <ArrowUpRightIcon size={18} aria-hidden />
-                            </Link>
-                          </li>
-                        ))}
-                        {area.slug === "substance-use" && (
-                          <li>
-                            <Link to={guideIndex.to}>
-                              <T>{guideIndex.label}</T>
-                              <ArrowUpRightIcon size={18} aria-hidden />
-                            </Link>
-                          </li>
-                        )}
-                      </ul>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+            {categories.map(area => (
+              <article key={area.to}>
+                <div>
+                  <h3>
+                    <Link to={area.to}>
+                      <T>{area.title}</T>
+                      <ArrowUpRightIcon size={22} aria-hidden />
+                    </Link>
+                  </h3>
+                  <p><T>{area.summary}</T></p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
-        {directory && <AvailabilityNote />}
+        <AvailabilityNote />
       </Container>
     </section>
   );
@@ -146,8 +112,8 @@ export function CareEntryLinks() {
           <T>{careOverview.intro}</T>
         </p>
         <nav aria-label={t("What We Treat")}>
-          {treatmentAreas.map((area) => (
-            <Link key={area.slug} to={`/what-we-treat/${area.slug}`}>
+          {careCategories.map(area => (
+            <Link key={area.to} to={area.to}>
               <T>{area.title}</T>
               <span aria-hidden="true"> ↗</span>
             </Link>

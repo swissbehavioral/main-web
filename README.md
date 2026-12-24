@@ -45,9 +45,10 @@ dashboard).
 **Platform**
 - Backend: **Appwrite** (Databases for leads, Auth for admins) with a local
   file-store fallback — see `docs/APPWRITE.md`
-- Design system: brand navy (#082E6B) + teal (#5DA4A2 / #5CA5A5 / #318F82),
-  Fraunces + Inter, Tailwind v4 `@theme` tokens in `app/app.css`; official SBH
-  logo lockups from `/public/logos` (header/footer) and `favicon.svg`
+- The public site uses navy, complementary blues, warm neutrals and white,
+  with Times New Roman and Arial. The original SBH artwork lives in `public/logos`.
+  See the [December review](docs/operations/SBH-DECEMBER-REVIEW.md) and
+  [photo inventory](docs/PHOTO-INVENTORY.md) for current placements and editing checks.
 
 ## Getting started
 

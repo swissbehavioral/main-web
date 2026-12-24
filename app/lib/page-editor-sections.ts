@@ -1,3 +1,4 @@
+import { home } from "../data/home";
 import { pageSeeds } from "../data/content-seeds";
 import { statistics, about, admissions, approach, contact, families, insurance, programs, therapies } from "../data/site";
 import { facility, leadership } from "../data/recovered-content";
@@ -13,7 +14,7 @@ export const callSectionLabel = "Admissions steps";
 export function savedPreviewAnchor(id: string, sectionId: string | null | undefined) {
   if (id !== "page-home" || !sectionId) return;
   const section = pageEditorSections(id).find(section => section.id === sectionId);
-  return section?.label === callSectionLabel ? "admissions" : undefined;
+  return section?.id;
 }
 
 export function pageEditorSections(id: string): EditorSection[] {
@@ -29,11 +30,14 @@ export function pageEditorSections(id: string): EditorSection[] {
   }
 
   section(0, "Page content");
-  if (id === "page-home" || id === "page-treatment" || id === "page-about" || id === "page-admissions") {
-    if (id === "page-home") {
-      section(0, "Hero location details");
-      named("Care highlights", `${statistics.items[0].value}\n${statistics.items[0].label}`);
-    }
+  if (id === "page-home") {
+    named("Care highlights", statistics.eyebrow, "highlights");
+    named("Treatment programs", home.programs.label, "programs");
+    named("Three pillars", home.philosophy.heading, "approach");
+    named("Facility and lodging", home.setting.heading, "settings");
+    named("Clinical team", home.team, "clinical-team");
+    named("Admissions and insurance", home.admissions.heading, "admissions");
+  } else if (id === "page-treatment" || id === "page-about" || id === "page-admissions") {
     named("About Swiss Behavioral Health", about.heading);
     named("Our approach", approach.heading);
     named("Levels of care · PHP, IOP and OP", programs.heading);
@@ -74,7 +78,23 @@ export function pageEditorSections(id: string): EditorSection[] {
 }
 
 export function pageFieldLabel(id: string, block: ContentBlock, index: number): string {
-  if (id === "page-home" || id === "page-admissions") {
+  if (id === "page-home") {
+    const cards = [...home.programs.items, ...home.philosophy.items];
+    for (const item of cards) {
+      if (block.text === item.title) return item.title + " · Title";
+      if (block.text === item.text) return item.title + " · Description";
+    }
+    for (const item of statistics.items) {
+      if (block.text === item.value) return item.value + " · Heading";
+      if (block.text === item.label) return item.value + " · Detail";
+    }
+    for (const member of team.members) {
+      if (block.text === member.name) return member.name + " · Name";
+      if (block.text === member.role) return member.name + " · Role";
+    }
+    if (block.text === home.programs.label) return "Section label";
+  }
+  if (id === "page-admissions") {
     if (block.text === admissions.heading) return "Section title";
     if (block.text === admissions.intro) return "Introduction";
     for (const step of admissions.steps) {
@@ -91,7 +111,7 @@ export function pageFieldLabel(id: string, block: ContentBlock, index: number): 
       return "Biography";
     }
   }
-  if (id === "page-home" || id === "page-treatment") {
+  if (id === "page-treatment") {
     const program = programs.levels.find(level => level.name === block.text || level.description === block.text);
     if (program) return `${program.code} · ${program.name === block.text ? "Program name" : "Description"}`;
   }

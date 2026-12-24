@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { PauseIcon, PlayIcon, SpeakerHighIcon } from "@phosphor-icons/react/ssr";
 import { useLocale, useTranslate } from "./locale";
 
+const durationLabel = "0:59";
 const poster = "/videos/sbh-welcome.webp";
 const film = "/videos/sbh-welcome.mp4";
 const smallFilm = "/videos/sbh-welcome-640.mp4";
@@ -166,10 +167,10 @@ export function FounderFilm() {
             type="button"
             className="film-toggle"
             onClick={togglePreview}
-            aria-label={t(playing ? "Pause video" : "Play muted video")}
+            aria-label={`${t(playing ? "Pause video" : "Play muted video")}, ${durationLabel}`}
           >
             {playing ? <PauseIcon weight="fill" aria-hidden /> : <PlayIcon weight="fill" aria-hidden />}
-            <span>0:59</span>
+            <span>{durationLabel}</span>
           </button>
           <progress ref={progress} aria-hidden className="film-progress" max={59} value={0} />
         </>

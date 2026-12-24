@@ -1,10 +1,18 @@
 ---
 title: "Current state"
-updated: 2026-10-18
+updated: 2026-12-24
 tags: [sbh, context-vault]
 ---
 
 # Current state
+
+## Public website · 24 December 2026
+
+The current work is on `main`. See [[../02-Architecture/Visual-Design-System|Public design]] and the [December review](../../docs/operations/SBH-DECEMBER-REVIEW.md). The seven-section homepage links to the full program and facility pages. What We Treat groups the existing resources under alcohol addiction, drug addiction and co-occurring mental health. The standalone primary mental health and OJV plans have been withdrawn.
+
+DCF lists an active probationary license at the Oldsmar clinical site through 3 March 2027. The AHCA application is separate. The Safety Harbor address is for eligible participants’ supportive lodging. The clinical team includes Cecilia Williams with an initials placeholder.
+
+## Earlier audit
 
 Snapshot: **2026-10-19**. This is a local source audit, not a production deployment certification.
 

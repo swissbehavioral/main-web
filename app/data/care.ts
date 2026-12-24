@@ -1,9 +1,9 @@
 /** Public service scope. Admission, provider availability and licensing are separate decisions. */
 export const careStatus = {
-  notice: "Licensing in progress — ask about current services",
-  availability: "Licensing work is in progress. Contact SBH to confirm which services are currently available before arranging care.",
-  psychiatry: "Please ask Admissions whether psychiatric assessment or medication management is currently available as part of your substance use treatment plan.",
-  levels: "Our levels of care are for adults seeking substance use treatment. Ask Admissions about current program availability and licensing.",
+  notice: "Florida DCF license",
+  availability: "Our Oldsmar clinical center is licensed by Florida DCF for substance use treatment.",
+  psychiatry: "Florida’s DCF directory does not list psychiatric services at our Oldsmar facility. Please ask Admissions about coordinating care with your own provider if you need psychiatric assessment or medication management.",
+  levels: "These programs are for adults seeking substance use treatment. Admissions can help you compare the levels of care.",
   locations: "Clinical care takes place in Oldsmar. Supportive lodging is at a separate location in Safety Harbor for eligible participants, subject to availability.",
 };
 
@@ -51,7 +51,7 @@ export const treatmentAreas = [
   },
   {
     slug: "co-occurring-conditions",
-    title: "Co-Occurring Mental Health & Substance Use",
+    title: "Co-Occurring Mental Health",
     summary: "Our substance use programs are designed for adults, including those who also experience anxiety, depression, trauma-related concerns, or other mental health challenges.",
     sections: [
       ["Looking at the whole picture", "Mental health difficulties and substance use concerns can occur together. Assessment considers both, rather than treating either concern as the person’s whole story."],

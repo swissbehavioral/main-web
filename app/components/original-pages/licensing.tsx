@@ -3,7 +3,7 @@ import { T } from "../locale";
 import { usePageData, usePageText } from "../page-copy";
 import { PageHero } from "../page-hero";
 import { Container } from "../ui/container";
-import { licensing as base } from "../../data/licensing";
+import { dcfDirectory, dcfLicense, licensing as base } from "../../data/licensing";
 
 export default function LicensingPage() {
   const copy = usePageText();
@@ -31,10 +31,10 @@ export default function LicensingPage() {
                   <p className="license-scope">
                     <T>{item.scope}</T>
                   </p>
-                  {item.reference && (
-                    <p className="read-note">
-                      <T>{item.reference}</T>
-                    </p>
+                  {item.dcfRecord && (
+                    <a className="read-link" href={dcfDirectory} target="_blank" rel="noreferrer">
+                      <T>Verify Florida DCF license</T> {dcfLicense} <span aria-hidden>↗</span>
+                    </a>
                   )}
                   <p>
                     <T>{item.note}</T>
@@ -43,9 +43,6 @@ export default function LicensingPage() {
               </li>
             ))}
           </ul>
-          <p className="read-note">
-            <T>{licensing.disclaimer}</T>
-          </p>
         </Container>
       </section>
       <aside className="licensed-places">

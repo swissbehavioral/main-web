@@ -1,6 +1,6 @@
 ---
 title: "Vault change log"
-updated: 2026-10-18
+updated: 2026-12-24
 tags: [sbh, context-vault]
 ---
 
@@ -35,3 +35,9 @@ Navbar refinement: changed bar surface to white, restored the original color log
 Implemented the broader mental health/substance use positioning, three dedicated treatment-area pages and overview, separate levels-of-care taxonomy, and Support Beyond Treatment page/continuum with the supplied OJV artwork. Updated English/Spanish navigation, homepage, footer, FAQ, licensing and contact paths. Psychiatry remains planned; primary mental health PHP/IOP is not advertised as available. Clinical care is Oldsmar; separate suitable-participant lodging is Safety Harbor.
 
 CMS changes use a read-time compatibility adapter preserving every mapped prior content slot and independent draft/published state; no Appwrite rows were written. See [operational notes](../../docs/operations/MENTAL-HEALTH-OJV.md) and [full plan](../../docs/plans/PRIMARY-MENTAL-HEALTH-OJV-IMPLEMENTATION.md). Service availability and final SBH/Liz collaboration wording/logo use remain factual publication inputs. No commit/push/deployment for this amendment yet.
+
+## 2026-12-24 — Seven-section public homepage
+
+Used the client’s revised brief, prototype and photo guide on `main`. Retained the film, simplified the public palette and linked the three treatment categories to existing clinical resources. The 15 supplied photographs are mapped in the [photo inventory](../../docs/PHOTO-INVENTORY.md). The [December review](../../docs/operations/SBH-DECEMBER-REVIEW.md) records the DCF license, the separate AHCA application and the missing Cecilia Williams portrait and biography.
+
+Local verification covered the English and Spanish sitemap, mobile and desktop interactions, layout preservation and draft publication in isolated storage. No live records were edited.

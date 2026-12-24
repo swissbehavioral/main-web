@@ -1,13 +1,10 @@
-import { careStatus, detox, treatmentAreas } from "./care";
-import { guideIndex, topicPath, topicsFor } from "./care-topics";
+import { careStatus, detox } from "./care";
 import { navigationPanels, type NavigationPanelId } from "./navigation";
 import { galleries } from "./utility-pages";
 /**
  * Swiss Behavioral Health — content hub.
  *
- * All copy in this file is sourced from the public swissbehavioralhealth.com
- * homepage (scraped 2026-10-16). Styling/structure are an original redesign;
- * the words remain true to the source material.
+ * Shared details and editable copy for the public site.
  */
 
 export const site = {
@@ -69,15 +66,11 @@ export const navItems: NavItem[] = [
   { label: "Contact", to: "/contact" },
 ];
 
-/** Keep individual substance pages together under the guide index in the footer. */
+/** The three anchors lead to the complete educational directories. */
 export const footerNav: { title: string; links: NavChild[] }[] = [
   {
     title: navigationPanels.care.label,
-    links: treatmentAreas.flatMap(area => [
-      { label: area.title, to: "/what-we-treat/" + area.slug },
-      ...topicsFor(area.slug).map(topic => ({ label: topic.title, to: topicPath(topic) })),
-      ...(area.slug === "substance-use" ? [guideIndex] : []),
-    ]),
+    links: navigationPanels.care.groups[0].links,
   },
   {
     title: "Facility",
@@ -86,7 +79,7 @@ export const footerNav: { title: string; links: NavChild[] }[] = [
       { label: "Our Team", to: "/team" },
       { label: galleries.office.title, to: "/gallery/office" },
       { label: galleries.lodging.title, to: "/gallery/lodging" },
-      { label: "Licensing & Accreditation", to: "/licensing" },
+      { label: "Licensing", to: "/licensing" },
       { label: "Support Beyond Treatment", to: "/support-beyond-treatment" },
       { label: "Contact & Location", to: "/contact" },
     ],
@@ -115,39 +108,20 @@ export const footerNav: { title: string; links: NavChild[] }[] = [
 ];
 
 export const hero = {
-  eyebrow: "Swiss Behavioral Health · Tampa Bay",
-  headlineTop: "Small by Design.",
-  headlineAccent: "Personal by Nature.",
-  body:
-    "An intentionally small behavioral health program offering highly individualized treatment, exceptional access to our clinical team, and 14-bed supportive lodging beside Philippe Park in Safety Harbor, Florida. Personalized substance use treatment for adults, including those with co-occurring mental health concerns.",
+  eyebrow: "Substance use treatment for adults",
+  title: site.tagline,
+  body: "An independently owned, family-run treatment center in the heart of Tampa Bay, offering personalized clinical care in an intimate setting with just 14 supportive lodging beds.",
   primaryCta: { label: "Speak With Admissions", to: "/speak-with-admissions" },
   secondaryCta: { label: "Verify Insurance", to: "/verify-insurance" },
-  facts: [
-    { label: "Guest beds, by design", value: "14" },
-    { label: "Continuum of care", value: "PHP · IOP · OP" },
-    { label: "Beside Philippe Park", value: "Safety Harbor, FL" },
-  ],
 } as const;
 
 export const statistics = {
   eyebrow: "Clinically Led. Personally Delivered.",
   items: [
-    {
-      value: "Individual",
-      label: "Therapy shaped around your needs",
-    },
-    {
-      value: "Low",
-      label: "Patient-to-therapist ratio",
-    },
-    {
-      value: "PHP · IOP · OP",
-      label: "Levels of care — confirm current availability",
-    },
-    {
-      value: "En-Suite",
-      label: "A private bathroom in every lodging unit",
-    },
+    { value: "14. By Design.", label: "Just 14 supportive lodging beds." },
+    { value: "Low Patient-to-Therapist Ratio", label: "More time. More personal attention." },
+    { value: "PHP · IOP · OP", label: "A comprehensive continuum of care." },
+    { value: "Family Involvement", label: "Supporting individuals and their loved ones." },
   ],
 } as const;
 
@@ -181,7 +155,7 @@ export const approach = {
     {
       number: "02",
       title: "Wellness",
-      body: "Recovery extends far beyond the traditional therapy room. We recognize that true, lasting healing requires a holistic framework that integrates physical vitality, mental clarity, and emotional resilience. As clinically appropriate, each client's treatment plan incorporates purposeful movement, structured mindfulness routines, restorative recreation, and complementary wellness practices within our wellness rooms — from somatic bodywork and sound and breath work, to outdoor experiential therapies, trauma informed yoga, and nutritional support.",
+      body: "Wellness is part of the way we plan for life between sessions. You and your clinician can talk about rest, daily routines and the people and places that help you feel supported. Together, you can choose small, practical changes to try during the week.",
     },
     {
       number: "03",
@@ -222,17 +196,14 @@ export const therapies = {
   eyebrow: "Treatment & Therapies",
   heading: "Evidence-Based. Individualized. Human.",
   intro:
-    "Treatment may draw from the following approaches when clinically appropriate and when delivered by qualified SBH clinicians.",
-  note: "Your care team recommends therapies based on your assessment, goals and individual treatment needs.",
+    "Care may include individual and group therapy, family involvement and recovery planning. Your clinician will discuss what fits your needs and your program.",
+  note: "Ask Admissions about the therapy options in each program.",
   modalities: [
     { title: "Individual Therapy" },
     { title: "Group Therapy" },
     { title: "Family Therapy & Support" },
-    { title: "Cognitive Behavioral Therapy (CBT)" },
-    { title: "Dialectical Behavior Therapy (DBT)" },
     { title: "Wellness" },
-    { title: "Trauma-Informed Care" },
-    { title: "Relapse Prevention & Psychoeducation" },
+    { title: "Recovery Planning" },
   ],
 } as const;
 
@@ -366,12 +337,12 @@ export const pageMeta = {
   team: {
     title: "Our Team · Clinical & Medical Staff | Swiss Behavioral Health",
     description:
-      "Meet the multidisciplinary clinical team at Swiss Behavioral Health — medical leadership, primary clinicians, group and family therapists, nursing and wellness practitioners.",
+      "Meet the medical and clinical team supporting adults in substance use treatment at Swiss Behavioral Health in Oldsmar, Florida.",
   },
   licensing: {
-    title: "Licensing & Accreditation | Swiss Behavioral Health",
+    title: "Florida Licensing and Scope of Care | Swiss Behavioral Health",
     description:
-      "Current licensing and accreditation status for Swiss Behavioral Health, including Florida DCF licensure and LegitScript certification progress.",
+      "View Swiss Behavioral Health’s Florida DCF license, the substance use treatment services it covers in Oldsmar, and how to verify the license.",
   },
   faq: {
     title: "Frequently Asked Questions | Swiss Behavioral Health",

@@ -10,6 +10,8 @@ import { T, useTranslate } from "./locale";
 import { usePageData, usePageText } from "./page-copy";
 import { contact as baseContact, site as baseSite } from "../data/site";
 import { LeadForm } from "./lead-form";
+import { FacilityImage } from "./facility-image";
+import { photos } from "../data/facility-photos";
 import { Container } from "./ui/container";
 import { SectionIntro } from "./public-reading";
 
@@ -62,7 +64,9 @@ export function ContactSection({
               );
             })}
           </ul>
-          <div className="privacy-guidance">
+          <div className="inquiry-guidance">
+            <FacilityImage photo={photos.path} sizes="(min-width: 900px) 180px, 27vw" />
+            <div className="privacy-guidance">
             <LockKeyIcon size={23} weight="duotone" aria-hidden />
             <p className="read-note">
               <T>
@@ -72,6 +76,7 @@ export function ContactSection({
               </T>{" "}
               <T>{site.emergencyNote}</T>
             </p>
+          </div>
           </div>
           {withHeading && <LocationMap />}
         </div>

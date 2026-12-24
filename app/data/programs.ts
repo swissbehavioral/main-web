@@ -65,7 +65,7 @@ export const programLevels: ProgramDetail[] = [
       "Group therapy focused on recovery skills",
       "Family therapy and psychoeducation where clinically appropriate",
       "Clinical review and coordination with other providers when appropriate",
-      "Wellness programming, including movement, mindfulness and recreation",
+      "Planning for daily routines and support between sessions",
     ],
     family:
       "Where clinically appropriate, family members are engaged through structured family therapy sessions, psychoeducation and guided communication strategies.",
@@ -111,7 +111,7 @@ export const programLevels: ProgramDetail[] = [
       "Group therapy focused on coping skills and recovery planning",
       "Relapse prevention and psychoeducation",
       "Family support where clinically appropriate",
-      "Wellness practices integrated into the treatment plan",
+      "Planning for daily routines and support between sessions",
     ],
     family:
       "Family participation may include therapy, education, communication and guidance intended to help loved ones understand recovery and support healthy boundaries.",

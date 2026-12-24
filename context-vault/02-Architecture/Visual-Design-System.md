@@ -1,10 +1,18 @@
 ---
 title: Visual design system
-updated: 2026-10-19
+updated: 2026-12-24
 tags: [sbh, context-vault, design]
 ---
 
 # Visual design system
+
+## Current public design · 24 December 2026
+
+The client’s current direction uses navy (#0C305E and #102F56), blue (#295989), warm paper (#F7F4EE), light blue (#EFF4F9) and white. Use Times New Roman for headings and Arial for controls and body copy. The supplied wordmarks stay untouched. Staff styles remain separate.
+
+Public tokens live in `app/styles/public.css` and `app/styles/brand-sections.css`. Homepage layout lives in `app/styles/home.css`. Keep the four highlights directly under the film and the headline. The first-visit cookie controls follow the highlights. Full facility photos and their positions are documented in [the inventory](../../docs/PHOTO-INVENTORY.md).
+
+## Earlier design decisions · historical
 
 Implemented 2026-10-19 following the user's request to modernize the public site and admin panel around the official logo. Logo SVGs remain unchanged.
 

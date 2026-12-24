@@ -10,39 +10,65 @@ import { Container } from "./ui/container";
 export function People({
   members,
   directory = false,
+  compact = false,
 }: {
   members: readonly TeamMember[];
   directory?: boolean;
+  compact?: boolean;
 }) {
   const copy = usePageText();
   return (
-    <ul className="people" role="list">
-      {members.filter(hasStaffProfile).map((member) => (
-        <li key={member.id} id={directory ? member.id : undefined}>
-          <LocaleLink to={"/team/" + member.id}>
-            <div className="people-image">
-              <img src={member.photo} width={960} height={720} loading="lazy" decoding="async" alt="" />
-            </div>
-            <div className="people-caption">
-              <p className="people-role">
-                <T>{member.role}</T>
-              </p>
-              <h3>{member.name}</h3>
-              <p>{member.credentials}</p>
-              {directory && member.licenseNumber && (
-                <p>
-                  <T>{copy("Licence/registration no. ")}</T>
-                  {member.licenseNumber}
+    <ul className={compact ? "home-roster" : "people"} role="list">
+      {members
+        .filter((member) => member.verified)
+        .map((member) => {
+          const published = hasStaffProfile(member);
+          const content = (
+            <>
+              <div className="people-image">
+                {member.photo ? (
+                  <img src={member.photo} width={960} height={720} loading="lazy" decoding="async" alt="" />
+                ) : (
+                  <span className="people-initials" aria-hidden>
+                    {member.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((word) => word[0])
+                      .join("")}
+                  </span>
+                )}
+              </div>
+              <div className="people-caption">
+                <h3>{member.name}</h3>
+                <p className="people-role">
+                  <T>{member.role}</T>
                 </p>
+                {!compact && member.credentials && <p>{member.credentials}</p>}
+                {directory && member.licenseNumber && (
+                  <p>
+                    <T>{copy("Licence/registration no. ")}</T>
+                    {member.licenseNumber}
+                  </p>
+                )}
+                {published && (
+                  <span className="read-link">
+                    <T>Read biography</T>
+                    <ArrowUpRightIcon size={18} aria-hidden />
+                  </span>
+                )}
+              </div>
+            </>
+          );
+          return (
+            <li key={member.id} id={directory ? member.id : undefined}>
+              {published ? (
+                <LocaleLink to={"/team/" + member.id}>{content}</LocaleLink>
+              ) : (
+                <div className="people-listing">{content}</div>
               )}
-              <span className="read-link">
-                <T>Read biography</T>
-                <ArrowUpRightIcon size={18} aria-hidden />
-              </span>
-            </div>
-          </LocaleLink>
-        </li>
-      ))}
+            </li>
+          );
+        })}
     </ul>
   );
 }

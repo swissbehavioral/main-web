@@ -1,3 +1,4 @@
+import { editorialRevisions } from "../data/editorial-revisions";
 import { careMigration } from "../data/care-migration";
 import { scopeRevisions } from "../data/scope-revisions";
 import type { ContentDocument } from "./content.types";
@@ -15,7 +16,8 @@ const retired = /\bOJV\b|operation jack[’']?s village|primary mental health|\b
  */
 export function migrateCareContent(doc: ContentDocument, seed?: ContentDocument): ContentDocument {
   const revision = scopeRevisions[doc.id];
-  if (!seed || seed.id !== doc.id || !revision) return doc;
+  const editorial = editorialRevisions[doc.id];
+  if (!seed || seed.id !== doc.id || (!revision && !editorial)) return doc;
   // These labels changed after the photo collections were replaced. An editor's
   // own headings, description and photo captions must survive either revision.
   if (doc.id === "page-gallery-office") {
@@ -42,16 +44,22 @@ export function migrateCareContent(doc: ContentDocument, seed?: ContentDocument)
   const original = first?.before as unknown as ContentDocument | undefined;
   const length = doc.body.length;
   const historical = original && (length === original.body.length || length === earliestLengths[doc.id]);
-  if (length !== revision.length && !historical) return doc;
+  const fromScope = historical || length === revision?.length;
+  if (!fromScope && length !== editorial?.length) return doc;
   if (doc.body.some((block, index) => block.slot && block.slot !== `${doc.id}:${index}`)) return doc;
 
+  // Walk the revisions in reverse. A missing link means this field is new.
+  // In particular a previous staff biography must never be used for a new hire.
   const body = seed.body.map((block, index) => {
-    const prior = revision.sources ? revision.sources[index] : index;
+    const previous = editorial?.sources ? editorial.sources[index] : index;
+    if (previous == null) return { ...block };
+    const prior = fromScope && revision?.sources ? revision.sources[previous] : previous;
     if (prior == null) return { ...block };
     const source = historical ? first.sources[prior] : prior;
     const existing = source == null ? undefined : doc.body[source];
     if (!existing || existing.type !== block.type) return { ...block };
-    const stock = existing.text === revision.blocks?.[prior] ||
+    const stock = existing.text === editorial?.blocks?.[previous] ||
+      (fromScope && existing.text === revision?.blocks?.[prior]) ||
       (historical && source != null && existing.text === original.body[source]?.text);
     if (stock || retired.test(existing.text)) return { ...block };
     return { ...block, text: existing.text };
@@ -59,7 +67,8 @@ export function migrateCareContent(doc: ContentDocument, seed?: ContentDocument)
   const result = { ...doc, body };
   for (const key of headings) {
     const value = doc[key];
-    if (value && (value === revision.fields?.[key] || value === original?.[key] || retired.test(value)))
+    if (value && (value === editorial?.fields?.[key] || value === revision?.fields?.[key] ||
+        value === original?.[key] || retired.test(value)))
       Object.assign(result, { [key]: seed[key] });
   }
   return result;

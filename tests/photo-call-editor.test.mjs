@@ -13,7 +13,10 @@ test("the call guide and photo editors identify the same steps and images as the
     const { callSectionLabel, pageEditorSections, savedPreviewAnchor } = await vite.ssrLoadModule("/app/lib/page-editor-sections.ts");
     const { galleries } = await vite.ssrLoadModule("/app/data/utility-pages.ts");
     const { admissions } = await vite.ssrLoadModule("/app/data/site.ts");
-    const stepId = pageEditorSections("page-home").find(section => section.label === callSectionLabel).id;
+    const homeSections = pageEditorSections("page-home");
+    assert.deepEqual(homeSections.map(s => s.id), ["highlights","programs","approach","settings","clinical-team","admissions"]);
+    assert(!homeSections.some(section => section.label === callSectionLabel));
+    const stepId = homeSections.at(-1).id;
     assert.equal(savedPreviewAnchor("page-home", stepId), "admissions");
     assert.equal(savedPreviewAnchor("page-home", null), undefined);
     assert.equal(savedPreviewAnchor("page-home", "0"), undefined);
@@ -36,10 +39,13 @@ test("the call guide and photo editors identify the same steps and images as the
         router.dispose();
       }
     }
-    for (const id of ["page-home", "page-admissions"]) {
-      const html = render(id, callSectionLabel);
+    for (const section of homeSections) {
+      const html = render("page-home", section.label);
+      assert(html.includes("page-home/preview?section=" + section.id + "#" + section.id));
+    }
+    {
+      const html = render("page-admissions", callSectionLabel);
       assert(html.includes('class="cms-step-pairs"'));
-      if (id === "page-home") assert.match(html, /page-home\/preview\?section=\d+#admissions/);
       for (const { number } of admissions.steps) {
         assert(html.includes("Step " + number + " · Title</label>"));
         assert(html.includes("Step " + number + " · Details</label>"));

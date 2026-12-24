@@ -78,7 +78,7 @@ export function CarePage({ slug }: { slug?: string }) {
           </div>
         </Container>
       ) : (
-        <TreatmentAreas directory />
+        <TreatmentAreas />
       )}
       <section className="topic-next">
         <Container className="read-pair">

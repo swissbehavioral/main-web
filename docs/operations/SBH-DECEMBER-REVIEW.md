@@ -1,15 +1,29 @@
 # Swiss Behavioral Health · December review
 
-Prepared 19 December 2026 for review. The live website and production records are unchanged. This brief supersedes the November service and collaboration plan.
+Updated 24 December 2026. The current review covers the public experience on `main`. The earlier November scope and the alternate design are historical.
 
 ## Review the visitor experience
 
-1. Start on the homepage. The opening section keeps “Small by design. Personal by nature.” and identifies the Oldsmar clinical office and the separate Safety Harbor lodging. The headline sits outside the group room photograph.
-2. Open **What Happens When You Call** on the homepage or Admissions page. A visitor can call, send a general inquiry, open one step or read all five. The links lead to Admissions, detox coordination, insurance verification, levels of care and directions.
-3. Follow **Detox Coordination** from Levels of Care, Admissions or Substance Use. An outside provider evaluates and provides detox. Coordination with the provider requires the person’s permission. A transition to SBH depends on clinical fit.
-4. Under **What We Treat**, check Substance Use and Co-Occurring Mental Health & Substance Use. Standalone mental health care has been withdrawn from the site. **Support Beyond Treatment** now describes continuing-care planning and community resources.
-5. Open Kelly Caleb’s profile from the homepage or Team page. Review her biography, LCSW and MCAP credentials and Clinical Director role.
-6. Explore both galleries. The office tour opens with the Oldsmar entrance. The lodging tour starts with the grounds in Safety Harbor and ends with a quiet place to sit. The [photo inventory](../PHOTO-INVENTORY.md) maps all 15 source files to their placements.
+1. Open the homepage in English and Spanish. Check the founder video, the 14-bed highlight, the four linked programs, three pillars, facility tour, clinical team and Admissions and Insurance. On phones the two actions precede the video. Cookie preferences follow the highlights.
+2. Open **What We Treat** for Alcohol Addiction, Drug Addiction and Co-Occurring Mental Health. The Drug Addiction page links to ten educational guides. Keep primary mental health services off the site until separately approved.
+3. Verify that detox leads to coordination with an outside provider. **What Happens When You Call** is on the Admissions page. The full continuing-care visual is on **Support Beyond Treatment**.
+4. Follow the Oldsmar and Safety Harbor links. The two locations serve different purposes. See the [photo inventory](../PHOTO-INVENTORY.md) for all 15 placements.
+5. Check Brian Gadbois and Kelly Caleb’s profile links on the homepage and team directory. Cecilia Williams has a name, role and initials until her approved materials arrive.
+
+## Licensing and open items
+
+- The [Florida DCF provider directory](https://sudprovidersearch.myflfamilies.com/) showed an active probationary license for Swiss Behavioral Health LLC, Oldsmar, on 24 December 2026. Search for license **LIC-01059715**. Its term runs from 4 December 2026 through 3 March 2027. Recheck the listing on renewal before updating `app/data/licensing.ts` and its Spanish text.
+- DCF lists Day or Night Treatment, Intensive Outpatient Treatment and Outpatient Treatment. The AHCA application remains separate. Only add certification credentials once awarded.
+- Exact schedules, transportation arrangements and in-house psychiatric services still need confirmation. Avoid inferring services from a professional title.
+- Obtain Cecilia’s approved portrait and biography before creating her full profile. Kelly's supplied portrait was digitally adapted to match the other staff. Confirm that treatment of the image before public release.
+
+## Reviewing and editing
+
+Use **Pages & blog** to edit the homepage introduction or one of the six sections below it. Preview links target the selected section. Admissions steps remain editable on the Admissions page. The gallery editors pair each photo with its accessible description.
+
+The read-time migration in `app/lib/care-migration.ts` keeps drafts and published records separate. It maps saved edits to matching slots and leaves removed slots out. Do not write migrated content back to Appwrite as part of a review.
+
+Run `npm run test:content` to exercise the built routes, drafts, publishing, visibility changes and a synthetic insurance request in temporary storage. The hosted preview shares Appwrite with the other frontend. Use local fixtures for test inquiries and messages.
 
 ## Ideas from the reference sites
 
@@ -18,15 +32,3 @@ Prepared 19 December 2026 for review. The live website and production records ar
 | [The Lakes](https://thelakesbehavioralhealth.com/) lists detox placement separately from treatment levels. | The first conversation can lead to a partner referral. The new page distinguishes the responsibilities of the partner and SBH. | When referral procedures are confirmed, explain what someone already at a detox facility can ask their discharge planner to do. |
 | [Footprints Beachside](https://footprintsbeachside.com/) explains how admissions begins and offers a facility tour. | Visitors can find the first call early and see where clinical care and lodging take place. | When the client supplies video, offer short, captioned tours of each location that play on request. |
 | [7 Summit Pathways](https://7summitpathways.com/) gives aftercare its own place alongside treatment programs. | Each level describes transitions, and Support Beyond Treatment gives continuing care its own page. | Once SBH confirms its follow-up process, explain who contacts participants after discharge and when. |
-
-## Awaiting confirmation
-
-- Exact days, hours and transportation arrangements for each program. The preview describes a typical week qualitatively and directs specific questions to Admissions.
-- Current psychiatric assessment and medication management availability. The site asks visitors to confirm availability. Licensing remains visibly in progress.
-- Approval of Kelly’s digitally edited portrait. Her supplied photograph was adapted to match the team uniform and background.
-
-## Reviewing and editing
-
-The offline HTML includes English and Spanish pages with embedded photos. Live chat, calls, forms, maps, external links and the park video are unavailable in that copy. Use the local site for interactive testing. Use an approved test environment for an end-to-end inquiry.
-
-In **Pages & blog**, select **Admissions steps** on the homepage or the Admissions page. Each page has its own copy. The editor pairs titles with details and the homepage draft link opens at the call section. For an office or lodging gallery, select **Photo descriptions**. Each field shows the corresponding image. Edits change its accessible description and leave the picture and order in place.

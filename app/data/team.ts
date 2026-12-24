@@ -24,7 +24,19 @@ export const team = {
   heading: "Clinically Led. Personally Delivered.",
   intro:
     "Swiss Behavioral Health is guided by seasoned medical and addiction specialists working within a multidisciplinary team. Our low client-to-clinician ratio allows for real therapeutic depth.",
-  members: leadershipMembers as TeamMember[],
+  members: [
+    ...leadershipMembers,
+    // Only the name and role have been supplied. No public bio route until both assets are ready.
+    {
+      id: "cecilia-williams",
+      name: "Cecilia Williams",
+      role: "Psychiatric Nurse Practitioner",
+      credentials: "",
+      bio: "",
+      photo: "",
+      verified: true,
+    },
+  ] as TeamMember[],
   /** Structural description of the care team — not individual claims. */
   disciplines: [
     {
@@ -44,8 +56,8 @@ export const team = {
       body: "Support coordinated according to the program and individual needs. Separate supportive lodging is not an inpatient or hospital setting.",
     },
     {
-      title: "Wellness practitioners",
-      body: "Movement, mindfulness, restorative recreation and complementary wellness practices.",
+      title: "Wellness in daily life",
+      body: "Patients and clinicians can discuss daily habits and support between sessions as part of recovery planning.",
     },
   ],
   pendingNotice:

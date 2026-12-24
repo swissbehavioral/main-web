@@ -72,7 +72,7 @@ export function DateField({
               required={required}
               type="text"
               inputMode="numeric"
-              placeholder="YYYY-MM-DD"
+              placeholder={t("YYYY-MM-DD")}
               value={value}
               pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
               aria-describedby={`${id}-hint`}

@@ -1,10 +1,20 @@
 ---
 title: "Next session handoff"
-updated: 2026-10-18
+updated: 2026-12-24
 tags: [sbh, context-vault]
 ---
 
 # Next session handoff
+
+## Current review · 24 December 2026
+
+Continue the public revision on `main` only. The review Worker shares the Appwrite project. Keep synthetic form submissions, chat tests and editing experiments on local fixtures. See the [editor and licensing notes](../../docs/operations/SBH-DECEMBER-REVIEW.md).
+
+- Await Cecilia Williams’s approved headshot and biography. Her name and role are already on the homepage and Team page. Use her supplied materials for the eventual profile.
+- Recheck Florida DCF license LIC-01059715 at renewal by 3 March 2027. Publish new credentials only after they have been awarded.
+- Keep the six homepage body anchors aligned with `app/lib/page-editor-sections.ts`. Check a saved draft and all seven sections with `npm run test:content`.
+
+## Earlier handoff · historical
 
 ## Starting point
 

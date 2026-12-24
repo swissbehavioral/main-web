@@ -136,36 +136,21 @@ try {
     await click(first);
     assert.equal(first.getAttribute("aria-expanded"), "true");
     const panel = one(".navigation-dropdown");
-    assert.deepEqual(all(".menu-column", panel).map(col => all("a", one("ul", col)).length), [2, 3]);
-    const guides = [
-      "benzodiazepines", "cannabis", "cocaine", "fentanyl", "heroin",
-      "methamphetamine", "opioids", "prescription-drugs", "prescription-stimulants", "multiple-substances",
-    ].map(slug => "/what-we-treat/" + slug);
     const pages = all("a", panel).map(link => link.pathname);
     assert.deepEqual(pages, [
-      "/what-we-treat/substance-use",
       "/what-we-treat/alcohol-treatment",
       "/what-we-treat/drug-treatment",
-      ...guides,
       "/what-we-treat/co-occurring-conditions",
-      "/what-we-treat/anxiety-and-substance-use",
-      "/what-we-treat/depression-and-substance-use",
-      "/what-we-treat/trauma-and-substance-use",
     ]);
     assert.deepEqual(all(".menu-columns a", one(".mobile-nav-list details")).map(a => a.pathname), pages);
     assert.equal(new Set(pages).size, pages.length);
-    const bySubstance = one(".guide-disclosure", menu);
-    assert(!bySubstance.open);
-    await click(one("summary", bySubstance));
-    assert(bySubstance.open);
-    assert.deepEqual(all("a", bySubstance).map(a => a.pathname), guides);
-    assert.equal(one("summary", bySubstance).textContent.trim(),
-      lang === "es" ? "Explorar por sustancia" : "Browse by substance");
-    await click(one("summary", bySubstance));
-    assert(!bySubstance.open);
+    assert.deepEqual(all("a",panel).map(link => link.textContent.trim()), lang === "es"
+      ? ["Adicción al alcohol", "Adicción a las drogas", "Salud mental y adicciones"]
+      : ["Alcohol Addiction", "Drug Addiction", "Co-Occurring Mental Health"]);
+    assert(!menu.querySelector(".guide-disclosure"));
     if (lang === "es") assert(all("a", panel).every((a) => a.search.includes("lang=es")));
-    // Crossing an adjacent trigger en route to the right-hand column must
-    // keep the intended menu open. Pausing on the trigger should switch it.
+    // Crossing an adjacent trigger en route to the menu should keep the
+    // intended links open. Pausing on the trigger should switch it.
     const point = async (target) => act(async () => {
       const event = new w.MouseEvent("pointerover", { bubbles: true });
       Object.defineProperty(event, "pointerType", { value: "mouse" });
@@ -226,6 +211,7 @@ try {
     assert.equal(video.getAttribute("src"), "/videos/sbh-welcome.mp4");
     assert.equal(one("track").srclang, "es");
     assert.equal(one(".film-listen").textContent, "Ver con sonido");
+    assert(one(".film-toggle").getAttribute("aria-label").includes(one(".film-toggle").textContent.trim()));
     video.currentTime = 19;
     await click(".film-toggle");
     document.dispatchEvent(new w.Event("visibilitychange"));
@@ -252,6 +238,49 @@ try {
     delete w.requestIdleCallback;
     delete w.cancelIdleCallback;
   }
+
+  // The document test environment has no media service to stop on unmount.
+  media.pause = () => {};
+  const { default: Home } = await component("original-pages/home");
+  const { SiteFooter } = await component("site-footer");
+  for (const [entry, data] of [["/", en], ["/?lang=es", es]]) {
+    await render(entry, data, h("div", { key: entry }, h(Home), h(SiteFooter)));
+    const choices = all(".setting-choices button");
+    assert.equal(choices.length, 5);
+    const current = () => one("#setting-view img");
+    const start = current().getAttribute("src");
+    const selected = () => all('.setting-choices button[aria-pressed="true"]');
+    assert.deepEqual(selected(), [choices[0]]);
+    assert.equal(new Set(choices.map(c => c.getAttribute("aria-label"))).size, 5);
+    for (const choice of [...choices.slice(1), choices[0]]) {
+      await click(choice);
+      assert.deepEqual(selected(), [choice]);
+      assert.equal(choice.getAttribute("aria-controls"), current().parentElement.id);
+      assert.equal(current().getAttribute("src"), one("img", choice).getAttribute("src"));
+      assert.equal(current().alt, choice.getAttribute("aria-label"));
+    }
+    assert.equal(current().getAttribute("src"), start);
+    assert.deepEqual(all(".setting-links a").map(a => a.pathname), ["/gallery/office", "/gallery/lodging"]);
+    assert.equal(all(".home-roster li").length, 3);
+    assert.deepEqual(all(".home-roster a").map(a => a.pathname), ["/team/brian-gadbois", "/team/kelly-caleb"]);
+    assert.match(one(".home-roster .people-listing").textContent, /Cecilia Williams/);
+    assert(!one(".home-roster .people-listing").querySelector("img, a"));
+    const menus = all(".footer-paths h3 button");
+    assert.equal(menus.length, 4);
+    for (const toggle of menus) {
+      const list = document.getElementById(toggle.getAttribute("aria-controls"));
+      assert.equal(toggle.getAttribute("aria-expanded"), "false");
+      await click(toggle);
+      assert.equal(list.dataset.expanded, "true");
+      assert.equal(toggle.getAttribute("aria-expanded"), "true");
+      if (entry.includes("lang=es")) assert(all("a", list).every(a => a.search.includes("lang=es")));
+      await click(toggle);
+      assert.equal(list.dataset.expanded, "false");
+    }
+    await act(async () => root.render(null));
+  }
+  media.pause = originals.pause;
+  console.log("PASS: both languages, facility photo selection, clinical directory, mobile footer and gallery links.");
 
   await render("/faq?lang=es", es, h(Faq));
   const search = one("input[type=search]");
@@ -380,6 +409,8 @@ try {
     }),
   );
   const field = one(".date-field-control input");
+  assert.equal(field.placeholder, "AAAA-MM-DD");
+  assert.match(document.getElementById(field.getAttribute("aria-describedby")).textContent, /flecha hacia abajo/);
   const calendarButton = one(".date-trigger");
   assert(!field.hasAttribute("aria-controls"));
   await click(calendarButton);

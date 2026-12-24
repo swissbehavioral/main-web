@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
-import { detox, treatmentAreas } from "../data/care";
-import { type CareTopic, guideIndex, relatedTopics, topicPath } from "../data/care-topics";
+import { detox } from "../data/care";
+import { type CareTopic, categoryForTopic, guideIndex, relatedTopics, topicPath } from "../data/care-topics";
 import { AvailabilityNote, SubstanceGuideIndex } from "./care-experience";
 import { LocaleLink, T } from "./locale";
 import { usePageData } from "./page-copy";
@@ -11,17 +11,17 @@ import { Container } from "./ui/container";
 /** Subject guides use the same fixed heading and paragraph slots in preview and public views. */
 export function CareTopicPage({ topic }: { topic: CareTopic }) {
   const sections = usePageData(topic.sections);
-  const parent = treatmentAreas.find(area => area.slug === topic.area)!;
+  const parent = categoryForTopic(topic);
   const others = relatedTopics(topic);
   return (
     <main id="main-content" className="care-topic">
       <PageHero
         id="care-topic-title"
         title={topic.title}
-        eyebrow={parent.title}
+        eyebrow={parent?.title ?? "What We Treat"}
         intro={topic.summary}
         parent={{ label: "What We Treat", to: "/what-we-treat" }}
-        categoryPath={"/what-we-treat/" + parent.slug}
+        categoryPath={parent?.to}
       />
       <Container>
         <div className="topic-guide-layout">

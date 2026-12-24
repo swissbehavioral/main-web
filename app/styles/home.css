@@ -1,0 +1,610 @@
+/* The homepage uses open columns with a single reading order at phone widths. */
+.public-body #main-content.home-page {
+  --section-space: clamp(3.25rem, 4.65vw, 5.75rem);
+  --split: clamp(2.8rem, 6vw, 7rem);
+  --h2: clamp(2.25rem, 3.4vw, 3.85rem);
+  --h3: clamp(1.45rem, 1.88vw, 2.25rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.public-body #main-content.home-page :is(h1, h2, h3) {
+  font-weight: 400;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
+}
+.public-body #main-content.home-page h3 {
+  line-height: 1.16;
+  letter-spacing: -0.018em;
+}
+.home-page .home-label {
+  margin-bottom: 1.1rem;
+  font: 600 clamp(0.78rem, 0.84vw, 0.93rem)/1.4 var(--copy);
+  color: var(--accent);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.home-page :is(h2, h3) + p {
+  margin-top: 0.85em;
+}
+.home-page h3 + p {
+  margin-top: 0.48em;
+}
+.home-page .opening {
+  background: var(--tint);
+}
+.home-page .opening .site-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  gap: 0 clamp(2.25rem, 4vw, 5rem);
+  align-items: center;
+  padding-block: clamp(3rem, 4.6vw, 5rem);
+}
+.home-page .opening-copy {
+  grid-area: 2 / 1;
+}
+.public-body #main-content.home-page h1 {
+  color: var(--ink);
+  font-size: clamp(2.55rem, 4.83vw, 5.15rem);
+  letter-spacing: -0.052em;
+  line-height: 1.02;
+  text-wrap: initial;
+}
+.home-page h1 span {
+  display: block;
+}
+.home-page .opening-summary {
+  font-size: clamp(1.08rem, 1.34vw, 1.36rem);
+  line-height: 1.56;
+  margin-top: 1.25rem;
+  max-width: 48ch;
+}
+.home-page .opening-film {
+  grid-area: 1 / 2 / -1 / 3;
+}
+.home-page .home-actions {
+  grid-area: 3 / 1;
+  display: flex;
+  gap: clamp(0.55rem, 1vw, 1.15rem);
+  flex-wrap: wrap;
+  margin-top: 1.7rem;
+  justify-content: flex-start;
+}
+.public-body #main-content.home-page .home-actions [data-button-variant] {
+  font-size: clamp(0.94rem, 1.1vw, 1.155rem);
+  min-height: 3.15rem;
+  padding: 0.83em 1.28em;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    border-color 0.16s;
+}
+
+/* The bed count is the single large numerical accent. */
+.home-page .practice-facts {
+  padding-block: clamp(2rem, 2.5vw, 3.4rem);
+  text-align: center;
+}
+.public-body #main-content.home-page .practice-facts h2 {
+  font-size: clamp(1.85rem, 2.35vw, 2.8rem);
+  letter-spacing: -0.022em;
+  margin-bottom: 0.85em;
+}
+.practice-facts dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.practice-facts dl > div {
+  padding: 0.1rem clamp(1rem, 1.8vw, 2.2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.practice-facts dl > div + div {
+  border-left: 1px solid var(--divider);
+}
+.practice-facts dt {
+  font: 400 clamp(1.28rem, 1.85vw, 2rem)/1.13 var(--heading);
+  text-wrap: balance;
+  letter-spacing: -0.018em;
+}
+.practice-facts dt span {
+  display: block;
+  font-size: clamp(4.25rem, 6.3vw, 7.1rem);
+  line-height: 0.84;
+  letter-spacing: -0.08em;
+  font-variant-numeric: lining-nums;
+  margin-bottom: 0.065em;
+}
+.practice-facts dd {
+  font-size: clamp(0.935rem, 1.1vw, 1.12rem);
+  text-wrap: balance;
+  line-height: 1.44;
+  margin-top: 0.57em;
+  color: #e1ecfa;
+}
+
+/* Place the circle of chairs opposite a short index, keeping the full photograph. */
+.home-page :is(.home-programs, .home-pillars, .home-setting, .home-team, .home-admissions) {
+  padding-block: var(--section-space);
+}
+.home-programs .site-container,
+.home-setting .site-container,
+.home-admissions .site-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--split);
+  align-items: center;
+}
+.home-programs header img,
+.home-pillars img,
+.home-setting img,
+.home-admissions img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.home-programs header img {
+  margin-top: 1.55rem;
+}
+.home-programs ul {
+  align-self: stretch;
+  display: grid;
+}
+.home-programs li {
+  display: flex;
+  border-top: 1px solid var(--divider);
+}
+.home-programs li:last-child {
+  border-bottom: 1px solid var(--divider);
+}
+.home-programs li a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.6rem;
+  padding-block: 1.05rem;
+  width: 100%;
+}
+.home-programs a p {
+  max-width: 53ch;
+}
+.home-programs a svg,
+.home-pillars a svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.home-page :is(.home-programs, .home-pillars) a:is(:hover, :focus-visible) h3 {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.home-pillars,
+.home-team {
+  background: var(--tint);
+}
+.home-page :is(.home-pillars, .home-team) h2 {
+  text-align: center;
+  margin: 0 0 clamp(1.6rem, 2.1vw, 2.7rem);
+}
+.home-pillars ul,
+.home-roster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 2.1vw, 2.8rem);
+}
+.home-pillars a {
+  display: block;
+}
+.home-pillars a div {
+  overflow: hidden;
+  border-radius: 4px;
+}
+.home-pillars h3 {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.7em;
+}
+.home-pillars p {
+  max-width: 38ch;
+}
+
+.home-setting .site-container {
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+}
+.home-setting figure {
+  grid-area: 1 / 1 / -1 / 2;
+}
+.setting-copy {
+  grid-area: 2 / 2;
+}
+.setting-copy p {
+  max-width: 43ch;
+  font-size: var(--intro);
+}
+.setting-links {
+  grid-area: 3 / 2;
+  margin-top: 1.4rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.23rem;
+}
+.setting-links .read-link {
+  min-height: 44px;
+}
+.setting-view {
+  border-radius: 4px;
+  background: var(--faint);
+}
+.setting-choices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.4rem, 0.7vw, 0.81rem);
+  margin-top: clamp(0.55rem, 0.87vw, 0.9rem);
+}
+.setting-choices button {
+  border-radius: 3px;
+  position: relative;
+}
+.setting-choices button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 3px;
+  margin-top: 4px;
+  background: var(--ink);
+}
+.home-roster li > :is(a, div) {
+  display: flex;
+  gap: clamp(0.96rem, 1.5vw, 1.8rem);
+  align-items: center;
+}
+.home-roster .people-image {
+  flex: 0 0 33%;
+  max-width: 9.5rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 4px;
+}
+.home-roster .people-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.home-roster .people-caption {
+  padding: 0;
+  margin: 0;
+}
+.home-roster .people-caption .people-role {
+  color: var(--muted);
+  font: 400 1em/1.4 var(--copy);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.home-roster .people-caption .read-link {
+  margin-top: 0.5rem;
+}
+.home-roster a:is(:hover, :focus-visible) .read-link {
+  text-decoration: underline;
+}
+.home-page .home-admissions .site-container {
+  grid-template-columns: 1fr 1fr;
+}
+.home-admissions .site-container > img {
+  grid-area: 1 / 2;
+}
+.home-admissions .site-container > div {
+  grid-area: 1 / 1;
+}
+.home-admissions p {
+  max-width: 47ch;
+}
+.home-admissions .home-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62rem;
+  min-height: 44px;
+  margin-top: 0.7rem;
+  color: var(--ink);
+  font-size: 1.35em;
+  font-weight: 600;
+}
+.home-admissions .home-phone:hover {
+  text-decoration: underline;
+}
+.home-admissions .home-actions {
+  margin-top: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-pillars img {
+    transition: transform 0.5s var(--fast);
+  }
+  .home-pillars a:is(:hover, :focus-visible) img {
+    transform: scale(1.035);
+  }
+  .home-programs a svg,
+  .home-pillars a svg {
+    transition: transform 0.25s var(--fast);
+  }
+  .home-page :is(.home-programs, .home-pillars) a:is(:hover, :focus-visible) svg {
+    transform: translateX(4px);
+  }
+  .setting-choices button {
+    transition: opacity 0.18s;
+  }
+  .setting-choices button:hover {
+    opacity: 0.82;
+  }
+}
+@media (min-width: 901px) and (max-width: 1140px) {
+  .home-page .opening .site-container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+  .public-body #main-content.home-page .home-actions [data-button-variant] {
+    padding-inline: 0.92em;
+  }
+  .home-actions svg {
+    display: none;
+  }
+  .home-roster li > :is(a, div) {
+    display: block;
+  }
+  .home-roster .people-image {
+    margin-bottom: 1.2rem;
+  }
+}
+@media (max-width: 900px) {
+  .public-body #main-content.home-page {
+    --section-space: clamp(2.6rem, 6.5vw, 3.8rem);
+    --h2: clamp(2rem, 5.3vw, 2.84rem);
+  }
+  .home-page .opening .site-container,
+  .home-programs .site-container,
+  .home-setting .site-container,
+  .home-page .home-admissions .site-container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .home-page .opening .site-container {
+    padding-block: clamp(2.1rem, 5.7vw, 3.3rem);
+  }
+  .public-body #main-content.home-page h1 {
+    font-size: clamp(2.32rem, 9.82vw, 4.2rem);
+  }
+  .home-page .opening-summary {
+    max-width: 60ch;
+    margin-top: 0.95rem;
+    font-size: 1.07rem;
+  }
+  .home-page .home-actions {
+    margin-top: 1.3rem;
+    gap: 0.65rem;
+  }
+  .home-page .opening-film {
+    margin-top: 1.7rem;
+  }
+  .home-page .home-label {
+    margin-bottom: 0.78rem;
+  }
+  .practice-facts dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .practice-facts dl > div {
+    padding: 1.4rem 1.25rem;
+  }
+  .practice-facts dl > div:nth-child(odd) {
+    border-left: none;
+  }
+  .practice-facts dl > div:nth-child(n + 3) {
+    border-top: 1px solid var(--divider);
+    padding-bottom: 0.28rem;
+  }
+  .practice-facts dl > div:nth-child(-n + 2) {
+    padding-top: 0.25rem;
+  }
+  .practice-facts dt {
+    font-size: clamp(1.27rem, 3.4vw, 1.56rem);
+  }
+  .home-programs ul {
+    margin-top: 1.6rem;
+  }
+  .home-programs li a {
+    padding-block: 1.24rem;
+    gap: 1rem;
+  }
+  .home-programs li a p {
+    max-width: 64ch;
+  }
+  .home-setting figure {
+    margin-top: 1.5rem;
+  }
+  .setting-copy p {
+    max-width: 60ch;
+    font-size: 1.03em;
+  }
+  .setting-links {
+    margin-top: 1.4rem;
+    gap: 0;
+  }
+  .home-admissions .site-container > img {
+    order: 1;
+    margin-top: 1.7rem;
+  }
+  .home-admissions p {
+    max-width: 60ch;
+  }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .home-roster li > :is(a, div) {
+    display: block;
+  }
+  .home-roster .people-image {
+    margin-bottom: 1.1rem;
+  }
+  .home-roster .people-caption .people-role {
+    min-height: 2.8em;
+  }
+  .home-pillars h3 svg {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .home-pillars ul,
+  .home-roster {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+  .home-page :is(.home-pillars, .home-team) h2 {
+    text-align: left;
+  }
+  .home-pillars a {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    align-items: center;
+    gap: 0.45rem 1.2rem;
+  }
+  .home-pillars h3 {
+    align-self: end;
+    margin: 0;
+    justify-content: space-between;
+    gap: 0.2rem;
+  }
+  .home-pillars h3 svg {
+    width: 1.05rem;
+  }
+  .home-pillars a > div {
+    grid-row: span 2;
+    height: 100%;
+    min-height: 7rem;
+  }
+  .home-pillars a img {
+    height: 100%;
+  }
+  .home-page .home-pillars p {
+    margin: 0;
+    font-size: 0.97rem;
+    line-height: 1.45;
+    align-self: start;
+  }
+  .home-roster li > :is(a, div) {
+    gap: 1.1rem;
+  }
+  .home-roster li + li {
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--divider);
+  }
+  .home-roster .people-image {
+    flex-basis: 29%;
+    max-width: 7.4rem;
+  }
+  .home-roster .people-caption .read-link {
+    margin-top: 0.25rem;
+  }
+  .setting-choices button,
+  .setting-choices img {
+    min-height: 44px;
+  }
+  .setting-choices img {
+    height: 100%;
+  }
+}
+@media (max-width: 545px) {
+  .public-body #main-content.home-page h1 {
+    font-size: clamp(2.23rem, 11.2vw, 3.55rem);
+  }
+  .home-page .opening .site-container {
+    padding-block: 1.9rem 1.65rem;
+  }
+  .home-page .opening-summary {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .home-page .opening-film {
+    margin-top: 1.42rem;
+  }
+  .home-page .home-actions {
+    display: grid;
+    grid-template-columns: 1.24fr 1fr;
+    gap: 0.5rem;
+  }
+  .public-body #main-content.home-page .home-actions [data-button-variant] {
+    font-size: clamp(0.875rem, 3.6vw, 1rem);
+    line-height: 1.25;
+    padding: 0.65rem 0.42rem;
+    text-wrap: balance;
+    min-height: 3.05rem;
+    height: auto;
+  }
+  .home-actions svg {
+    display: none;
+  }
+  .home-page .home-label {
+    letter-spacing: 0.095em;
+  }
+  .public-body #main-content.home-page .practice-facts h2 {
+    font-size: clamp(1.62rem, 6.8vw, 2rem);
+  }
+  .practice-facts dl > div {
+    padding-inline: 0.7rem;
+  }
+  .practice-facts dl > div:nth-child(odd) {
+    padding-left: 0;
+  }
+  .practice-facts dl > div:nth-child(even) {
+    padding-right: 0;
+  }
+  .practice-facts dt {
+    font-size: clamp(1.18rem, 5vw, 1.46rem);
+  }
+  .practice-facts dt span {
+    font-size: 3.6rem;
+  }
+  .practice-facts dd {
+    font-size: 0.925rem;
+  }
+  .home-pillars a {
+    grid-template-columns: 31% minmax(0, 1fr);
+    gap: 0.34rem 0.95rem;
+  }
+  .public-body #main-content.home-page .home-pillars h3 {
+    font-size: 1.32rem;
+  }
+  .home-page .home-pillars p {
+    font-size: 0.945rem;
+  }
+  .home-programs li a {
+    gap: 0.55rem;
+  }
+  .home-programs a svg {
+    width: 1.28rem;
+  }
+  .home-programs li a p {
+    line-height: 1.48;
+  }
+}
+@media (max-width: 380px) {
+  .home-pillars h3 svg {
+    display: none;
+  }
+}
+
+/* Preserve the two thoughts in the Spanish version, even on narrow devices. */
+html[lang="es"] .public-body #main-content.home-page h1 {
+  font-size: clamp(2.12rem, 4.25vw, 4.3rem);
+}
+@media (max-width: 900px) {
+  html[lang="es"] .public-body #main-content.home-page h1 {
+    font-size: clamp(1.98rem, 9.9vw, 4rem);
+  }
+}

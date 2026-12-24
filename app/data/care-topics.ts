@@ -1,3 +1,5 @@
+import { treatmentAreas } from "./care";
+
 /** These are conversation guides for adults and families. Specific services
  * and suitability still need to be confirmed with Admissions. */
 export const substanceGuides = [
@@ -7,7 +9,7 @@ export const substanceGuides = [
     area: "substance-use",
     menu: "Benzodiazepines",
     title: "Benzodiazepine use",
-    summary: "If you’re worried about your use of medicines such as Xanax or Valium, you can ask about support even if you started with a prescription.",
+    summary: "If you’re worried about your use of benzodiazepines, you can ask about support even if you started with a prescription.",
     sections: [
       ["Before changing your dose",
        "Stopping a benzodiazepine suddenly can cause serious withdrawal. Speak with your prescriber before making any changes, even if you’ve been taking it as directed."],
@@ -20,7 +22,7 @@ export const substanceGuides = [
     key: "cannabis",
     slug: "cannabis",
     area: "substance-use",
-    menu: "Cannabis (marijuana)",
+    menu: "Cannabis",
     title: "Cannabis use",
     summary: "If you’re using cannabis more often than you intended, it may help to look at how it fits into your day and what you’d like to change.",
     sections: [
@@ -35,14 +37,14 @@ export const substanceGuides = [
     key: "cocaine",
     slug: "cocaine",
     area: "substance-use",
-    menu: "Cocaine and crack",
-    title: "Cocaine and crack use",
-    summary: "You can ask for help with cocaine or crack use whether it happens on certain nights out, at home or more often than you planned.",
+    menu: "Cocaine",
+    title: "Cocaine use",
+    summary: "If cocaine use is affecting your health, work or relationships, you can talk with our team about your concerns and the support you need.",
     sections: [
       ["Talk through a recent experience",
        "What was happening before you used cocaine? What did the next day look like? Mentioning alcohol or other substances you used at the same time helps a clinician understand the whole experience."],
       ["Planning for familiar situations",
-       "If invitations from certain friends or getting paid tend to bring up urges, ask how therapy could help you plan for those moments. You can also talk about who you would like to have on your side."],
+       "A clinician can help you identify situations associated with cravings and discuss ways to respond. You can also talk about who you would like involved in your recovery."],
     ],
     related: ["methamphetamine", "multiple-substances"],
   },
@@ -82,10 +84,10 @@ export const substanceGuides = [
     area: "substance-use",
     menu: "Methamphetamine",
     title: "Methamphetamine use",
-    summary: "Changes in sleep, work or time with family can be a place to start a conversation about methamphetamine, also called meth.",
+    summary: "Changes in sleep, work or time with family can help you start a conversation about methamphetamine use.",
     sections: [
       ["What has a recent week looked like?",
-       "Describe when you used meth, how you felt afterward and how much rest you were able to get. Share any concerns about your mood or safety with a healthcare professional."],
+       "Describe when you used methamphetamine, how you felt afterward and how much rest you were able to get. Share any concerns about your mood or safety with a healthcare professional."],
       ["Building a routine you can keep",
        "If keeping appointments is difficult right now, tell Admissions what gets in the way. Ask how often you would need to attend and how therapy could fit alongside your work or family responsibilities."],
     ],
@@ -111,7 +113,7 @@ export const substanceGuides = [
     slug: "prescription-drugs",
     area: "substance-use",
     menu: "Prescription medicines",
-    title: "Prescription drug misuse",
+    title: "Concerns about prescription drug use",
     summary: "Taking extra doses, running out early or using a medicine prescribed to someone else can be reasons to talk with a healthcare professional.",
     sections: [
       ["Bring the medication details you have",
@@ -127,7 +129,7 @@ export const substanceGuides = [
     area: "substance-use",
     menu: "Prescription stimulants",
     title: "Prescription stimulant use",
-    summary: "If you’re taking a stimulant such as Adderall more often than prescribed or using someone else’s medication, you can talk about it with a clinician.",
+    summary: "If you’re taking a prescription stimulant more often than prescribed or using someone else’s medication, you can talk about it with a clinician.",
     sections: [
       ["What makes it hard to follow the prescription?",
        "A deadline, a long shift or pressure to stay focused might be part of the picture. Talk with your prescriber about when you take the medication and how you feel afterward."],
@@ -141,7 +143,7 @@ export const substanceGuides = [
     slug: "multiple-substances",
     area: "substance-use",
     menu: "Multiple substances",
-    title: "Using more than one substance",
+    title: "Use of multiple substances",
     summary: "Using alcohol, medicines or other drugs together or within a short time is sometimes called polysubstance use. If you suspect an overdose, call 911 immediately.",
     sections: [
       ["Talk about the whole picture",
@@ -155,7 +157,7 @@ export const substanceGuides = [
 
 export const guideIndex = {
   label: "Substance use guides",
-  to: "/what-we-treat/substance-use#substance-guides",
+  to: "/what-we-treat/drug-treatment#substance-guides",
   intro: "Choose a substance to find questions you can bring to a first conversation. Admissions can help you check which services are available and whether another provider may be a better fit.",
 } as const;
 
@@ -165,8 +167,8 @@ export const careTopics = [
     key: "alcohol",
     slug: "alcohol-treatment",
     area: "substance-use",
-    menu: "Alcohol use treatment",
-    title: "Alcohol use treatment",
+    menu: "Alcohol Addiction",
+    title: "Alcohol Addiction",
     summary: "If drinking is affecting your daily routine, work or relationships, you can talk with our admissions team about treatment for alcohol use in Oldsmar.",
     sections: [
       ["What has changed for you?",
@@ -179,8 +181,8 @@ export const careTopics = [
     key: "drugs",
     slug: "drug-treatment",
     area: "substance-use",
-    menu: "Drug use treatment",
-    title: "Drug use treatment",
+    menu: "Drug Addiction",
+    title: "Drug Addiction",
     summary: "Adults seeking help with drug use can speak with Swiss Behavioral Health about their concerns, previous care and the support they need now.",
     sections: [
       ["What to share on your first call",
@@ -237,12 +239,24 @@ export const careTopics = [
 export type CareTopic = (typeof careTopics)[number];
 export const topicForPage = (id: string) => careTopics.find(topic => "page-topic-" + topic.key === id);
 export const topicPath = (topic: CareTopic) => "/what-we-treat/" + topic.slug;
-/** Keep the top-level links short. The complete index is linked from the
- * overview, specialist guides and footer, and directly accessible in the menu. */
+/** Educational pages stay with their clinical category, outside the main menu. */
 export const topicsFor = (area: CareTopic["area"]) =>
   careTopics.filter(topic => topic.area === area && !("related" in topic));
 
 export function relatedTopics(topic: CareTopic) {
   if (!("related" in topic)) return topicsFor(topic.area).filter(other => other.key !== topic.key);
   return topic.related.map(key => careTopics.find(other => other.key === key)!);
+}
+
+/** The same three destinations drive the directory, menus and footer. */
+export const careCategories = [
+  ...topicsFor("substance-use"),
+  ...treatmentAreas.filter(area => area.slug === "co-occurring-conditions"),
+].map(({ slug, title, summary }) => ({ title, summary, to: "/what-we-treat/" + slug }));
+
+export function categoryForTopic(topic: CareTopic) {
+  if ("related" in topic) return careCategories.find(category => category.to === "/what-we-treat/drug-treatment");
+  if (topic.area === "co-occurring-conditions") {
+    return careCategories.find(category => category.to === "/what-we-treat/" + topic.area);
+  }
 }

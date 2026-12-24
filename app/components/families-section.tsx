@@ -1,3 +1,5 @@
+import { FacilityImage } from "./facility-image";
+import { photos } from "../data/facility-photos";
 import { families } from "../data/site";
 import { usePageData } from "./page-copy";
 import { TextLink, SectionIntro } from "./public-reading";
@@ -20,6 +22,7 @@ export function FamiliesSection() {
           </TextLink>
         </SectionIntro>
         <div className="family-conversation">
+          <FacilityImage photo={photos.family} sizes="(min-width: 1600px) 625px, (min-width: 761px) 40vw, 92vw" />
           <p>
             <T>{family.conversation}</T>
           </p>

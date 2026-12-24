@@ -1,6 +1,6 @@
 /** Editable starter content transcribed from the existing site's copy. */
 import {careOverview,careStatus,detox,treatmentAreas,support} from "./care";
-import { careTopics, topicPath } from "./care-topics";
+import { careCategories, careTopics, categoryForTopic, topicPath } from "./care-topics";
 import { admissionsContactPage, galleries, verificationPage } from "./utility-pages";
 import { programLevels } from "./programs";
 import { resourcePosts } from "./resources";
@@ -18,7 +18,9 @@ import {
   site,
   pageMeta,
   statistics,
+  hero,
 } from "./site";
+import { home } from "./home";
 import { team } from "./team";
 import {leadership,leadershipMembers,facility} from "./recovered-content";
 import { licensing } from "./licensing";
@@ -87,13 +89,16 @@ function page(
     publishedAt: "",
   };
 }
-const careAreaBlocks = () => treatmentAreas.flatMap(area=>[h(area.title),p(area.summary)]);
+const careAreaBlocks = () => [
+  h("Treatment for adults"), p(careOverview.intro),
+  ...careCategories.flatMap(area => [h(area.title), p(area.summary)]),
+];
 const supportBlocks = () => [h(support.title),p(support.summary),p(support.planning),...support.stages.flatMap(stage=>[h(stage.title),p(stage.owner),p(stage.body)]),p(support.overlap),p(support.boundary)];
 export const pageSeeds: ContentDocument[] = [
  page("what-we-treat","/what-we-treat","What We Treat",careOverview.eyebrow,careOverview.summary,careAreaBlocks()),
  ...careTopics.map(topic => page(
    "topic-" + topic.key, topicPath(topic), topic.title,
-   treatmentAreas.find(area => area.slug === topic.area)!.title,
+   categoryForTopic(topic)?.title ?? "What We Treat",
    topic.summary, topic.sections.flatMap(([heading, text]) => [h(heading), p(text)]),
  )),
  ...treatmentAreas.map(area=>page("area-"+area.slug,"/what-we-treat/"+area.slug,area.title,"What We Treat",area.summary,area.sections.flatMap(([title,body])=>[h(title),p(body)]))),
@@ -109,29 +114,20 @@ export const pageSeeds: ContentDocument[] = [
   page(
     "home",
     "/",
-    "Small by design. Personal by nature.",
-    careOverview.eyebrow,
-    "Individualized treatment. Meaningful connection. A smaller setting with the space to focus on you.",
+    hero.title,
+    hero.eyebrow,
+    hero.body,
     [
-      p(careStatus.locations),
-      ...careAreaBlocks(),
-      h(admissions.heading),
-      p(admissions.intro),
-      ...admissions.steps.flatMap((x) => [h(x.title), p(x.body)]),
-      ...programBlocks(),
-      ...statistics.items.map((x) => p(`${x.value}\n${x.label}`)),
-      ...aboutBlocks(),
-      ...pillars(),
-      ...leadershipBlocks(),
-      h(therapies.heading),
-      p(therapies.intro),
-      ...facilityBlocks(),
-      h(families.heading),
-      p(families.body),
-      p(families.conversation),
-      ...supportBlocks(),
-      h(insurance.heading),
-      p(insurance.body),
+      h(statistics.eyebrow),
+      ...statistics.items.flatMap(item => [h(item.value), p(item.label)]),
+      h(home.programs.label), h(home.programs.heading), p(home.programs.intro),
+      ...home.programs.items.flatMap(item => [h(item.title), p(item.text)]),
+      h(home.philosophy.heading),
+      ...home.philosophy.items.flatMap(item => [h(item.title), p(item.text)]),
+      h(home.setting.heading), p(home.setting.text),
+      h(home.team),
+      ...team.members.flatMap(member => [h(member.name), p(member.role)]),
+      h(home.admissions.heading), p(home.admissions.text),
     ],
   ),
   page(
@@ -154,7 +150,7 @@ export const pageSeeds: ContentDocument[] = [
       p(team.pendingNotice),
       h("How our care team is structured"),
       ...team.disciplines.flatMap((x) => [h(x.title), p(x.body)]),
-      ...team.members.flatMap(member=>[h(member.name),p(member.role),p(member.credentials),...(member.bio ? [p(member.bio)] : [])]),
+      ...team.members.flatMap(member=>[h(member.name),p(member.role),...(member.credentials ? [p(member.credentials)] : []),...(member.bio ? [p(member.bio)] : [])]),
     ],
     "Add verified staff names, credentials, license numbers, biographies, and approved photos.",
   ),
@@ -170,10 +166,8 @@ export const pageSeeds: ContentDocument[] = [
         h(x.authority),
         p(x.statusLabel),
         p(x.scope),
-        ...(x.reference ? [p(x.reference)] : []),
         p(x.note),
       ]),
-      p(licensing.disclaimer),
       h(licensing.facility.heading),
       p(licensing.facility.body),
       p(licensing.facility.address),
