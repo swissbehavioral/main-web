@@ -218,8 +218,30 @@ try {
     assert(video.paused);
     await click(".film-listen");
     assert.deepEqual(calls, [[true, 0], [false, 0]]);
-    assert(video.controls && !video.muted);
+    assert(!video.controls && !video.muted);
+    assert.match(video.getAttribute("controlslist"), /nodownload/);
+    assert(video.hasAttribute("disablepictureinpicture") && video.hasAttribute("disableremoteplayback"));
     assert.equal(all(".film-listen").length, 0);
+    video.currentTime = 14;
+    video.dispatchEvent(new w.Event("timeupdate"));
+    await click(".film-volume");
+    assert(video.muted && !video.paused);
+    assert.equal(one(".film-volume").getAttribute("aria-label"), "Activar el sonido");
+    await click(".film-toggle");
+    await click(".film-volume");
+    assert(!video.muted && video.paused);
+    await click(".film-toggle");
+    assert.deepEqual(calls.at(-1), [false, 14]);
+    assert.equal(one(".film-progress").value, 14);
+    assert(!video.controls);
+    await act(async () => {
+      Object.defineProperty(video, "ended", { value: true, configurable: true });
+      video.dispatchEvent(new w.Event("ended"));
+    });
+    assert.match(one(".film-toggle").getAttribute("aria-label"), /Volver a ver/);
+    await click(".film-toggle");
+    assert.deepEqual(calls.at(-1), [false, 0]);
+    assert(!video.controls);
     await act(async () => root.render(null));
     assert.equal(idle, null);
     w.matchMedia = (query) => Object.assign(originals.match(query), { matches: true });
@@ -229,7 +251,7 @@ try {
     await click(".film-listen");
     assert.equal(one("video").getAttribute("src"), "/videos/sbh-welcome-640.mp4");
     assert.equal(one("video").muted, false);
-    assert.equal(calls.length, 3);
+    assert.equal(calls.length, 5);
     await act(async () => root.render(null));
     console.log("PASS: deferred muted film, Spanish track, manual pause, sound restart, reduced motion and small-screen source.");
   } finally {

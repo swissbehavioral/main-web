@@ -1,17 +1,12 @@
-import {
-  FirstAidKitIcon,
-  FlowerLotusIcon,
-  UsersThreeIcon,
-  CaretDownIcon,
-} from "@phosphor-icons/react/ssr";
+import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 import { approach as source } from "../data/site";
 import { usePageData } from "./page-copy";
 import { useTranslate, T } from "./locale";
 import { SectionIntro, useLabel } from "./public-reading";
 import { Container } from "./ui/container";
+import { PillarIcon } from "./pillar-icon";
 
-const pillarIcons = [FirstAidKitIcon, FlowerLotusIcon, UsersThreeIcon];
 // Split only at a complete sentence. Short CMS edits need no disclosure.
 function firstSentence(value: string) {
   const cut = value.match(/^(.{38,}?[.!?])\s+(?=\S)/u);
@@ -59,12 +54,11 @@ export function ApproachSection() {
         </SectionIntro>
         <div id="approach-text" className="outlook-items">
           {approach.pillars.map((pillar, i) => {
-            const Icon = pillarIcons[i % pillarIcons.length],
-              [opening, rest] = chapters[i];
+            const [opening, rest] = chapters[i];
             return (
               <article key={i}>
                 <div className="outlook-heading">
-                  <Icon size={38} weight="duotone" aria-hidden />
+                  <PillarIcon index={i} />
                   <h3>
                     <T>{pillar.title}</T>
                   </h3>

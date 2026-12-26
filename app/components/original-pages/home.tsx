@@ -11,6 +11,7 @@ import { People } from "../leadership-section";
 import { LocaleLink as Link, T, useTranslate } from "../locale";
 import { usePageData, usePageText } from "../page-copy";
 import { TextLink } from "../public-reading";
+import { PillarIcon } from "../pillar-icon";
 import { Statistics } from "../statistics";
 import { Container } from "../ui/container";
 
@@ -80,15 +81,10 @@ function Philosophy() {
           </p>
         </header>
         <ul role="list">
-          {philosophy.items.map((item) => (
+          {philosophy.items.map((item, index) => (
             <li key={item.to}>
               <Link to={item.to}>
-                <div>
-                  <FacilityImage
-                    photo={photos[item.photo]}
-                    sizes="(min-width: 1680px) 475px, (min-width: 701px) 29vw, 34vw"
-                  />
-                </div>
+                <PillarIcon index={index} />
                 <h3>
                   <T>{item.title}</T>
                   <ArrowRightIcon size={20} aria-hidden />

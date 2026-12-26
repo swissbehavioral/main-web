@@ -1,3 +1,4 @@
+import { CarePoints } from "./public-reading";
 import { T, useTranslate } from "./locale";
 import { usePageData, usePageText } from "./page-copy";
 import { about as supplied } from "../data/site";
@@ -35,13 +36,7 @@ export function AboutSection() {
           <p>
             <T>{about.body}</T>
           </p>
-          <ul className="read-points">
-            {about.benefits.map((benefit, i) => (
-              <li key={i}>
-                <T>{benefit}</T>
-              </li>
-            ))}
-          </ul>
+          <CarePoints items={about.benefits} />
         </div>
       </Container>
     </section>

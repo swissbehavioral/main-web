@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRightIcon, ArrowRightIcon, PlusIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon, ArrowRightIcon, CheckIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import { T, useLocale, LocaleLink } from "./locale";
 
 export function useLabel() {
@@ -22,6 +22,19 @@ export function TextLink({
       <span>{children}</span>
       <Mark aria-hidden size={20} />
     </LocaleLink>
+  );
+}
+
+export function CarePoints({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="read-points care-points" role="list">
+      {items.map((item, index) => (
+        <li key={index}>
+          <CheckIcon aria-hidden weight="bold" />
+          <span><T>{item}</T></span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

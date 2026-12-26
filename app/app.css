@@ -4300,14 +4300,3 @@ a[data-button-variant="primary"]:hover,a[data-button-variant="accent"]:hover,.pu
 @media (max-width: 640px) {
   .staff-directory-entry > summary { grid-template-columns: minmax(0, 1fr) auto; }
 }
-
-/* Compact public navbar. Keep controls comfortably tappable. */
-.public-body .floating-navbar { min-height: 64px; padding-block: 6px; }
-.public-body .floating-navbar .floating-brand { padding-block: 0; }
-.public-body .floating-navbar .floating-brand img { max-height: 54px; object-fit: contain; object-position: left center; }
-.public-body .floating-navbar :is(.nav-disclosure, .nav-direct-link, .nav-primary-action) { min-height: 44px; padding-block: 8px; }
-@media (max-width: 1099px) {
-  .public-body .floating-navbar { min-height: 56px; padding-block: 4px; }
-  .public-body .floating-navbar .nav-mobile-toggle { height: 44px; }
-  .public-body .floating-navbar .nav-mobile-verify { min-height: 44px; padding-block: 8px; }
-}

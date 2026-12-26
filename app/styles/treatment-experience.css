@@ -89,6 +89,15 @@
   h3 {
   color: var(--accent);
 }
+.experience-groups summary > svg {
+  flex-shrink: 0;
+}
+.experience-groups details[open] summary > svg {
+  background: var(--blue);
+  color: white;
+  border-radius: 3px;
+  padding: 2px;
+}
 .experience-groups details[open] summary {
   padding-bottom: 0.55rem;
 }
@@ -108,11 +117,11 @@
 .experience-groups .experience-takeaway {
   margin-top: 1rem;
   padding: 0.82rem 1rem;
-  border-left: 3px solid var(--accent);
-  background: var(--tint);
+  border-left: 3px solid var(--blue);
+  background: linear-gradient(110deg, var(--mist), var(--tint));
 }
 .experience-wellness {
-  background: var(--tint);
+  background: linear-gradient(107deg, var(--mist), var(--tint) 73%);
 }
 .treatment-experience .site-container > header {
   max-width: 60rem;

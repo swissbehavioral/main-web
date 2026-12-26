@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon, BrainIcon, ChatsCircleIcon, StethoscopeIcon } from "@phosphor-icons/react/ssr";
 import { SectionIntro, TextLink } from "./public-reading";
 import { careOverview, careStatus, support } from "../data/care";
 import { careCategories, directoryCards, guideIndex, substanceGuides, topicPath } from "../data/care-topics";
@@ -39,6 +39,8 @@ export function SubstanceGuideIndex() {
   );
 }
 
+const categoryIcons = [ChatsCircleIcon, StethoscopeIcon, BrainIcon];
+
 export function TreatmentAreas() {
   const categories = usePageData(directoryCards);
   const copy = usePageText();
@@ -48,12 +50,19 @@ export function TreatmentAreas() {
       <PageHero title={careOverview.title} eyebrow={careOverview.eyebrow} intro={careOverview.summary}/>
       <Container>
         <nav className="care-categories" id="care-explore" aria-label={t("What We Treat")}>
-          {categories.map(area => (
-            <Link to={area.to} key={area.to}>
-              <h2><T>{area.title}</T><ArrowUpRightIcon size={21} aria-hidden /></h2>
-              <p><T>{area.summary}</T></p>
-            </Link>
-          ))}
+          {categories.map((area, index) => {
+            const Icon = categoryIcons[index];
+            return (
+              <Link to={area.to} key={area.to}>
+                <div className="category-signs">
+                  {Icon && <Icon size={42} weight="duotone" aria-hidden />}
+                  <ArrowUpRightIcon size={24} aria-hidden />
+                </div>
+                <h2><T>{area.title}</T></h2>
+                <p><T>{area.summary}</T></p>
+              </Link>
+            );
+          })}
         </nav>
         <div className="care-help">
           <div>

@@ -39,52 +39,48 @@
   background: white;
 }
 
-.admit-guide {
-  background: var(--faint);
+
+/* The open step and the call link remain distinct at narrow widths. */
+.admit-steps {
+  --step-gap: clamp(0.7rem, 1.4vw, 1.5rem);
 }
 .admit-steps li {
-  border-top: 1px solid var(--divider);
+  border-top: 1px solid var(--sky);
 }
 .admit-steps li:last-child {
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--sky);
 }
 .admit-steps summary {
   display: grid;
-  grid-template-columns: 1.36em 1fr auto;
-  gap: 1em;
+  grid-template-columns: var(--step-size) minmax(0, 1fr) auto;
+  gap: var(--step-gap);
   list-style: none;
-  align-items: baseline;
+  align-items: center;
   color: var(--ink);
   font: var(--title-weight) clamp(1.36rem, 1.8vw, 2.47rem)/1.25 var(--heading);
   letter-spacing: -0.023em;
-  padding-block: 0.91em;
+  padding-block: 0.72em;
 }
 .admit-steps summary::-webkit-details-marker {
   display: none;
 }
-.admit-steps summary:is(:hover, :focus-visible),
-.admit-steps details[open] summary {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 1px;
+.admit-steps summary:is(:hover, :focus-visible) {
+  color: var(--blue);
 }
 .admit-steps summary svg {
-  color: var(--accent);
+  color: var(--blue);
   transition: transform 0.25s var(--fast);
 }
 .admit-steps details[open] summary svg {
   transform: rotate(180deg);
 }
-.admit-step-index {
-  font: 560 var(--public-size)/1.45 var(--copy);
-  color: var(--ink);
-  letter-spacing: 0;
+.admit-steps details[open] .admit-step-index {
+  color: white;
+  background: var(--navy);
 }
 .admit-step-detail {
-  padding-left: calc(2.36 * clamp(1.36rem, 1.8vw, 2.47rem));
-  padding-bottom: 1.04em;
+  padding-left: calc(var(--step-size) + var(--step-gap));
+  padding-bottom: 1.05em;
   max-width: 62ch;
 }
 .admit-step-detail .read-link {
@@ -94,12 +90,11 @@
   .admit-steps details[open] .admit-step-detail {
     animation: reading-enter 0.32s var(--fast);
   }
+  .admit-step-index {
+    transition: color 0.22s, background-color 0.22s;
+  }
 }
 @media (max-width: 580px) {
-  .admit-steps summary {
-    gap: 0.58em;
-    padding-block: 1em;
-  }
   .admit-step-detail {
     padding-left: 0;
   }
@@ -124,9 +119,10 @@
   aspect-ratio: 848 / 478;
   border-radius: 5px;
   background: var(--ink);
-
+  -webkit-touch-callout: none;
 }
 .opening-film video {
+  pointer-events: none;
   width: 100%;
   height: 100%;
   display: block;
@@ -156,7 +152,8 @@
   background: transparent;
 }
 .film-listen span,
-.film-toggle {
+.film-control,
+.film-volume {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -174,10 +171,33 @@
 .film-listen svg {
   color: var(--accent);
 }
+.film-volume {
+  position: absolute;
+  z-index: 1;
+  top: var(--film-edge);
+  right: var(--film-edge);
+  width: 44px;
+  height: 44px;
+  color: white;
+  background: rgb(8 46 107 / 85%);
+}
 .film-toggle {
   position: absolute;
   bottom: var(--film-edge);
   left: var(--film-edge);
+  display: flex;
+  align-items: flex-end;
+  background: transparent;
+  border-radius: 5rem;
+}
+/* After the sound prompt, tapping anywhere on the film pauses or resumes. */
+.film-volume + .film-toggle {
+  inset: 0;
+  width: 100%;
+  padding: var(--film-edge);
+  border-radius: inherit;
+}
+.film-control {
   color: white;
   background: rgb(8 46 107 / 85%);
   min-height: 44px;
@@ -214,7 +234,7 @@
     background: var(--tint);
     transform: translateY(-2px);
   }
-  .film-toggle:hover { background: var(--ink); }
+  .film-toggle:hover .film-control, .film-volume:hover { background: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {
   .film-listen span { transition: none; }
@@ -226,8 +246,8 @@
     padding: 0.55em 0.83em;
   }
   .film-listen svg { width: 1.3em; }
-  .film-toggle { padding: 0; width: 44px; }
-  .film-toggle span { display: none; }
+  .film-control { padding: 0; width: 44px; }
+  .film-control span { display: none; }
 }
 
 /* Keep first-visit choices in the reading order without hiding the video,

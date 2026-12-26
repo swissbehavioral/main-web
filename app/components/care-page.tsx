@@ -1,5 +1,6 @@
 import { detox, treatmentAreas } from "../data/care";
 import { topicPath, topicsFor } from "../data/care-topics";
+import { CareSymbol } from "./care-symbol";
 import { CareMasthead } from "./care-masthead";
 import { AvailabilityNote, SubstanceGuideIndex, TreatmentAreas } from "./care-experience";
 import { T, useTranslate } from "./locale";
@@ -56,7 +57,8 @@ export function CarePage({ slug }: { slug?: string }) {
             </nav>
             <div className="topic-copy">
               {area.sections.map(([title, body], i) => (
-                <section key={i} id={"care-chapter-" + (i + 1)}>
+                <section className="guide-passage" key={i} id={"care-chapter-" + (i + 1)}>
+                  <CareSymbol topic={area.slug} index={i} />
                   <h2>
                     <T>{title}</T>
                   </h2>

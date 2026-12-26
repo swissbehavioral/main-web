@@ -11,7 +11,7 @@ import type { ProgramDetail } from "../data/programs";
 import { T, LocaleLink, useTranslate } from "./locale";
 import { usePageData, usePageText } from "./page-copy";
 import { PageHero } from "./page-hero";
-import { Answers, TextLink, useLabel } from "./public-reading";
+import { CarePoints, Answers, TextLink, useLabel } from "./public-reading";
 import { WeekComparison } from "./program-comparison";
 import { AvailabilityNote } from "./care-experience";
 import { ButtonLink } from "./ui/button";
@@ -74,13 +74,7 @@ export function ProgramDetailPage({ program: baseProgram }: { program: ProgramDe
             <h3>
               <T>{copy("Who it may suit")}</T>
             </h3>
-            <ul className="read-points">
-              {program.whoFor.map((row, i) => (
-                <li key={i}>
-                  <T>{row}</T>
-                </li>
-              ))}
-            </ul>
+            <CarePoints items={program.whoFor} />
           </div>
         </section>
       </Container>
@@ -133,13 +127,7 @@ export function ProgramDetailPage({ program: baseProgram }: { program: ProgramDe
                 <T>{copy("Delivered by qualified clinicians when clinically appropriate.")}</T>
               </p>
             </div>
-            <ul className="read-points">
-              {program.includes.map((item, i) => (
-                <li key={i}>
-                  <T>{item}</T>
-                </li>
-              ))}
-            </ul>
+            <CarePoints items={program.includes} />
           </div>
           <div className="read-pair family-in-plan">
             <h3>

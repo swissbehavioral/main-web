@@ -66,7 +66,8 @@
   max-width: var(--measure);
   width: calc(100% - 2 * var(--edge));
   margin: 0 auto;
-  padding: 0.55rem 0;
+  min-height: 84px;
+  padding: 12px 0;
   border-radius: 0;
   border: none;
   box-shadow: none;
@@ -76,6 +77,28 @@
   border: none;
   background: none;
   padding: 0;
+}
+.public-body .floating-navbar .floating-brand img {
+  max-height: clamp(60px, 3.8vw, 78px);
+  object-fit: contain;
+  object-position: left center;
+}
+.public-body .floating-navbar :is(.nav-disclosure, .nav-direct-link, .nav-primary-action, .nav-mobile-verify) {
+  min-height: 44px;
+  padding-block: 8px;
+}
+@media (min-width: 1100px) {
+  .public-body .floating-header .floating-navbar {
+    grid-template-columns: clamp(150px, 13.75vw, 275px) minmax(0, 1fr) max-content;
+  }
+  .public-body .floating-navbar .floating-brand,
+  .public-body .floating-navbar .floating-brand img {
+    width: 100%;
+  }
+  .public-body .floating-navbar :is(.nav-disclosure, .nav-direct-link, .nav-primary-action) {
+    font-size: clamp(14px, 9px + 0.46vw, 21px);
+    min-height: 48px;
+  }
 }
 .public-body .floating-navbar :is(.nav-primary-action, .nav-mobile-verify) {
   border-radius: 5px;
@@ -90,7 +113,7 @@
   display: none;
 }
 /* Long labels need room for both the logo and the language action. */
-@media (min-width: 1100px) and (max-width: 1450px) {
+@media (min-width: 1100px) and (max-width: 1535px) {
   html[lang="es"] .nav-experience-title {
     display: none;
   }
@@ -108,7 +131,7 @@
     display: none;
   }
 }
-@media (max-width: 1320px) {
+@media (max-width: 1399px) {
   .public-body .floating-header .floating-navbar {
     width: 95%;
   }
@@ -124,18 +147,47 @@
   }
   .public-body .floating-header .floating-navbar {
     width: 93%;
-    padding-block: 0.35rem;
+    min-height: 68px;
+    padding-block: 8px;
   }
 }
-/* Use the full navy background sparingly, with cool neutral surfaces between photographs. */
-.public-body #main-content :is(.page-opening, .practice-facts, .family-section) {
+/* Two overlapping slopes echo the cuts of the SBH mark, leaving headings unobstructed. */
+.public-body #main-content :is(.page-opening, .practice-facts, .family-section, .week-backdrop) {
   --ink: white;
   --muted: white;
   --prose-color: white;
   --accent: white;
   --divider: rgb(255 255 255 / 35%);
   color: white;
-  background: var(--inverse);
+  background: linear-gradient(112deg, #0a2341 0%, var(--navy) 51%, #234f7b 100%);
+}
+.page-opening {
+  position: relative;
+  isolation: isolate;
+}
+.page-opening::before,
+.page-opening::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 0 0 auto;
+  width: min(60%, 78rem);
+}
+.page-opening::before {
+  background: linear-gradient(110deg, transparent 7%, rgb(100 136 170 / 32%) 88%);
+  clip-path: polygon(0 100%, 75% 20%, 100% 62%, 100% 100%);
+}
+.page-opening::after {
+  background: linear-gradient(145deg, rgb(8 46 107 / 80%) 20%, #295989 78%, #426d96);
+  clip-path: polygon(50% 100%, 100% 30%, 100% 100%);
+}
+@media (max-width: 940px) {
+  .page-opening::before, .page-opening::after {
+    width: 86%;
+    top: auto;
+    height: min(40%, 9.5rem);
+  }
 }
 .public-body #main-content :is(.page-opening, .family-section) svg {
   color: #cbdceb;
@@ -155,8 +207,26 @@
 .public-body #main-content .page-opening [data-button-variant]:hover {
   background: var(--tint);
 }
-.public-body #main-content :is(.admit-guide, .week-backdrop, .team-practice, .places, .coverage-section) {
+.public-body #main-content .admit-guide {
+  background: linear-gradient(108deg, var(--mist) 0%, var(--tint) 56%, white);
+}
+.public-body #main-content .admit-number {
+  padding: 0.75em 1.12em;
+  background: var(--navy);
+  border-radius: 5px;
+  color: white;
+}
+.public-body #main-content .admit-number :is(strong, svg) { color: inherit; }
+.public-body #main-content :is(.team-practice, .places, .coverage-section) {
   background: var(--tint);
+}
+.public-body #main-content .week-backdrop {
+  --muted: #e1ecfa;
+  background: linear-gradient(114deg, var(--navy), #234f7b 65%, var(--blue));
+}
+.public-body #main-content .week-backdrop :is(a, button):focus-visible {
+  outline: 2px solid white;
+  box-shadow: none;
 }
 .public-body #main-content :is(.methods-section, .level-inclusions, .topic-next, .reader-questions) {
   background: var(--faint);
@@ -164,10 +234,13 @@
 .public-body #main-content .outlook {
   background: white;
 }
+.public-body #main-content .visit {
+  background: linear-gradient(112deg, var(--mist), var(--tint) 76%);
+}
 .public-body #main-content :is(.write-to-us, .continued) {
   background: white;
 }
-.public-body #main-content:is(.review-benefits, .admission-choice, .portrait) {
+.public-body #main-content:is(.admission-choice, .portrait) {
   background: var(--tint);
 }
 .public-body #main-content .care-availability {
@@ -185,7 +258,9 @@
   letter-spacing: -0.05em;
 }
 .public-body .next-conversation {
-  background: var(--faint);
+  background:
+    linear-gradient(118deg, transparent 60%, rgb(255 255 255 / 36%) 60.1%),
+    linear-gradient(100deg, var(--tint) 15%, var(--mist) 64%, #b3cbe2);
   border-top: 0;
 }
 .public-body .next-conversation .conversation-actions .read-link svg {
@@ -197,6 +272,12 @@
   .public-body .floating-header .floating-navbar {
     grid-template-columns: minmax(0, 1fr) max-content 44px;
     gap: clamp(8px, 2.55vw, 18px);
+  }
+  .public-body .floating-navbar .floating-brand,
+  .public-body .floating-navbar .floating-brand img {
+    width: clamp(147px, 39vw, 185px);
+    min-width: 0;
+    max-width: 100%;
   }
   .public-body .floating-header .nav-mobile-toggle {
     width: 44px;

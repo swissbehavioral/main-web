@@ -6,7 +6,7 @@ import { T, LocaleLink, useTranslate } from "./locale";
 import { usePageData, usePageText } from "./page-copy";
 import { programs as supplied, programLevels } from "../data/programs";
 import { Container } from "./ui/container";
-import { SectionIntro, TextLink, useLabel } from "./public-reading";
+import { CarePoints, SectionIntro, TextLink, useLabel } from "./public-reading";
 
 export function ProgramsSection({ withHeading = true }: { withHeading?: boolean }) {
   const programs = usePageData(supplied);
@@ -75,13 +75,7 @@ export function ProgramsSection({ withHeading = true }: { withHeading?: boolean 
                         </span>
                         <CaretDownIcon size={18} aria-hidden />
                       </summary>
-                      <ul className="read-points">
-                        {level.whoFor.map((row, i) => (
-                          <li key={i}>
-                            <T>{row}</T>
-                          </li>
-                        ))}
-                      </ul>
+                      <CarePoints items={level.whoFor} />
                     </details>
                   )}
                 </div>

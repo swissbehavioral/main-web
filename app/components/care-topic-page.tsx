@@ -1,11 +1,12 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { detox } from "../data/care";
 import { type CareTopic, categoryForTopic, guideIndex, relatedTopics, topicPath } from "../data/care-topics";
 import { AvailabilityNote, SubstanceGuideIndex } from "./care-experience";
 import { LocaleLink, T } from "./locale";
 import { usePageData } from "./page-copy";
 import { PageHero } from "./page-hero";
-import { TextLink } from "./public-reading";
+import { CareSymbol } from "./care-symbol";
+import { ButtonLink } from "./ui/button";
 import { Container } from "./ui/container";
 
 /** Subject guides use the same fixed heading and paragraph slots in preview and public views. */
@@ -27,12 +28,16 @@ export function CareTopicPage({ topic }: { topic: CareTopic }) {
         <div className="topic-guide-layout">
           <article aria-labelledby="care-topic-title">
             {sections.map(([heading, text], index) => (
-              <section key={index}>
+              <section className="guide-passage" key={index}>
+                <CareSymbol topic={topic.key} index={index} />
                 <h2><T>{heading}</T></h2>
                 <p><T>{text}</T></p>
               </section>
             ))}
-            <TextLink to="/speak-with-admissions"><T>Speak With Admissions</T></TextLink>
+            <ButtonLink to="/speak-with-admissions" size="md">
+              <T>Speak With Admissions</T>
+              <ArrowRightIcon size={18} aria-hidden />
+            </ButtonLink>
           </article>
           <nav aria-labelledby="related-care-title">
             <h2 id="related-care-title"><T>Related care</T></h2>

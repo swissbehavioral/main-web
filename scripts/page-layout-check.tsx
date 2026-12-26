@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { HomeExperience } from "../app/components/home-experience";
 import { ContractPage } from "../app/components/contract-page";
+import { home as homeCopy } from "../app/data/home";
 import { photos } from "../app/data/facility-photos";
 import { pageSeeds } from "../app/data/content-seeds";
 import { navigationPanels } from "../app/data/navigation";
@@ -66,7 +67,12 @@ function checkPhotoPlacements() {
   assert.deepEqual([...sections[2].matchAll(/href="\/treatment\/([^"]+)"/g)].map(m => m[1]), ["detox-coordination", "php", "iop", "op"]);
   assert.doesNotMatch(home, /substance-guides|Care starts with|<details|What Happens When You Call|opening-location/);
   assert(sections[2].includes(photos.circle.src));
-  for (const photo of [photos.counseling, photos.quiet, photos.family]) assert(sections[3].includes(photo.src));
+  assert.doesNotMatch(sections[3], /<img\b|<picture\b/);
+  assert.equal(sections[3].match(/class="pillar-icon"/g)?.length, 3);
+  for (const pillar of homeCopy.philosophy.items) {
+    const link = sections[3].split('href="' + pillar.to + '"')[1]?.split("</a>")[0];
+    assert(link?.includes(pillar.title) && link.includes(pillar.text), "Keep the homepage copy with its pillar link");
+  }
   for (const photo of [photos.grounds, photos.group, photos.bedroom, photos.breakfast, photos.recreation]) assert(sections[4].includes(photo.src));
   assert(sections[4].indexOf(photos.grounds.src) < sections[4].indexOf(photos.bedroom.src));
   for (const location of ["office", "lodging"]) assert(sections[4].includes('href="/gallery/' + location + '"'));
@@ -86,6 +92,8 @@ function checkPhotoPlacements() {
   assert.match(film[0], /preload="none"/);
   assert.match(film[0], /\bmuted=""/);
   assert.match(film[0], /\bplaysInline=""/i);
+  assert.doesNotMatch(film[0], /\scontrols(?:=|\s|>)/i);
+  assert.match(film[0], /controlsList="[^"]*nodownload/i);
   assert.doesNotMatch(hero, /<source\b|\ssrc="[^"]*\.mp4|<img\b/);
   assert(!!home.match(/<link [^>]*as="image"[^>]*sbh-welcome\.webp/));
   assert(hero.includes("Play with sound") && hero.includes('href="/verify-insurance"'));

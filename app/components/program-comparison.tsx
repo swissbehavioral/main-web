@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { ArrowsLeftRightIcon, CaretDownIcon } from "@phosphor-icons/react/ssr";
+import { ArrowsLeftRightIcon, CalendarDotsIcon, CaretDownIcon, ChatsCircleIcon, HouseLineIcon } from "@phosphor-icons/react/ssr";
 import { programLevels, type ProgramDetail } from "../data/programs";
 import { usePageData, usePageText } from "./page-copy";
 import { LocaleLink, T, useTranslate } from "./locale";
 import { TextLink, useLabel } from "./public-reading";
+
+const scheduleIcons = [CalendarDotsIcon, ChatsCircleIcon, HouseLineIcon];
 
 export function WeekComparison({ program }: { program: ProgramDetail }) {
   const [compare, setCompare] = useState(false);
@@ -49,16 +51,20 @@ export function WeekComparison({ program }: { program: ProgramDetail }) {
         </button>
       </div>
       <dl className="week-terms" hidden={compare}>
-        {program.typicalSchedule.map((row) => (
-          <div key={row.label}>
-            <dt>
-              <T>{row.label}</T>
-            </dt>
-            <dd>
-              <T>{row.value}</T>
-            </dd>
-          </div>
-        ))}
+        {program.typicalSchedule.map((row, index) => {
+          const Icon = scheduleIcons[index];
+          return (
+            <div key={row.label}>
+              <dt>
+                {Icon && <Icon aria-hidden size={32} weight="duotone" />}
+                <T>{row.label}</T>
+              </dt>
+              <dd>
+                <T>{row.value}</T>
+              </dd>
+            </div>
+          );
+        })}
       </dl>
       <div id="week-comparison" hidden={!compare}>
         <table role="table">

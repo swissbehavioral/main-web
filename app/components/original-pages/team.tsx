@@ -1,3 +1,10 @@
+import {
+  ChatsCircleIcon,
+  FirstAidKitIcon,
+  FlowerLotusIcon,
+  StethoscopeIcon,
+  UsersThreeIcon,
+} from "@phosphor-icons/react/ssr";
 import { T, useTranslate } from "../locale";
 import { usePageData, usePageText } from "../page-copy";
 import { PageHero } from "../page-hero";
@@ -5,6 +12,8 @@ import { Container } from "../ui/container";
 import { SectionIntro } from "../public-reading";
 import { People } from "../leadership-section";
 import { team as supplied } from "../../data/team";
+
+const disciplineIcons = [StethoscopeIcon, ChatsCircleIcon, UsersThreeIcon, FirstAidKitIcon, FlowerLotusIcon];
 
 export default function TeamPage() {
   const team = usePageData(supplied),
@@ -30,16 +39,20 @@ export default function TeamPage() {
             <T>{copy("How our care team is structured")}</T>
           </h2>
           <dl>
-            {team.disciplines.map((discipline) => (
-              <div key={discipline.title}>
-                <dt>
-                  <T>{discipline.title}</T>
-                </dt>
-                <dd>
-                  <T>{discipline.body}</T>
-                </dd>
-              </div>
-            ))}
+            {team.disciplines.map((discipline, index) => {
+              const Icon = disciplineIcons[index];
+              return (
+                <div key={discipline.title}>
+                  <dt>
+                    {Icon && <Icon aria-hidden size={34} weight="duotone" />}
+                    <T>{discipline.title}</T>
+                  </dt>
+                  <dd>
+                    <T>{discipline.body}</T>
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </Container>
       </section>

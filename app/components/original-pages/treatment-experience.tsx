@@ -2,6 +2,10 @@ import {
   ArrowDownIcon,
   ArrowRightIcon,
   CaretDownIcon,
+  BookOpenIcon,
+  ChatsCircleIcon,
+  HandHeartIcon,
+  SignpostIcon,
 } from "@phosphor-icons/react/ssr";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { useLocation } from "react-router";
@@ -237,6 +241,8 @@ function Wellness() {
   );
 }
 
+const familyIcons = [ChatsCircleIcon, BookOpenIcon, HandHeartIcon, SignpostIcon];
+
 function FamilySupport() {
   const copy = usePageText();
   const topicCopy = useTopicCopy();
@@ -267,11 +273,13 @@ function FamilySupport() {
             <T>{copy(family.subtitle)}</T>
           </h3>
           <dl>
-            {family.topics.map((topic) => {
+            {family.topics.map((topic, index) => {
+              const Icon = familyIcons[index];
               const [title, body] = topicCopy(topic);
               return (
                 <div key={topic[0]}>
                   <dt>
+                    {Icon && <Icon aria-hidden size={30} weight="duotone" />}
                     <T>{title}</T>
                   </dt>
                   <dd>
