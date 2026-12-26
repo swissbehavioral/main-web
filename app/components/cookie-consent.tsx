@@ -10,7 +10,7 @@ const CookieContext = createContext({
     setNoticeHost: (_element: HTMLDivElement | null) => { },
 });
 export const useCookieConsent = () => useContext(CookieContext);
-/** The first-visit choices can sit below the film on short screens. */
+/** On the homepage, place first-visit choices beside the footer privacy links. */
 export function HomeCookieSlot() {
     const { setNoticeHost } = useCookieConsent();
     return <div className="home-cookie-slot" ref={setNoticeHost} />;

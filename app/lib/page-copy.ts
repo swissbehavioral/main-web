@@ -13,6 +13,7 @@ export const designedPageIds = new Set([
   "page-team",
   "page-licensing",
   "page-treatment",
+  "page-treatment-experience",
   "page-php",
   "page-iop",
   "page-op",
@@ -34,6 +35,9 @@ export function buildPageCopy(seed: ContentDocument, doc: ContentDocument) {
     const edited = doc.body[index];
     if (!edited || edited.type !== block.type) return;
     pair(block.text, edited.text);
+    // Experience entries are rendered as whole topic/day records. A single
+    // session can share its name with an independently editable section.
+    if (seed.id === "page-treatment-experience") return;
     if (block.text.includes("\n")) {
       const before = block.text.split("\n"),
         after = edited.text.split("\n");
@@ -104,6 +108,11 @@ export function validatePageStructure(
     return [
       "Keep the same number of lines in each designed list or statistic; edit the wording of each line.",
     ];
+  if (seed.id === "page-treatment-experience" && doc.body.some(
+    (block) => block.type === "list" && block.text.split("\n").some(line => !line.trim()),
+  )) {
+    return ["Complete every field in each topic and sample day."];
+  }
   const empty = seed.body.findIndex((block, index) =>
     block.text.trim() && current.body[index]?.text.trim() && !doc.body[index].text.trim(),
   );

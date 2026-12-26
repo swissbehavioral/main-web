@@ -3,7 +3,7 @@ import { ArrowsLeftRightIcon, CaretDownIcon } from "@phosphor-icons/react/ssr";
 import { programLevels, type ProgramDetail } from "../data/programs";
 import { usePageData, usePageText } from "./page-copy";
 import { LocaleLink, T, useTranslate } from "./locale";
-import { useLabel } from "./public-reading";
+import { TextLink, useLabel } from "./public-reading";
 
 export function WeekComparison({ program }: { program: ProgramDetail }) {
   const [compare, setCompare] = useState(false);
@@ -13,14 +13,14 @@ export function WeekComparison({ program }: { program: ProgramDetail }) {
     label = useLabel();
   const selected = programs.map((p) => (p.slug === program.slug ? program : p));
   const labels = program.typicalSchedule.map((s) => s.label);
-  const affordance = label("Compare all three weeks", "Comparar las tres semanas");
+  const affordance = label("Compare levels of care", "Comparar niveles de atención");
   return (
     <section className="week-view" aria-labelledby="week-title" id="week">
       <div className="week-bar">
         <h2 id="week-title">
-          <T>{copy("A typical week")}</T>
+          <T>{copy("Program structure")}</T>
         </h2>
-        <nav aria-label={label("Weekly schedule by program", "Horario semanal por programa")}>
+        <nav aria-label={label("Program structure", "Estructura del programa")}>
           {selected.map((p) =>
             p.slug === program.slug ? (
               <span key={p.slug} aria-current="page">
@@ -101,6 +101,9 @@ export function WeekComparison({ program }: { program: ProgramDetail }) {
           </tbody>
         </table>
       </div>
+      {program.slug === "php" && (
+        <TextLink to="/treatment-experience#week"><T>See a sample PHP week</T></TextLink>
+      )}
       <p className="read-note">
         <T>{program.scheduleNote}</T>
       </p>

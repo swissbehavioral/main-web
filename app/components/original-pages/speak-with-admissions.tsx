@@ -12,6 +12,7 @@ import { site } from "../../data/site";
 import { openLiveChat } from "../live-chat";
 import { T, LocaleLink as Link, useTranslate } from "../locale";
 import { usePageData, usePageDocument } from "../page-copy";
+import { PageHero } from "../page-hero";
 import { Container } from "../ui/container";
 import { TextLink } from "../public-reading";
 
@@ -21,18 +22,8 @@ export default function SpeakWithAdmissions({ preview = false }: { preview?: boo
   const t = useTranslate();
   return (
     <main id="main-content" className="admission-choice">
-      <Container>
-        <header>
-          <p className="read-label">
-            <T>{doc.eyebrow}</T>
-          </p>
-          <h1>
-            <T>{doc.title}</T>
-          </h1>
-          <p className="read-lead">
-            <T>{doc.summary}</T>
-          </p>
-        </header>
+      <PageHero eyebrow={doc.eyebrow} title={doc.title} intro={doc.summary} />
+      <Container className="admissions-access">
         <div className="contact-routes">
           <a href={site.phone.href}>
             <PhoneCallIcon size={34} weight="duotone" aria-hidden />
@@ -82,19 +73,28 @@ export default function SpeakWithAdmissions({ preview = false }: { preview?: boo
           </Link>
         </div>
         <aside>
-          <p className="read-note">
-            <T>{copy.chatNote}</T> <T>{copy.privacyNote}</T> <T>{site.emergencyNote}</T>
-          </p>
-          <div className="read-actions">
-            <a href={site.email.href} className="read-link" aria-label={`${t("Email Admissions")}, ${site.email.display}`}>
-              {site.email.display}
-            </a>
-            <TextLink to="/admissions">
-              <T>{copy.process}</T>
-            </TextLink>
+          <FacilityImage photo={photos.help} sizes="(min-width: 900px) 185px, 135px" />
+          <div>
+            <h2>
+              <T>You can call for yourself or someone you care about.</T>
+            </h2>
+            <p className="read-note">
+              <T>{copy.chatNote}</T> <T>{copy.privacyNote}</T> <T>{site.emergencyNote}</T>
+            </p>
+            <div className="read-actions">
+              <a
+                href={site.email.href}
+                className="read-link"
+                aria-label={`${t("Email Admissions")}, ${site.email.display}`}
+              >
+                {site.email.display}
+              </a>
+              <TextLink to="/admissions">
+                <T>{copy.process}</T>
+              </TextLink>
+            </div>
           </div>
         </aside>
-        <FacilityImage photo={photos.help} sizes="(min-width: 1250px) 244px, (min-width: 960px) 19vw, 164px" />
       </Container>
     </main>
   );

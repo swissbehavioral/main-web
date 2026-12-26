@@ -10,14 +10,14 @@ export const galleries = {
   lodging: {
     title: "Supportive lodging gallery",
     eyebrow: "Supportive lodging · Safety Harbor",
-    summary: "Supportive lodging is separately located in Safety Harbor, a short drive from the Oldsmar clinical office.",
+    summary: "Supportive lodging is in Safety Harbor, separate from clinical care in Oldsmar. Every lodging unit features a private bathroom.",
     photos: lodgingPhotos,
   },
 } as const;
 
 export const verificationPage = {
   title: "Verify Insurance",
-  eyebrow: "START A COVERAGE REVIEW",
+  eyebrow: "Start a coverage review",
   summary: "Let’s look at your options.",
   back: "Insurance & Payment",
   formLabel: "Insurance verification",

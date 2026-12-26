@@ -264,7 +264,21 @@
 .public-body .home-cookie-slot .cookie-actions button {
   min-height: 44px;
   font-size: 0.875rem;
-  padding: 0.4rem 0.6rem;
+  padding: 0.4rem 0.85rem;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--divider);
+  border-radius: 5px;
+}
+.public-body .home-cookie-slot .cookie-actions button:last-child {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.public-body .home-cookie-slot .cookie-actions button:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--tint);
+  border-color: var(--accent);
 }
 @media (min-width: 1100px) {
   .public-body .home-cookie-slot .cookie-notice {

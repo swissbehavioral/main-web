@@ -20,7 +20,7 @@ const categories = [
 ] as const;
 
 function pageCategory(path: string) {
-  if (/^\/(treatment|what-we-treat|support-beyond-treatment)(\/|$)/.test(path)) return "Treatment & care";
+  if (/^\/(treatment|treatment-experience|what-we-treat|support-beyond-treatment)(\/|$)/.test(path)) return "Treatment & care";
   if (/^\/(admissions|speak-with-admissions|insurance|verify-insurance|contact)$/.test(path))
     return "Admissions & insurance";
   if (/^\/(team|gallery)(\/|$)/.test(path)) return "Team & facility";

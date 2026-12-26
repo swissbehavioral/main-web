@@ -19,6 +19,9 @@ export default function Treatment() {
       <ProgramsSection withHeading={false} />
       <Container>
         <nav className="treatment-links" aria-label={t("Related information")}>
+          <Link to="/treatment-experience">
+            <T>Treatment Experience</T>
+          </Link>
           <Link to="#therapies">
             <T>Therapies within your care plan</T>
           </Link>

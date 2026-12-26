@@ -219,7 +219,7 @@ export function SiteHeader() {
                       requestAnimationFrame(() => panelRef.current?.querySelector("a")?.focus());
                     }}
                   >
-                    <T>{panel.label}</T>
+                    {locale === "es" && id === "about" ? "Nosotros" : <T>{panel.label}</T>}
                     <Chevron />
                   </button>
                   {isOpen && (
@@ -238,6 +238,15 @@ export function SiteHeader() {
                 </div>
               );
             })}
+            <NavLink
+              to="/treatment-experience"
+              onPointerEnter={hoverPanel(null)}
+              className="nav-direct-link"
+              aria-label={translate("Treatment Experience")}
+            >
+              <span className="nav-experience-title"><T>Treatment Experience</T></span>
+              {locale === "es" && <span className="nav-experience-short">Experiencia</span>}
+            </NavLink>
             <NavLink to="/faq" onPointerEnter={hoverPanel(null)} className="nav-direct-link" aria-label={translate("FAQs")}>
               <T>{locale === "es" ? "Preguntas" : "FAQs"}</T>
             </NavLink>
@@ -308,9 +317,6 @@ export function SiteHeader() {
                   Chat
                 </button>
               </div>
-              <p className="mobile-nav-eyebrow">
-                <T>{"Explore Swiss Behavioral Health"}</T>
-              </p>
               <div className="mobile-nav-list">
                 <T>
                   {navItems.map((item) =>

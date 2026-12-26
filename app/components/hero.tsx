@@ -28,9 +28,6 @@ export function Hero() {
     <section className="opening" aria-labelledby="hero-heading">
       <Container>
         <div className="opening-copy">
-          <p className="home-label">
-            <T>{page?.eyebrow ?? hero.eyebrow}</T>
-          </p>
           <h1 id="hero-heading">
             {split ? (
               <>

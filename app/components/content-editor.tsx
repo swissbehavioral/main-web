@@ -7,6 +7,7 @@ import { useUnsavedChanges } from "../lib/use-unsaved-changes";
 import { contentPreviewUrl, sanitizeLibrarySearch } from "../lib/admin-navigation";
 import { designedPageIds, pageBlockLimit } from "../lib/page-copy";
 import { pageSeeds } from "../data/content-seeds";
+import { experienceFields } from "../data/treatment-experience";
 import {
   callSectionLabel,
   galleryFieldPhoto,
@@ -20,6 +21,57 @@ import { Form, Link, useLocation, useNavigation, useOutletContext, useSearchPara
 import type { ContentRecord, ContentBlock } from "../lib/content.types";
 import { BLOCK_TYPES, blockLabels, matchesPublished } from "../lib/content.types";
 import { ContentBlocks } from "./content-blocks";
+/** Keep one record per topic/day in storage, with an individual control for
+ * each value. A pasted newline must not move the remaining time slots. */
+function ExperienceEntry({
+  index,
+  label,
+  lines,
+  text,
+  error,
+  limit,
+  update,
+}: {
+  index: number;
+  label: string;
+  lines: readonly string[];
+  text: string;
+  error: string;
+  limit: number;
+  update: (value: string) => void;
+}) {
+  const values = text.split("\n");
+  return (
+    <fieldset className="desk-experience-entry">
+      <legend>{label}</legend>
+      <div>
+        {lines.map((caption, position) => {
+          const value = values[position] ?? "";
+          const id = `page-field-${index}${position ? "-" + position : ""}`;
+          return (
+            <label key={caption} htmlFor={id}>
+              {caption}
+              <textarea
+                id={id}
+                className="desk-input"
+                rows={position === 0 && lines.length <= 3 ? 1 : 2}
+                value={value}
+                maxLength={Math.max(value.length, limit - text.length + value.length)}
+                aria-invalid={!!error && !value.trim()}
+                aria-describedby={`page-limit-${index}`}
+                onChange={(event) => {
+                  const next = event.target.value.replace(/[\r\n]+/g, " ");
+                  update(lines.map((_, i) => (i === position ? next : (values[i] ?? ""))).join("\n"));
+                }}
+              />
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 export function ContentEditor({
   record,
   staffId,
@@ -74,6 +126,7 @@ export function ContentEditor({
     contentPreviewUrl(record.id, section?.id, library, member ? member.id : undefined) +
     (anchor ? "#" + anchor : "");
   const [query, search] = useState("");
+  const [dayIndex, selectDay] = useState<number>();
   const [view, selectView] = useState(
     ["details", "seo"].includes(params.get("pane") || "") ? params.get("pane")! : "write",
   );
@@ -121,6 +174,7 @@ export function ContentEditor({
               label,
               original,
               limit,
+              lines: record.id === "page-treatment-experience" ? experienceFields[index]?.lines : undefined,
               photo: galleryFieldPhoto(record.id, index),
               error: sectionFieldError(record.id, index, block, original, record.draft.body[index]),
             };
@@ -129,11 +183,22 @@ export function ContentEditor({
     [record, sections, seed, blocks],
   );
   const term = query.toLowerCase().trim();
-  const matches = fields.filter(({ block, original, group, label }) =>
+  const matches = fields.filter(({ block, original, group, label, lines }) =>
     term
-      ? [block.text, original.text, group?.label, label].some((s) => s?.toLowerCase().includes(term))
+      ? [block.text, original.text, group?.label, label, ...(lines ?? [])].some((s) =>
+          s?.toLowerCase().includes(term),
+        )
       : group?.id === section?.id,
   );
+  // Search across the entire week. Within the section, edit just the selected day.
+  const days =
+    !term && record.id === "page-treatment-experience" && section?.id === "week"
+      ? matches.filter((field) => field.lines)
+      : [];
+  const currentDay = days.find((field) => field.index === dayIndex) ?? days[0];
+  const visibleFields = currentDay
+    ? matches.filter((field) => !field.lines || field === currentDay)
+    : matches;
   const fieldIssues = fields.filter((f) => f.error);
   const missing = [
     !title.trim() && "a title",
@@ -177,10 +242,16 @@ export function ContentEditor({
   }
   function showSection(id: string, field?: number) {
     choose(id);
+    if (id === "week" && field !== undefined && fields[field]?.lines) selectDay(field);
     selectView("write");
     search("");
     requestAnimationFrame(() => {
-      const el = field === undefined ? work.current : document.getElementById("page-field-" + field);
+      const el =
+        field === undefined
+          ? work.current
+          : (document.querySelector<HTMLElement>(
+              `[aria-describedby="page-limit-${field}"][aria-invalid="true"]`,
+            ) ?? document.getElementById("page-field-" + field));
       if (el) {
         el.focus({ preventScroll: true });
         el.scrollIntoView({ block: field === undefined ? "start" : "center" });
@@ -223,9 +294,7 @@ export function ContentEditor({
     keys.current.splice(index, 1);
     change({ body: blocks.filter((_, i) => i !== index) });
     announce(`Block ${index + 1} removed. You can undo the removal.`);
-    requestAnimationFrame(() =>
-      form.current?.querySelector<HTMLButtonElement>("#desk-undo-block")?.focus(),
-    );
+    requestAnimationFrame(() => form.current?.querySelector<HTMLButtonElement>("#desk-undo-block")?.focus());
   }
   function insertLink() {
     if (!link) return;
@@ -326,10 +395,12 @@ export function ContentEditor({
         />
         <small>{summary.length.toLocaleString("en-US")} / 1,000</small>
       </label>
-      <label className="desk-field">
-        Section label
-        <input value={doc.eyebrow} maxLength={100} onChange={(e) => change({ eyebrow: e.target.value })} />
-      </label>
+      {record.id !== "page-home" && (
+        <label className="desk-field">
+          Section label
+          <input value={doc.eyebrow} maxLength={100} onChange={(e) => change({ eyebrow: e.target.value })} />
+        </label>
+      )}
     </section>
   );
   const menu = (
@@ -552,7 +623,9 @@ export function ContentEditor({
                   <header className="desk-row-title">
                     <h2>{term ? "Search results" : section?.label}</h2>
                     <small>
-                      {matches.length} {matches.length === 1 ? "field" : "fields"}
+                      {currentDay
+                        ? `${days.length} days · ${currentDay.lines?.length} sessions per day`
+                        : `${matches.length} ${matches.length === 1 ? "field" : "fields"}`}
                     </small>
                   </header>
                   {member && !term && (
@@ -570,66 +643,98 @@ export function ContentEditor({
                         !term && section?.label === callSectionLabel ? "cms-step-pairs" : "desk-field-grid"
                       }
                     >
-                      {matches.map(({ block, index, group, label, original, photo, limit, error }) => (
-                        <div
-                          className={"desk-fixed-field" + (photo ? " desk-fixed-photo" : "")}
-                          key={block.slot || index}
-                        >
-                          {photo && (
-                            <img
-                              src={photo.src}
-                              srcSet={photo.srcSet}
-                              sizes="(max-width:600px) 92px, 148px"
-                              width={photo.width}
-                              height={photo.height}
-                              loading="lazy"
-                              decoding="async"
-                              alt={original.text}
-                            />
-                          )}
-                          <label htmlFor={`page-field-${index}`}>
-                            {term && group ? group.label + " · " : ""}
-                            {label}
-                          </label>
-                          <textarea
-                            id={`page-field-${index}`}
-                            className="desk-input"
-                            value={block.text}
-                            maxLength={limit}
-                            aria-invalid={!!error}
-                            aria-describedby={`page-limit-${index}`}
-                            rows={
-                              photo
-                                ? 3
-                                : limit <= 240
-                                  ? 2
-                                  : Math.max(2, Math.min(9, Math.ceil(block.text.length / 73) + 1))
-                            }
-                            onChange={(e) => updateBlock(index, { text: e.target.value })}
-                          />
-                          <div className="desk-row-title">
-                            <small id={`page-limit-${index}`}>
-                              {error
-                                ? error + " "
-                                : original.text.includes("\n")
-                                  ? `Keep ${original.text.split("\n").length} lines · `
-                                  : ""}
-                              {block.text.length} / {limit}
-                            </small>
-                            {edited.includes(index) && (
-                              <button
-                                type="button"
-                                className="desk-link"
-                                aria-label={"Undo changes to " + label}
-                                onClick={() => updateBlock(index, { text: record.draft.body[index].text })}
-                              >
-                                <Icon name="ArrowBendUpLeft" />
-                                Revert field
-                              </button>
+                      {visibleFields.map(
+                        ({ block, index, group, label, original, photo, lines, limit, error }) => (
+                          <div
+                            className={"desk-fixed-field" + (photo ? " desk-fixed-photo" : "")}
+                            key={currentDay?.index === index ? "schedule" : block.slot || index}
+                          >
+                            {currentDay?.index === index && (
+                              <div className="desk-edit-week" role="group" aria-label="Edit a weekday">
+                                {days.map((day) => (
+                                  <button
+                                    type="button"
+                                    key={day.index}
+                                    aria-pressed={day.index === index}
+                                    onClick={() => selectDay(day.index)}
+                                  >
+                                    {day.label.slice(0, 3)}
+                                    <span>{day.label.slice(3)}</span>
+                                    {day.error && <strong aria-label="Needs attention"> !</strong>}
+                                  </button>
+                                ))}
+                              </div>
                             )}
+                            {photo && (
+                              <img
+                                src={photo.src}
+                                srcSet={photo.srcSet}
+                                sizes="(max-width:600px) 92px, 148px"
+                                width={photo.width}
+                                height={photo.height}
+                                loading="lazy"
+                                decoding="async"
+                                alt={original.text}
+                              />
+                            )}
+                            {lines ? (
+                              <ExperienceEntry
+                                label={term && group ? group.label + " · " + label : label}
+                                index={index}
+                                lines={lines}
+                                text={block.text}
+                                error={error}
+                                limit={limit}
+                                update={(text) => updateBlock(index, { text })}
+                              />
+                            ) : (
+                              <>
+                                <label htmlFor={`page-field-${index}`}>
+                                  {term && group ? group.label + " · " : ""}
+                                  {label}
+                                </label>
+                                <textarea
+                                  id={`page-field-${index}`}
+                                  className="desk-input"
+                                  value={block.text}
+                                  maxLength={limit}
+                                  aria-invalid={!!error}
+                                  aria-describedby={`page-limit-${index}`}
+                                  rows={
+                                    photo
+                                      ? 3
+                                      : limit <= 240
+                                        ? 2
+                                        : Math.max(2, Math.min(9, Math.ceil(block.text.length / 73) + 1))
+                                  }
+                                  onChange={(e) => updateBlock(index, { text: e.target.value })}
+                                />
+                              </>
+                            )}
+                            <div className="desk-row-title">
+                              <small id={`page-limit-${index}`}>
+                                {error
+                                  ? error + " "
+                                  : !lines && original.text.includes("\n")
+                                    ? `Keep ${original.text.split("\n").length} lines · `
+                                    : ""}
+                                {block.text.length} / {limit}
+                              </small>
+                              {edited.includes(index) && (
+                                <button
+                                  type="button"
+                                  className="desk-link"
+                                  aria-label={"Undo changes to " + label}
+                                  onClick={() => updateBlock(index, { text: record.draft.body[index].text })}
+                                >
+                                  <Icon name="ArrowBendUpLeft" />
+                                  Revert field
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ),
+                      )}
                     </div>
                   )}
                   {!term && sections.length > 1 && (
@@ -713,9 +818,7 @@ export function ContentEditor({
                               type="button"
                               className="desk-link"
                               onClick={() => {
-                                const field = form.current?.querySelector<HTMLTextAreaElement>(
-                                  "#block-" + i,
-                                );
+                                const field = form.current?.querySelector<HTMLTextAreaElement>("#block-" + i);
                                 const selected = field && field.selectionEnd > field.selectionStart;
                                 const start = selected ? field.selectionStart : block.text.length,
                                   end = selected ? field.selectionEnd : start;
@@ -894,8 +997,7 @@ export function ContentEditor({
                 <div className="desk-search-result">
                   <small>www.swissbehavioralhealth.com{path}</small>
                   <strong>
-                    {doc.seoTitle?.trim() ||
-                      (title ? title + " | Swiss Behavioral Health" : "Article title")}
+                    {doc.seoTitle?.trim() || (title ? title + " | Swiss Behavioral Health" : "Article title")}
                   </strong>
                   <p>{doc.metaDescription.trim() || summary || "Add a description or introduction."}</p>
                 </div>

@@ -60,6 +60,7 @@ export function SiteFooter() {
     "/what-we-treat/substance-use",
     "/what-we-treat/co-occurring-conditions",
     "/support-beyond-treatment",
+    "/treatment-experience",
   ].includes(pathname.replace(/\/$/, "") || "/");
   return (
     <>
@@ -67,9 +68,6 @@ export function SiteFooter() {
         <section className="next-conversation" aria-labelledby="admissions-invitation-heading">
           <Container>
             <div>
-              <p className="read-label">
-                <T>{footer.tag}</T>
-              </p>
               <h2 id="admissions-invitation-heading">
                 <T>{footer.headline}</T>
               </h2>

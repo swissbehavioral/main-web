@@ -43,7 +43,7 @@ export function People({
                 <p className="people-role">
                   <T>{member.role}</T>
                 </p>
-                {!compact && member.credentials && <p>{member.credentials}</p>}
+                {member.credentials && <p className="people-credentials">{member.credentials}</p>}
                 {directory && member.licenseNumber && (
                   <p>
                     <T>{copy("Licence/registration no. ")}</T>

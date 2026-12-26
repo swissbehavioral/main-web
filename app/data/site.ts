@@ -60,6 +60,7 @@ export const navItems: NavItem[] = [
     to,
     panel: id,
   })),
+  { label: "Treatment Experience", to: "/treatment-experience" },
   { label: "Insurance", to: "/insurance" },
   { label: "Resources", to: "/resources" },
   { label: "FAQ", to: "/faq" },
@@ -88,6 +89,7 @@ export const footerNav: { title: string; links: NavChild[] }[] = [
     title: "Levels of Care",
     links: [
       { label: "Programs Overview", to: "/treatment" },
+      { label: "Treatment Experience", to: "/treatment-experience" },
       { label: detox.label, to: detox.path },
       { label: "Partial Hospitalization (PHP)", to: "/treatment/php" },
       { label: "Intensive Outpatient (IOP)", to: "/treatment/iop" },
@@ -108,7 +110,7 @@ export const footerNav: { title: string; links: NavChild[] }[] = [
 ];
 
 export const hero = {
-  eyebrow: "Substance use treatment for adults",
+  eyebrow: "",
   title: site.tagline,
   body: "An independently owned, family-run treatment center in the heart of Tampa Bay, offering personalized clinical care in an intimate setting with just 14 supportive lodging beds.",
   primaryCta: { label: "Speak With Admissions", to: "/speak-with-admissions" },
@@ -293,11 +295,18 @@ export const footer = {
   body: "Speak confidentially with our admissions team about treatment, supportive lodging, insurance, and the next appropriate step.",
   primaryCta: { label: "Call Admissions", href: "tel:+16562323504" },
   secondaryCta: { label: "Verify Insurance", to: "/verify-insurance" },
-  tag: "Clinically Led. Personally Delivered.",
   copyright: `© ${new Date().getFullYear()} Swiss Behavioral Health. All rights reserved.`,
 } as const;
 
 export const pageMeta = {
+  "what-we-treat": {
+    title: "What We Treat | Swiss Behavioral Health",
+    description: "Explore care for adults with alcohol addiction, drug addiction and co-occurring mental health concerns at Swiss Behavioral Health in Oldsmar.",
+  },
+  "treatment-experience": {
+    title: "Treatment Experience & Sample PHP Week | Swiss Behavioral Health",
+    description: "Explore clinical care, wellness and family involvement at Swiss Behavioral Health. See proposed groups and an illustrative week of partial hospitalization in Oldsmar.",
+  },
   "detox-coordination": {
     title: "Detox Coordination Before Treatment | Swiss Behavioral Health",
     description: "Admissions can connect you with a detox partner for evaluation and care, then help plan your next steps at Swiss Behavioral Health with your permission.",

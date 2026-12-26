@@ -187,7 +187,7 @@ export const resourcePosts: ResourcePost[] = [
       { type: "h", text: "What not to send through a website" },
       {
         type: "note",
-        text: "Please do not submit member IDs, policy documents or any medical information through website forms. Use the verification request form to start the conversation, and our team will follow up securely.",
+        text: "Use the dedicated insurance verification form for the patient and policy details it requests. Keep member IDs out of chat and general inquiries. Ask Admissions how to share documents.",
       },
     ],
   },

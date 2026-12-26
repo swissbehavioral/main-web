@@ -1,7 +1,8 @@
 /** Editable starter content transcribed from the existing site's copy. */
 import {careOverview,careStatus,detox,treatmentAreas,support} from "./care";
-import { careCategories, careTopics, categoryForTopic, topicPath } from "./care-topics";
+import { directoryCards, careTopics, categoryForTopic, topicPath } from "./care-topics";
 import { admissionsContactPage, galleries, verificationPage } from "./utility-pages";
+import { experience, experienceFields, experiencePath } from "./treatment-experience";
 import { programLevels } from "./programs";
 import { resourcePosts } from "./resources";
 import { privacyDoc, nppDoc, termsDoc, type LegalDoc } from "./legal";
@@ -90,12 +91,12 @@ function page(
   };
 }
 const careAreaBlocks = () => [
-  h("Treatment for adults"), p(careOverview.intro),
-  ...careCategories.flatMap(area => [h(area.title), p(area.summary)]),
+  h(careOverview.prompt), p(careOverview.invitation),
+  ...directoryCards.flatMap(area => [h(area.title), p(area.summary)]),
 ];
 const supportBlocks = () => [h(support.title),p(support.summary),p(support.planning),...support.stages.flatMap(stage=>[h(stage.title),p(stage.owner),p(stage.body)]),p(support.overlap),p(support.boundary)];
 export const pageSeeds: ContentDocument[] = [
- page("what-we-treat","/what-we-treat","What We Treat",careOverview.eyebrow,careOverview.summary,careAreaBlocks()),
+ page("what-we-treat","/what-we-treat",careOverview.title,careOverview.eyebrow,careOverview.summary,careAreaBlocks()),
  ...careTopics.map(topic => page(
    "topic-" + topic.key, topicPath(topic), topic.title,
    categoryForTopic(topic)?.title ?? "What We Treat",
@@ -112,6 +113,14 @@ export const pageSeeds: ContentDocument[] = [
     [h(detox.heading), p(detox.invitation), ...detox.steps.flatMap(step => [h(step.title), p(step.body)])],
   ),
   page(
+    "treatment-experience",
+    experiencePath,
+    experience.title,
+    experience.eyebrow,
+    experience.summary,
+    experienceFields.map(({ type, text }) => ({ type, text })),
+  ),
+  page(
     "home",
     "/",
     hero.title,
@@ -122,9 +131,10 @@ export const pageSeeds: ContentDocument[] = [
       ...statistics.items.flatMap(item => [h(item.value), p(item.label)]),
       h(home.programs.label), h(home.programs.heading), p(home.programs.intro),
       ...home.programs.items.flatMap(item => [h(item.title), p(item.text)]),
-      h(home.philosophy.heading),
+      h(home.philosophy.heading), p(home.philosophy.intro),
       ...home.philosophy.items.flatMap(item => [h(item.title), p(item.text)]),
-      h(home.setting.heading), p(home.setting.text),
+      h(home.signature.heading), p(home.signature.text),
+      h(home.setting.heading), p(home.setting.text), p(home.setting.detail),
       h(home.team),
       ...team.members.flatMap(member => [h(member.name), p(member.role)]),
       h(home.admissions.heading), p(home.admissions.text),

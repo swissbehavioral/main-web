@@ -1,4 +1,4 @@
-import { careOverview, detox, treatmentAreas } from "../data/care";
+import { detox, treatmentAreas } from "../data/care";
 import { topicPath, topicsFor } from "../data/care-topics";
 import { CareMasthead } from "./care-masthead";
 import { AvailabilityNote, SubstanceGuideIndex, TreatmentAreas } from "./care-experience";
@@ -15,19 +15,19 @@ export function CarePage({ slug }: { slug?: string }) {
   const areas = usePageData(treatmentAreas);
   const area = areas.find((item) => item.slug === slug);
   const t = useTranslate();
+  if (!area) return <TreatmentAreas />;
   return (
     <main id="main-content">
       <CareMasthead
         id="care-page-title"
-        title={heading.title ?? area?.title ?? "What We Treat"}
-        eyebrow={heading.eyebrow ?? (area ? "What We Treat" : careOverview.eyebrow)}
-        intro={heading.intro ?? area?.summary ?? careOverview.summary}
-        parent={area ? { label: "What We Treat", to: treatmentPath } : undefined}
-        jump={{ label: area ? "Explore this care area" : "Explore what we treat", href: "#care-explore" }}
-        showAdmissions={!!area}
+        title={heading.title ?? area.title}
+        eyebrow={heading.eyebrow ?? "What We Treat"}
+        intro={heading.intro ?? area.summary}
+        parent={{ label: "What We Treat", to: treatmentPath }}
+        jump={{ label: "Explore this care area", href: "#care-explore" }}
+        showAdmissions
       />
-      {area ? (
-        <Container>
+      <Container>
           <div id="care-explore" className="topic-reading">
             <nav aria-label={t("On this page")} className="topic-guide">
               <h2>
@@ -77,9 +77,6 @@ export function CarePage({ slug }: { slug?: string }) {
             <AvailabilityNote />
           </div>
         </Container>
-      ) : (
-        <TreatmentAreas />
-      )}
       <section className="topic-next">
         <Container className="read-pair">
           <SectionIntro
@@ -94,8 +91,7 @@ export function CarePage({ slug }: { slug?: string }) {
             </div>
           </SectionIntro>
           <nav className="more-reading" aria-label={t("What We Treat")}>
-            {area &&
-              areas
+            {areas
                 .filter((item) => item.slug !== area.slug)
                 .map((item) => (
                   <TextLink key={item.slug} to={treatmentPath + "/" + item.slug}>
@@ -109,7 +105,7 @@ export function CarePage({ slug }: { slug?: string }) {
               <T>Meet our team</T>
             </TextLink>
             <TextLink
-              to={area?.slug === "co-occurring-conditions" ? "/faq#continuing-care" : "/faq#treatment"}
+              to={area.slug === "co-occurring-conditions" ? "/faq#continuing-care" : "/faq#treatment"}
             >
               <T>Questions about this care</T>
             </TextLink>

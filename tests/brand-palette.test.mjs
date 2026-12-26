@@ -11,8 +11,7 @@ const bluesAndNeutrals = new Set([
   "082e6b",
   "ffffff",
   "d3d2d4",
-  "f7f4ee",
-  "775a37",
+  "f4f7fb",
   "0c305e",
   "253e5a",
   "405977",
@@ -60,7 +59,7 @@ function colors(source) {
   return new Set([...hex, ...rgb]);
 }
 
-test("public accents use blues, white and warm neutrals, with the logo and workspace preserved", () => {
+test("public accents use blues, white and cool neutrals, with the logo and workspace preserved", () => {
   const failures = [];
   const check = (file, source, palette) => {
     for (const color of colors(source)) if (!palette.has(color)) failures.push(file + " #" + color);

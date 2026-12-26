@@ -26,7 +26,7 @@ export function ProgramDetailPage({ program: baseProgram }: { program: ProgramDe
     label = useLabel();
   const contents = [
     ["fit", copy("Who it may suit")],
-    ["week", copy("A typical week")],
+    ["week", copy("Program structure")],
     ["changing-care", "Moving between levels of care"],
     ["included", copy("What treatment may include")],
     ["program-faq", program.code + " " + t(copy("questions"))],

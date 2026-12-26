@@ -10,6 +10,7 @@ import About from "./about";
 import Team from "./team";
 import Licensing from "./licensing";
 import Treatment from "./treatment";
+import TreatmentExperience from "./treatment-experience";
 import Admissions from "./admissions";
 import Insurance from "./insurance";
 import Contact from "./contact";
@@ -26,6 +27,7 @@ const pages = {
   "page-team": Team,
   "page-licensing": Licensing,
   "page-treatment": Treatment,
+  "page-treatment-experience": TreatmentExperience,
   "page-admissions": Admissions,
   "page-insurance": Insurance,
   "page-contact": Contact,

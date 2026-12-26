@@ -136,6 +136,10 @@ export function checkPageLayouts() {
       `${seed.id}: publishing unchanged text changes markup`,
     );
     for (const field of ["title", "summary", "eyebrow"] as const) {
+      if (seed.id === "page-home" && field === "eyebrow") {
+        assert(!baseline.includes("opening-copy\"><p class=\"home-label"), "No extra label above the hero");
+        continue;
+      }
       const edited = structuredClone(published);
       edited[field] += " EDITED";
       assert(

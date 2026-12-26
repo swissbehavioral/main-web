@@ -1,6 +1,7 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react/ssr";
 import type { TeamMember } from "../data/team";
 import { T, LocaleLink as Link, useTranslate } from "./locale";
+import { PageHero } from "./page-hero";
 import { Container } from "./ui/container";
 /** Keep the supplied titles in italics without accepting HTML from the editor. */
 function Biography({ member }: { member: TeamMember }) {
@@ -27,18 +28,13 @@ export function StaffProfile({ member }: { member: TeamMember }) {
   const t = useTranslate();
   return (
     <main id="main-content" className="portrait">
+      <PageHero
+        parent={{ label: "Our Team", to: "/team" }}
+        eyebrow={member.name}
+        title={member.name}
+        intro={[t(member.role), member.credentials].filter(Boolean).join(" · ")}
+      />
       <Container>
-        <nav className="portrait-breadcrumb" aria-label={t("Breadcrumb")}>
-          <Link to="/">
-            <T>Home</T>
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/team">
-            <T>Our Team</T>
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{member.name}</span>
-        </nav>
         <article className="portrait-layout">
           <figure className="portrait-portrait">
             <img
@@ -51,11 +47,6 @@ export function StaffProfile({ member }: { member: TeamMember }) {
             />
           </figure>
           <div className="portrait-copy">
-            <p className="read-label">
-              <T>{member.role}</T>
-            </p>
-            <h1>{member.name}</h1>
-            <p className="portrait-credentials">{member.credentials}</p>
             {member.licenseNumber ? <p>{member.licenseNumber}</p> : null}
             <div className="portrait-biography">
               <h2>

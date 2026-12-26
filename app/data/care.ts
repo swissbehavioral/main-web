@@ -32,8 +32,11 @@ export const detox = {
 } as const;
 
 export const careOverview = {
-  eyebrow: "Substance use treatment for adults",
-  summary: "A deliberately small setting, individual attention and care shaped around the person.",
+  title: "Care for your individual recovery needs.",
+  eyebrow: "What We Treat",
+  summary: "Individualized treatment for adults with substance use disorders, including those with co-occurring mental health conditions.",
+  prompt: "Not sure where to start?",
+  invitation: "Our admissions team can help you explore appropriate treatment options.",
   intro: "We help adults with alcohol or drug use concerns, including people who are also facing mental health challenges.",
 };
 

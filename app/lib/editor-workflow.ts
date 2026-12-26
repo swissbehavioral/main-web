@@ -40,6 +40,8 @@ export function sectionFieldError(
   current: ContentBlock | undefined,
 ) {
   if (original.text.trim() && current?.text.trim() && !block.text.trim()) return "This field needs text.";
+  if (id === "page-treatment-experience" && original.type === "list" && block.text.split("\n").some(line => !line.trim()))
+    return "Complete each entry in this group.";
   if (original.text.includes("\n") && original.text.split("\n").length !== block.text.split("\n").length)
     return `Keep the original ${original.text.split("\n").length} lines so the labels and values stay paired.`;
   if (

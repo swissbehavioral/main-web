@@ -245,6 +245,22 @@ try {
   const { SiteFooter } = await component("site-footer");
   for (const [entry, data] of [["/", en], ["/?lang=es", es]]) {
     await render(entry, data, h("div", { key: entry }, h(Home), h(SiteFooter)));
+    assert.equal(one(".home-page > section:first-child").getAttribute("aria-labelledby"), "hero-heading");
+    assert.deepEqual(all(".home-page > section").map(section => section.id || section.className), [
+      "opening", "highlights", "programs", "approach", "settings", "clinical-team", "admissions",
+    ]);
+    assert.equal(one("#highlights").nextElementSibling.id, "programs");
+    assert.equal(one("#admissions").nextElementSibling.className, "home-cookie-slot");
+    assert.equal(all(".opening .home-label").length, 0);
+    assert.deepEqual(all("#programs a").map(a => a.pathname), [
+      "/treatment/detox-coordination", "/treatment/php", "/treatment/iop", "/treatment/op",
+    ]);
+    const experienceLinks = all("#approach a");
+    assert.deepEqual(experienceLinks.map(link => link.hash), [
+      "#clinical", "#wellness", "#family", "#life-beyond-addiction", "#week",
+    ]);
+    assert(experienceLinks.every(link => link.pathname === "/treatment-experience"));
+    if (data.locale === "es") assert(experienceLinks.every(link => link.search === "?lang=es"));
     const choices = all(".setting-choices button");
     assert.equal(choices.length, 5);
     const current = () => one("#setting-view img");
@@ -331,6 +347,40 @@ try {
   await click(".admit-steps-heading button");
   if (guided) assert.equal(all("li:not([hidden])", steps).length, 1);
   else assert.equal(all("details[open]", steps).length, 0);
+
+  const { default: Experience } = await component("original-pages/treatment-experience");
+  await render("/treatment-experience", es, h(Experience));
+  assert.equal(all(".experience-groups details").length, 8);
+  assert.equal(all(".wellness-area li").length, 14);
+  assert.equal(all(".family-practices dt").length, 4);
+  const areas = all(".wellness-choices button");
+  assert.equal(areas.length, 4);
+  const currentArea = () => one('.wellness-area[data-current="true"]');
+  await key(areas[0], "End");
+  assert.equal(document.activeElement, areas.at(-1));
+  assert.equal(currentArea().id, "life-beyond-addiction");
+  assert.equal(areas.at(-1).getAttribute("aria-selected"), "true");
+  await key(areas.at(-1), "ArrowRight");
+  assert.equal(currentArea().id, "mind-body");
+  assert.equal(document.activeElement, areas[0]);
+  await click(areas[1]);
+  assert.equal(currentArea().id, "creative-expression");
+  const weekdays = all(".weekdays button");
+  assert.deepEqual(weekdays.map(day => day.textContent), [
+    "Lunes", "Martes", "Miércoles", "Jueves", "Viernes",
+  ]);
+  assert.equal(all("#php-sample td").length, 30);
+  for (const day of weekdays) {
+    await click(day);
+    assert.equal(one('.weekdays [aria-pressed="true"]'), day);
+    assert.equal(one('#php-sample thead [data-current="true"]').textContent, day.textContent);
+    assert.equal(all('#php-sample td[data-current="true"]').length, 6);
+  }
+  await key(weekdays.at(-1), "ArrowRight");
+  assert.equal(document.activeElement, weekdays[0]);
+  assert.equal(one('#php-sample thead [data-current="true"]').textContent, "Lunes");
+  assert.match(one("#sample-note").textContent, /aprobación clínica/);
+  console.log("PASS: clinical topics, bilingual sample week, keyboard navigation and wellness tabs.");
 
   const { WeekComparison } = await component("program-comparison");
   const { programLevels } = await vite.ssrLoadModule("/app/data/programs.ts");

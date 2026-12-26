@@ -254,6 +254,19 @@ export const careCategories = [
   ...treatmentAreas.filter(area => area.slug === "co-occurring-conditions"),
 ].map(({ slug, title, summary }) => ({ title, summary, to: "/what-we-treat/" + slug }));
 
+/** Concise introductions for the three destinations in the public directory. */
+export const directoryCards = careCategories.map((category) => {
+  if (category.to === "/what-we-treat/alcohol-treatment")
+    return { ...category, summary: "Personalized clinical care to address alcohol use and develop recovery skills." };
+  if (category.to === "/what-we-treat/drug-treatment")
+    return { ...category, summary: "Comprehensive care addressing substance use and individual recovery needs." };
+  return {
+    ...category,
+    title: "Co-Occurring Mental Health Conditions",
+    summary: "Integrated support for mental health conditions alongside substance use treatment.",
+  };
+});
+
 export function categoryForTopic(topic: CareTopic) {
   if ("related" in topic) return careCategories.find(category => category.to === "/what-we-treat/drug-treatment");
   if (topic.area === "co-occurring-conditions") {

@@ -70,6 +70,7 @@ async function checkEditor() {
     "/team",
     "/licensing",
     "/treatment",
+    "/treatment-experience",
     "/treatment/php",
     "/treatment/iop",
     "/treatment/op",
@@ -280,16 +281,19 @@ async function checkEditor() {
   // Publishing website copy must retain the designed sections, including old
   // documents without slot metadata (the editor attaches slots on first edit).
   const homeEditor = await (await request("/admin/content/page-home", { cookie })).text();
-  const encodedHomeBody = homeEditor.match(/name="body" value="([^"]*)"/)?.[1];
-  assert(encodedHomeBody);
-  const homeBlocks = JSON.parse(
-    encodedHomeBody
-      .replace(/&quot;/g, '"')
-      .replace(/&#x27;/g, "'")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&amp;/g, "&"),
-  );
+  function editorBody(editor) {
+    const encoded = editor.match(/name="body" value="([^"]*)"/)?.[1];
+    assert(encoded);
+    return JSON.parse(
+      encoded
+        .replace(/&quot;/g, '"')
+        .replace(/&#x27;/g, "'")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&"),
+    );
+  }
+  const homeBlocks = editorBody(homeEditor);
   const detox = homeBlocks.find((block) => block.text === "Detox Coordination");
   assert(detox);
   detox.text += " QA published body marker";
@@ -297,7 +301,7 @@ async function checkEditor() {
     intent: "save",
     revision: "seed",
     title: "Small by Design. Personal by Nature. QA title",
-    eyebrow: "Behavioral health · Tampa Bay, Florida",
+    eyebrow: "",
     summary: "QA introduction marker",
     metaDescription: "QA homepage",
     body: JSON.stringify(homeBlocks),
@@ -361,4 +365,38 @@ async function checkEditor() {
   pass(
     "Home drafts and publication preserve the design and copy. The server rejects same-type section reordering.",
   );
+
+  const experienceId = "page-treatment-experience";
+  const workspace = "/admin/content/" + experienceId;
+  const original = await (await request(workspace, { cookie })).text();
+  const groups = editorBody(original);
+  const tuesday = groups.at(-4);
+  assert.match(tuesday.text, /\nYoga\n/);
+  const entry = {
+    intent: "save",
+    title: "QA treatment experience",
+    summary: "QA introduction",
+    eyebrow: "Treatment experience",
+    metaDescription: "QA description",
+    revision: "seed",
+  };
+  const submit = (extra = {}) => request(workspace, {
+    cookie, body: { ...entry, body: JSON.stringify(groups), ...extra },
+  });
+  const initial = tuesday.text;
+  tuesday.text = initial.replace("Yoga", "");
+  assert.equal((await submit()).status, 400, "Reject an empty session");
+  tuesday.text = initial.replace("Yoga", "QA Tuesday session");
+  assert.equal((await submit()).status, 302, "Save a sample week draft");
+  const view = async (url) => (await request(url, { cookie })).text();
+  const samplePreview = await view(workspace + "/preview?section=week");
+  assert(samplePreview.includes("QA Tuesday session"));
+  assert(!(await view("/treatment-experience")).includes("QA Tuesday session"));
+  const saved = JSON.parse(await readFile(join(dir, "content.json"), "utf8")).find(row => row.id === experienceId);
+  assert.equal((await submit({ revision: saved.updatedAt, intent: "publish", confirmPublish: "on" })).status, 302);
+  const experiencePage = await view("/treatment-experience");
+  assert.match(experiencePage, /<td[^>]*>[\s\S]*?QA Tuesday session<\/td>/);
+  assert.match(experiencePage, /<h4[^>]*>Yoga<\/h4>/);
+  assert.equal((experiencePage.match(/<td\b/g) || []).length, 30);
+  pass("The editable sample week keeps 30 entries, prevents blank sessions and preserves independent topic names.");
 }

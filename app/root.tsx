@@ -27,6 +27,7 @@ import "./styles/public.css";
 import "./styles/edition.css";
 import "./styles/brand-sections.css";
 import "./styles/home.css";
+import "./styles/treatment-experience.css";
 export async function loader({ request }: Route.LoaderArgs) {
   const language = await localeData(request);
   const url = new URL(request.url);

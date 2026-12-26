@@ -19,18 +19,24 @@ const halfPage = "(min-width: 1680px) 730px, (min-width: 900px) 44vw, 92vw";
 function ProgramOverview() {
   const programs = usePageData(home.programs);
   return (
-    <section id="programs" className="home-programs" aria-labelledby="programs-heading">
+    <section
+      id="programs"
+      className="home-programs"
+      aria-labelledby="programs-heading"
+    >
       <Container>
         <header>
-          <p className="home-label">
-            <T>{programs.label}</T>
-          </p>
-          <h2 id="programs-heading">
-            <T>{programs.heading}</T>
-          </h2>
-          <p>
-            <T>{programs.intro}</T>
-          </p>
+          <div>
+            <p className="home-label">
+              <T>{programs.label}</T>
+            </p>
+            <h2 id="programs-heading">
+              <T>{programs.heading}</T>
+            </h2>
+            <p>
+              <T>{programs.intro}</T>
+            </p>
+          </div>
           <FacilityImage photo={photos.circle} sizes={halfPage} />
         </header>
         <ul role="list">
@@ -45,7 +51,7 @@ function ProgramOverview() {
                     <T>{item.text}</T>
                   </p>
                 </div>
-                <ArrowRightIcon size={24} aria-hidden />
+                <ArrowRightIcon size={22} aria-hidden />
               </Link>
             </li>
           ))}
@@ -57,12 +63,22 @@ function ProgramOverview() {
 
 function Philosophy() {
   const philosophy = usePageData(home.philosophy);
+  const signature = usePageData(home.signature);
   return (
-    <section id="approach" className="home-pillars" aria-labelledby="approach-heading">
+    <section
+      id="approach"
+      className="home-pillars"
+      aria-labelledby="approach-heading"
+    >
       <Container>
-        <h2 id="approach-heading">
-          <T>{philosophy.heading}</T>
-        </h2>
+        <header>
+          <h2 id="approach-heading">
+            <T>{philosophy.heading}</T>
+          </h2>
+          <p>
+            <T>{philosophy.intro}</T>
+          </p>
+        </header>
         <ul role="list">
           {philosophy.items.map((item) => (
             <li key={item.to}>
@@ -70,7 +86,7 @@ function Philosophy() {
                 <div>
                   <FacilityImage
                     photo={photos[item.photo]}
-                    sizes="(min-width: 1680px) 475px, (min-width: 700px) 29vw, 92vw"
+                    sizes="(min-width: 1680px) 475px, (min-width: 701px) 29vw, 34vw"
                   />
                 </div>
                 <h3>
@@ -84,19 +100,47 @@ function Philosophy() {
             </li>
           ))}
         </ul>
+        <aside className="home-signature" aria-labelledby="signature-heading">
+          <div>
+            <h3 id="signature-heading">
+              <T>{signature.heading}</T>
+            </h3>
+            <p>
+              <T>{signature.text}</T>
+            </p>
+          </div>
+          <div>
+            <TextLink to="/treatment-experience#life-beyond-addiction">
+              <T>Explore the proposed program</T>
+            </TextLink>
+            <TextLink to="/treatment-experience#week">
+              <T>See a sample PHP week</T>
+            </TextLink>
+          </div>
+        </aside>
       </Container>
     </section>
   );
 }
 
-const scenes = [photos.grounds, photos.group, photos.bedroom, photos.breakfast, photos.recreation];
+const scenes = [
+  photos.grounds,
+  photos.group,
+  photos.bedroom,
+  photos.breakfast,
+  photos.recreation,
+];
 
 function Setting() {
   const setting = usePageData(home.setting);
   const t = useTranslate();
   const [selected, select] = useState(0);
   return (
-    <section id="settings" className="home-setting" aria-labelledby="facility-heading">
+    <section
+      id="settings"
+      className="home-setting"
+      aria-labelledby="facility-heading"
+    >
       <Container>
         <div className="setting-copy">
           <h2 id="facility-heading">
@@ -105,16 +149,28 @@ function Setting() {
           <p>
             <T>{setting.text}</T>
           </p>
+          <p>
+            <T>{setting.detail}</T>
+          </p>
         </div>
         <figure>
-          <div className="setting-view" id="setting-view" aria-live="polite" aria-atomic="true">
+          <div
+            className="setting-view"
+            id="setting-view"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <FacilityImage
               key={selected}
               photo={scenes[selected]}
               sizes="(min-width: 1680px) 810px, (min-width: 900px) 50vw, 92vw"
             />
           </div>
-          <div className="setting-choices" role="group" aria-label={t("Facility and lodging photos")}>
+          <div
+            className="setting-choices"
+            role="group"
+            aria-label={t("Facility and lodging photos")}
+          >
             {scenes.map((photo, i) => (
               <button
                 key={photo.src}
@@ -124,7 +180,10 @@ function Setting() {
                 aria-pressed={selected === i}
                 aria-label={t(photo.caption)}
               >
-                <FacilityImage photo={photo} sizes="(min-width: 1680px) 150px, (min-width: 900px) 10vw, 18vw" />
+                <FacilityImage
+                  photo={photo}
+                  sizes="(min-width: 1680px) 150px, (min-width: 900px) 10vw, 18vw"
+                />
               </button>
             ))}
           </div>
@@ -146,8 +205,15 @@ function ClinicalTeam() {
   const copy = usePageText();
   const members = usePageData(team.members);
   return (
-    <section className="home-team" id="clinical-team" aria-labelledby="leadership-heading">
+    <section
+      className="home-team"
+      id="clinical-team"
+      aria-labelledby="leadership-heading"
+    >
       <Container>
+        <p className="home-label">
+          <T>Our clinical team</T>
+        </p>
         <h2 id="leadership-heading">
           <T>{copy(home.team)}</T>
         </h2>
@@ -160,10 +226,17 @@ function ClinicalTeam() {
 function Admissions() {
   const admissions = usePageData(home.admissions);
   return (
-    <section id="admissions" className="home-admissions" aria-labelledby="admissions-heading">
+    <section
+      id="admissions"
+      className="home-admissions"
+      aria-labelledby="admissions-heading"
+    >
       <Container>
         <FacilityImage photo={photos.admissions} sizes={halfPage} />
         <div>
+          <p className="home-label">
+            <T>Admissions &amp; insurance</T>
+          </p>
           <h2 id="admissions-heading">
             <T>{admissions.heading}</T>
           </h2>
@@ -186,12 +259,12 @@ export default function Home() {
     <main id="main-content" className="home-page">
       <Hero />
       <Statistics />
-      <HomeCookieSlot />
       <ProgramOverview />
       <Philosophy />
       <Setting />
       <ClinicalTeam />
       <Admissions />
+      <HomeCookieSlot />
     </main>
   );
 }

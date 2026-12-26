@@ -1,10 +1,12 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { SectionIntro, TextLink } from "./public-reading";
 import { careOverview, careStatus, support } from "../data/care";
-import { careCategories, guideIndex, substanceGuides, topicPath } from "../data/care-topics";
+import { careCategories, directoryCards, guideIndex, substanceGuides, topicPath } from "../data/care-topics";
 import { T, LocaleLink as Link, useTranslate } from "./locale";
 import { usePageData, usePageText } from "./page-copy";
 import { SupportContinuum } from "./support-continuum";
+import { ButtonLink } from "./ui/button";
+import { PageHero } from "./page-hero";
 import { Container } from "./ui/container";
 
 export function AvailabilityNote({ levels = false }: { levels?: boolean }) {
@@ -38,39 +40,35 @@ export function SubstanceGuideIndex() {
 }
 
 export function TreatmentAreas() {
-  const categories = usePageData(careCategories);
+  const categories = usePageData(directoryCards);
   const copy = usePageText();
   const t = useTranslate();
   return (
-    <section className="care-paths standalone" aria-label={t("What We Treat")} id="care-explore">
+    <main id="main-content" className="care-directory-page">
+      <PageHero title={careOverview.title} eyebrow={careOverview.eyebrow} intro={careOverview.summary}/>
       <Container>
-        <div className="care-paths-content">
-          <SectionIntro
-            title={copy("Treatment for adults")}
-            id="treatment-areas-title"
-            description={copy(careOverview.intro)}
-          >
-            <TextLink to="/what-we-treat/substance-use"><T>Substance use overview</T></TextLink>
-          </SectionIntro>
-          <div className="care-paths-links">
-            {categories.map(area => (
-              <article key={area.to}>
-                <div>
-                  <h3>
-                    <Link to={area.to}>
-                      <T>{area.title}</T>
-                      <ArrowUpRightIcon size={22} aria-hidden />
-                    </Link>
-                  </h3>
-                  <p><T>{area.summary}</T></p>
-                </div>
-              </article>
-            ))}
+        <nav className="care-categories" id="care-explore" aria-label={t("What We Treat")}>
+          {categories.map(area => (
+            <Link to={area.to} key={area.to}>
+              <h2><T>{area.title}</T><ArrowUpRightIcon size={21} aria-hidden /></h2>
+              <p><T>{area.summary}</T></p>
+            </Link>
+          ))}
+        </nav>
+        <div className="care-help">
+          <div>
+            <h2><T>{copy(careOverview.prompt)}</T></h2>
+            <p><T>{copy(careOverview.invitation)}</T></p>
           </div>
+          <ButtonLink to="/speak-with-admissions"><T>Speak With Admissions</T></ButtonLink>
         </div>
-        <AvailabilityNote />
+        <nav className="treatment-links" aria-label={t("Related information")}>
+          <TextLink to="/what-we-treat/substance-use"><T>Substance use overview</T></TextLink>
+          <TextLink to="/treatment"><T>Understand levels of care</T></TextLink>
+          <TextLink to="/treatment-experience"><T>Treatment Experience</T></TextLink>
+        </nav>
       </Container>
-    </section>
+    </main>
   );
 }
 

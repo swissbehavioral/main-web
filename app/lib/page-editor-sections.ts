@@ -1,3 +1,4 @@
+import { experienceFields, experienceGroups } from "../data/treatment-experience";
 import { home } from "../data/home";
 import { pageSeeds } from "../data/content-seeds";
 import { statistics, about, admissions, approach, contact, families, insurance, programs, therapies } from "../data/site";
@@ -12,7 +13,7 @@ export const callSectionLabel = "Admissions steps";
 
 /** A sign-in round trip keeps the section query but loses the URL fragment. */
 export function savedPreviewAnchor(id: string, sectionId: string | null | undefined) {
-  if (id !== "page-home" || !sectionId) return;
+  if (!sectionId || (id !== "page-home" && id !== "page-treatment-experience")) return;
   const section = pageEditorSections(id).find(section => section.id === sectionId);
   return section?.id;
 }
@@ -37,6 +38,12 @@ export function pageEditorSections(id: string): EditorSection[] {
     named("Facility and lodging", home.setting.heading, "settings");
     named("Clinical team", home.team, "clinical-team");
     named("Admissions and insurance", home.admissions.heading, "admissions");
+  } else if (id === "page-treatment-experience") {
+    let start = 0;
+    for (const group of experienceGroups) {
+      section(start, group.label, group.id);
+      start += group.fields.length;
+    }
   } else if (id === "page-treatment" || id === "page-about" || id === "page-admissions") {
     named("About Swiss Behavioral Health", about.heading);
     named("Our approach", approach.heading);
@@ -78,7 +85,11 @@ export function pageEditorSections(id: string): EditorSection[] {
 }
 
 export function pageFieldLabel(id: string, block: ContentBlock, index: number): string {
+  if (id === "page-treatment-experience") return experienceFields[index]?.label ?? "Text";
   if (id === "page-home") {
+    if (block.text === home.signature.heading) return "Personal development · Title";
+    if (block.text === home.signature.text) return "Personal development · Description";
+    if (block.text === home.setting.detail) return "Lodging detail";
     const cards = [...home.programs.items, ...home.philosophy.items];
     for (const item of cards) {
       if (block.text === item.title) return item.title + " · Title";

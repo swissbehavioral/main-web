@@ -8,8 +8,10 @@ import { careTopics, categoryForTopic, guideIndex, relatedTopics, substanceGuide
 import { navigationPanels } from "../app/data/navigation";
 import { galleries } from "../app/data/utility-pages";
 import { careMigration } from "../app/data/care-migration";
+import { experienceRevisions } from "../app/data/experience-revisions";
 import { editorialRevisions } from "../app/data/editorial-revisions";
 import { home } from "../app/data/home";
+import { experience, experienceGroups } from "../app/data/treatment-experience";
 import { licensing } from "../app/data/licensing";
 import { scopeRevisions } from "../app/data/scope-revisions";
 import { contentSeeds, pageSeeds } from "../app/data/content-seeds";
@@ -18,7 +20,7 @@ import { footerNav, navItems, hero, statistics } from "../app/data/site";
 import { migrateCareContent } from "../app/lib/care-migration";
 import { validateContent, type ContentDocument } from "../app/lib/content.types";
 import { normalizeTranslationKey, translateText } from "../app/lib/locale";
-import { validatePageStructure } from "../app/lib/page-copy";
+import { buildPageCopy, validatePageStructure } from "../app/lib/page-copy";
 import { pageEditorSections } from "../app/lib/page-editor-sections";
 import es from "../app/locales/es.json";
 
@@ -75,13 +77,16 @@ function checkRevisions() {
 
   // Reconstruct the immediate previous layout. Put a sentinel in every retired
   // slot, including the two withdrawn mental health fields on the homepage.
-  for (const [older, revisions] of [scopeRevisions, editorialRevisions].entries()) {
+  for (const [older, revisions] of [scopeRevisions, editorialRevisions, experienceRevisions].entries()) {
     for (const [id, change] of Object.entries(revisions)) {
       const seed = contentSeeds.find(page => page.id === id)!;
       const previous = { ...structuredClone(seed), ...change.fields };
+      const latest = older < 2 ? experienceRevisions[id]?.sources : undefined;
       const projected = older === 0 ? editorialRevisions[id]?.sources : undefined;
       const sources = seed.body.map((_, i) => {
-        const at = projected ? projected[i] : i;
+        const source = latest ? latest[i] : i;
+        if (source == null) return null;
+        const at = projected ? projected[source] : source;
         return at == null ? null : change.sources ? change.sources[at] : at;
       });
       assert.equal(seed.body.length, sources.length, id + ": revision mapping");
@@ -112,12 +117,31 @@ export function checkCareContent() {
   checkFaq();
   checkRevisions();
   const visit = (value: unknown, key = "") => {
-    if (typeof value === "string" && !["slug", "path", "to", "photo", "status"].includes(key))
+    if (typeof value === "string" && value.trim() && !["slug", "path", "to", "photo", "status"].includes(key))
       assert((es as Record<string, string>)[normalizeTranslationKey(value)], "Spanish care text missing: " + value);
     else if (value && typeof value === "object")
       Object.entries(value).forEach(([k, v]) => visit(v, k));
   };
   visit({ careOverview, careStatus, treatmentAreas, support, detox, home, hero, statistics, licensing });
+  const treatment = pageSeeds.find(seed => seed.id === "page-treatment-experience")!;
+  visit([treatment.title, treatment.eyebrow, treatment.summary, experience.week.days,
+    experience.week.sessions, experience.week.label, experience.week.legend,
+    ...treatment.body.flatMap(block => block.text.split("\n"))]);
+  assert.deepEqual(pageEditorSections(treatment.id).map(s => s.id), experienceGroups.map(group => group.id));
+  const firstDay = treatment.body.length - experience.week.days.length;
+  for (const [index, day] of experience.week.plan.entries()) {
+    assert.equal(day.length, experience.week.sessions.length, experience.week.days[index]);
+    assert.equal(treatment.body[firstDay + index].text, day.map(([name]) => name).join("\n"));
+  }
+  const edited = structuredClone(treatment);
+  const originalDay = treatment.body[firstDay + 1].text;
+  edited.body[firstDay + 1].text = originalDay.replace("Yoga", "Different session");
+  assert.notEqual(edited.body[firstDay + 1].text, originalDay);
+  const copy = buildPageCopy(treatment, edited);
+  assert.equal(copy(originalDay), edited.body[firstDay + 1].text);
+  assert.equal(copy("Yoga"), "Yoga", "A schedule edit must not rename a wellness topic");
+  edited.body[firstDay + 1].text = originalDay.replace("Yoga", "  ");
+  assert(validatePageStructure(treatment, edited).length, "A schedule cell cannot be blank");
   assert.equal(licensing.items[0].status, "active");
   assert.equal(licensing.items[1].status, "in-progress");
   assert.doesNotMatch(JSON.stringify(licensing), /legitscript|not certified|certification pending/i);

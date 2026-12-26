@@ -10,7 +10,7 @@ The 59-second video supplied on 20 December stays beside the homepage headline o
 
 ## December 2026 collection
 
-The 24 December design follows the three parts of the supplied photo guide. Each image shows a place or a conversation relevant to the surrounding text. The homepage gallery opens with the grounds. Visitors can select each of the five images and open either full tour. Staff photos stay with their profiles.
+The 26 December review compared all three rendered sheets of the supplied photo guide with the 15 encoded photographs, including the portrait signs and full room views. Each image shows a place or a conversation relevant to the surrounding text. The homepage gallery opens with the grounds. Visitors can select each of the five images and open either full tour. Staff photos stay with their profiles.
 
 The three sheets in `SBH_Photo_Guide.pdf` determine the sequence below. The 15 originals stay outside the site. Files under `public/images` begin with their guide numbers and end with the encoded width, for example `office/01-group-circle-768.webp`.
 
@@ -20,13 +20,13 @@ The three sheets in `SBH_Photo_Guide.pdf` determine the sequence below. The 15 o
 | 02 | `SBH-Main Building - Sunset.png` | Directions at `/contact#location-heading` and Oldsmar tour | Show the sign and door number. Also used for link previews. |
 | 03 | `IMG_1980.JPG` | Homepage admissions and Oldsmar tour | Two chairs beside the Admissions phone number. |
 | 04 | `IMG_2022.JPG` | Clinical Excellence and Oldsmar tour | Counseling room with the desk, sofa and chairs. |
-| 05 | `IMG_1972.JPG` | Homepage gallery and Oldsmar tour | Group seating with the flip chart and facing rows. |
+| 05 | `IMG_1972.JPG` | `/treatment-experience#clinical`, homepage gallery and Oldsmar tour | Group seating with the flip chart and facing rows accompanies the group topics. |
 | 06 | `IMG_2244.JPG` | Homepage gallery and lodging tour | Start both with the oak, gazebo and table in Safety Harbor. |
 | 07 | `IMG_2157.JPG` | Homepage gallery and lodging tour | Keep both beds visible. |
 | 08 | `Kitchen Table - Home.png` | Homepage gallery and lodging tour | Show the table set for breakfast. |
 | 09 | `Recreation Room 2.png` | Homepage gallery and lodging tour | Use the pool table to introduce recreation. |
 | 10 | `IMG_2112.JPG` | Wellness and lodging tour | Follow the activity scenes in the lodging gallery with this quiet chair. |
-| 11 | `IMG_2237.JPG` | Family pillar and `/treatment#families` | Pair the facing seats with guidance on speaking to a loved one. |
+| 11 | `IMG_2237.JPG` | Family pillar, `/treatment-experience#family` and `/treatment#families` | Pair the facing seats with guidance on speaking to a loved one. |
 | 12 | `Picnic Table 1.png` | Community connections at `/support-beyond-treatment` | The shaded table shows a place to gather. |
 | 13 | `IMG_1993.JPG` | Peer support at `/support-beyond-treatment` | Keep the entire quotation visible with the example of sharing an experience. |
 | 14 | `IMG_2043.JPG` | Invitation at `/speak-with-admissions` | Show the whole vertical sign beside the invitation to get help. |

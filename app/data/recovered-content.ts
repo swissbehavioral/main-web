@@ -17,7 +17,7 @@ export const leadershipMembers = [
   {
     "id": "kelly-caleb",
     "name": "Kelly Caleb",
-    "credentials": "LCSW, MCAP",
+    "credentials": "LCSW, MCAP, QS",
     "role": "Clinical Director",
     "bio": "Kelly is a Licensed Clinical Social Worker and Master’s Level Certified Addiction Professional specializing in addiction recovery, OCD, anxiety disorders, and co-occurring mental health conditions. She is passionate about integrating evidence-based treatment with creativity, humor, and experiential learning to promote lasting recovery and personal empowerment. Kelly earned her Brazilian Jiu-Jitsu blue belt through Gracie University and is a published author of the Now Cow mindfulness series and My Sassy “Um, Actually…” Journal, reflecting her commitment to resilience, personal growth, and making mental health education accessible and engaging.",
     "works": ["Now Cow", "My Sassy “Um, Actually…” Journal"],
@@ -34,7 +34,7 @@ export const facility = {
   "settingList3": "Comfortable lodging designed to support recovery",
   "lodgingEyebrow": "Supportive Lodging · Safety Harbor",
   "lodgingTitle": "An Intimate Setting Beside Philippe Park",
-  "lodgingText": "SBH offers supportive lodging in Safety Harbor, near Philippe Park and Tampa Bay. The 14-bed scale is intended to feel comfortable, personal, and connected rather than institutional.",
+  "lodgingText": "SBH offers supportive lodging in Safety Harbor, near Philippe Park and Tampa Bay. There are 14 supportive lodging beds. Every lodging unit features a private bathroom.",
   "lodgingNote": "Clinical care takes place in Oldsmar. Separate lodging in Safety Harbor is available to eligible participants, subject to availability.",
   "askLodging": "Ask Admissions About Lodging"
 };
