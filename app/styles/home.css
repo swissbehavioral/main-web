@@ -27,10 +27,10 @@
 .home-page h3 + p {
   margin-top: 0.48em;
 }
-.home-page .opening {
-  background:
-    linear-gradient(122deg, transparent 67%, rgb(179 203 226 / 28%) 67.1%),
-    linear-gradient(106deg, white 4%, var(--mist));
+.home-page .opening,
+.home-pillars,
+.home-team {
+  background: var(--paper);
 }
 .home-page .opening .site-container {
   display: grid;
@@ -192,7 +192,7 @@
   width: 2.4rem;
   height: 2.4rem;
   padding: 0.5rem;
-  background: var(--mist);
+  background: var(--paper-shade);
   border-radius: 48% 48% 10% 48%;
 }
 .home-programs li a:is(:hover, :focus-visible) svg {
@@ -209,12 +209,6 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
-}
-.home-team {
-  background: linear-gradient(113deg, var(--tint), var(--mist));
-}
-.home-pillars {
-  background: linear-gradient(122deg, var(--mist), var(--tint) 77%);
 }
 .home-page :is(.home-pillars, .home-team) h2 {
   text-align: center;
@@ -264,7 +258,7 @@
     gap: 0;
   }
   .home-pillars li + li {
-    border-left: 1px solid #b3cbe2;
+    border-left: 1px solid var(--divider);
     padding-left: clamp(1.4rem, 3vw, 3.8rem);
   }
   .home-pillars li:not(:last-child) {
@@ -313,8 +307,8 @@
   .home-admissions
   [data-button-variant]:is(:hover, :focus-visible) {
   color: var(--inverse);
-  background: #e1ecfa;
-  border-color: #e1ecfa;
+  background: var(--paper);
+  border-color: var(--paper);
 }
 .public-body
   #main-content.home-page
@@ -354,7 +348,7 @@
 }
 .setting-view {
   border-radius: 4px;
-  background: var(--faint);
+  background: var(--paper);
 }
 .setting-choices {
   display: grid;
@@ -649,7 +643,7 @@
     gap: 0;
   }
   .home-pillars li + li {
-    border-top: 1px solid #b3cbe2;
+    border-top: 1px solid var(--divider);
   }
   .home-pillars li a {
     grid-template-columns: auto minmax(0, 1fr);

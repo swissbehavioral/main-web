@@ -4,11 +4,11 @@
   --prose-color: #253e5a;
   --muted: #405977;
   --accent: #295989;
-  --divider: #ced8e2;
-  --tint: #f0f5fa;
-  --faint: #e6eef8;
+  /* The client's v8 prototype alternates ivory paper with white. */
+  --paper: #f7f5f0;
+  --paper-shade: #eee8dc;
+  --divider: #d3d2d4;
   --sky: #cadbea;
-  --mist: #e1ecfa;
   --blue: #295989;
   --navy: #082e6b;
   --inverse: #102f56;
@@ -261,10 +261,10 @@ p + .read-note,
   padding-inline: clamp(0.85rem, 1.3vw, 1.55rem);
 }
 .read-answers details:has(summary:hover) {
-  background: var(--tint);
+  background: var(--paper);
 }
 .read-answers details[open] {
-  background: var(--mist);
+  background: var(--paper-shade);
   box-shadow: inset 3px 0 var(--blue);
 }
 .read-answers details[open] summary {
@@ -560,11 +560,11 @@ p + .read-note,
 .level-intro #fit {
   padding: clamp(1.4rem, 2.65vw, 3.75rem);
   border-radius: 0 2.85rem 0 0;
-  background: linear-gradient(122deg, var(--mist) 0%, var(--tint) 92%);
+  background: var(--paper);
 }
 .level-intro #fit li:last-child { margin-bottom: 0; }
 .level-intro #fit li + li {
-  border-top: 1px solid var(--sky);
+  border-top: 1px solid var(--divider);
   padding-top: 0.9em;
 }
 .public-body #main-content #fit h3 {
@@ -619,7 +619,7 @@ p + .read-note,
   color: var(--navy);
   background: white;
 }
-.week-control:hover { background: var(--mist); }
+.week-control:hover { background: var(--paper-shade); }
 .week-control svg { flex: none; }
 .week-terms {
   display: grid;
@@ -702,7 +702,7 @@ p + .read-note,
   font-weight: 550;
 }
 .level-inclusions {
-  background: var(--faint);
+  background: var(--paper);
 }
 .level-inclusions .read-points,
 .level-inclusions li:first-child {
@@ -874,8 +874,13 @@ p + .read-note,
 .continuity {
   padding-block: var(--section-space);
 }
-.methods-section {
-  background: var(--tint);
+.methods-section,
+.coverage-section,
+.places {
+  background: var(--paper);
+}
+.outlook {
+  background: white;
 }
 .methods-section .read-intro,
 .outlook .read-intro {
@@ -961,7 +966,7 @@ p + .read-note,
   padding: clamp(1.35rem, 3.1vw, 3.75rem);
   border-radius: 0 3rem 0 0;
   background:
-    linear-gradient(132deg, transparent 87%, var(--mist) 87.1%),
+    linear-gradient(132deg, transparent 87%, var(--paper-shade) 87.1%),
     white;
 }
 .methods-end {
@@ -1038,7 +1043,7 @@ p + .read-note,
   color: var(--navy);
   width: 3.35em;
   height: 3.35em;
-  background: var(--mist);
+  background: var(--paper-shade);
   padding: 0.55em;
   border-radius: 12% 48% 48%;
 }
@@ -1080,9 +1085,6 @@ p + .read-note,
     display: inline !important;
   }
 }
-.coverage-section {
-  background: var(--faint);
-}
 .coverage-section .read-pair {
   align-items: center;
 }
@@ -1102,7 +1104,7 @@ p + .read-note,
   padding: 0.55em;
   border-radius: 48% 48% 10% 48%;
   color: var(--navy);
-  background-color: var(--mist);
+  background-color: var(--paper-shade);
 }
 .contact-routes > :is(a, button):is(:hover, :focus-visible) > svg:first-child,
 .direct-contact a:is(:hover, :focus-visible) > svg {
@@ -1254,9 +1256,6 @@ p + .read-note,
 }
 
 /* Two separate places, each with a direct route and its own photo controls. */
-.places {
-  background: linear-gradient(180deg, var(--tint), white 68%);
-}
 .places .read-intro {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1318,7 +1317,7 @@ p + .read-note,
 .tour-photo {
   display: block;
   overflow: hidden;
-  background: var(--faint);
+  background: var(--paper);
 }
 .tour-photo img {
   display: block;
@@ -1562,15 +1561,13 @@ p + .read-note,
     from { translate: 0 9px; scale: 0.76; }
     to { translate: 0 0; scale: 1; }
   }
+  /* Keep text at full contrast throughout the movement, even at the viewport edge. */
   @keyframes section-arrive {
-    from { translate: 0 14px; opacity: 0.82; }
-    to { translate: 0 0; opacity: 1; }
+    from { translate: 0 14px; }
+    to { translate: 0 0; }
   }
   @keyframes reading-enter {
-    from {
-      opacity: 0.58;
-      transform: translateY(5px);
-    }
+    from { transform: translateY(5px); }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1767,7 +1764,7 @@ p + .read-note,
   height: var(--guide-mark);
   padding: calc(var(--guide-mark) * 0.17);
   color: var(--navy);
-  background: var(--mist);
+  background: var(--paper-shade);
   border-radius: 48% 48% 10% 48%;
 }
 .guide-passage:nth-child(even) .care-symbol {
@@ -1813,7 +1810,7 @@ p + .read-note,
 .topic-guide-layout nav,
 .topic-reading > .topic-guide {
   --panel-space: clamp(1.3rem, 2.4vw, 2.85rem);
-  background: linear-gradient(155deg, var(--mist), var(--tint));
+  background: var(--paper);
   padding: var(--panel-space);
   border-radius: 0 2.6rem 0 0;
   box-shadow: inset 4px 0 var(--blue);
@@ -1835,7 +1832,7 @@ p + .read-note,
   width: 100%;
 }
 .topic-reading > .topic-guide li + li {
-  border-top: 1px solid var(--sky);
+  border-top: 1px solid var(--divider);
 }
 .topic-reading > .topic-guide .read-link {
   justify-content: space-between;
@@ -1955,9 +1952,7 @@ p + .read-note,
   align-items: center;
   padding: var(--row);
   gap: var(--row);
-  background:
-    linear-gradient(115deg, transparent 65%, rgb(255 255 255 / 36%) 65.1%),
-    linear-gradient(110deg, var(--mist), #b3cbe2);
+  background: linear-gradient(115deg, var(--paper) 65%, var(--paper-shade) 65.1%);
 }
 .public-body #main-content .care-help h2 {
   font-size: var(--h3);
@@ -2001,7 +1996,7 @@ p + .read-note,
 }
 
 .continued {
-  background: var(--tint);
+  background: white;
   padding-bottom: calc(var(--section-space) * 0.35);
 }
 .continued-body p + p,
@@ -2049,7 +2044,7 @@ p + .read-note,
   margin-top: 2rem;
 }
 .topic-next {
-  background: var(--faint);
+  background: var(--paper);
 }
 .topic-next .read-pair {
   align-items: center;
@@ -2130,7 +2125,7 @@ p + .read-note,
   margin-block: 0.44em;
 }
 .people-story {
-  background: var(--faint);
+  background: var(--paper);
 }
 .people-story.directory {
   background: white;
@@ -2153,7 +2148,7 @@ p + .read-note,
 }
 .people-image {
   overflow: hidden;
-  background: var(--tint);
+  background: var(--paper);
 }
 .people img {
   width: 100%;
@@ -2185,7 +2180,7 @@ p + .read-note,
   margin-top: 0.38em;
 }
 .team-practice {
-  background: var(--tint);
+  background: var(--paper);
 }
 .team-practice h2 {
   max-width: 18ch;
@@ -2205,7 +2200,7 @@ p + .read-note,
 .team-practice dl > div + div {
   margin-top: 1.35em;
   padding-top: 1.35em;
-  border-top: 1px solid var(--sky);
+  border-top: 1px solid var(--divider);
 }
 .team-practice dt {
   font: var(--title-weight) var(--h3)/1.26 var(--heading);
@@ -2294,6 +2289,7 @@ p + .read-note,
 
 /* A first conversation, with the phone number and written option together. */
 .admit-guide {
+  background: var(--paper);
   padding-block: var(--section-space);
 }
 .admit-guide[data-admissions-page="true"] {
@@ -2521,7 +2517,7 @@ p + .read-note,
 }
 .licensed-places {
   padding-block: calc(0.63 * var(--section-space));
-  background: var(--faint);
+  background: var(--paper);
 }
 .licensed-places .site-container {
   align-items: center;
@@ -2587,7 +2583,10 @@ p + .read-note,
   padding-block: var(--section-space);
 }
 .write-to-us {
-  background: var(--faint);
+  background: white;
+}
+.visit {
+  background: var(--paper);
 }
 .write-to-us .read-pair {
   grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.17fr);
@@ -3009,7 +3008,7 @@ p + .read-note,
   max-width: 89ch;
 }
 .questions-find {
-  background: linear-gradient(155deg, var(--mist), var(--tint));
+  background: var(--paper);
   padding: clamp(1.2rem, 2.15vw, 2.4rem);
   border-radius: 0 2.6rem 0 0;
 }
@@ -3418,7 +3417,7 @@ p + .read-note,
 }
 .reading-list .article-meta strong {
   color: var(--navy);
-  background: var(--mist);
+  background: var(--paper-shade);
   border-left: 3px solid var(--blue);
   padding: 0.22em 0.8em;
   line-height: 1.45;
@@ -3443,7 +3442,7 @@ p + .read-note,
 .reader-questions,
 .more-articles {
   padding-block: calc(0.83 * var(--section-space));
-  background: var(--tint);
+  background: var(--paper);
 }
 .reader-questions .read-pair {
   align-items: center;
@@ -3554,7 +3553,7 @@ p + .read-note,
   letter-spacing: -0.01em;
 }
 .public-body #main-content #notice-of-privacy-practices {
-  background: var(--faint);
+  background: var(--paper);
   font-size: var(--public-size);
 }
 .public-body #main-content #notice-of-privacy-practices > .site-container > p {
@@ -3660,7 +3659,7 @@ p + .read-note,
   overflow: hidden;
   width: 100%;
   position: relative;
-  background: var(--tint);
+  background: var(--paper);
   border-radius: 0.24rem;
   aspect-ratio: 16/9;
   padding: 0;

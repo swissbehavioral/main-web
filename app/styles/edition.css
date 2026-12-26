@@ -32,12 +32,6 @@
 .portrait-portrait img {
   border-radius: 4px;
 }
-.outlook {
-  background: var(--tint);
-}
-.people-story:not(.directory) {
-  background: white;
-}
 
 
 /* The open step and the call link remain distinct at narrow widths. */
@@ -45,10 +39,10 @@
   --step-gap: clamp(0.7rem, 1.4vw, 1.5rem);
 }
 .admit-steps li {
-  border-top: 1px solid var(--sky);
+  border-top: 1px solid var(--divider);
 }
 .admit-steps li:last-child {
-  border-bottom: 1px solid var(--sky);
+  border-bottom: 1px solid var(--divider);
 }
 .admit-steps summary {
   display: grid;
@@ -231,7 +225,7 @@
 }
 @media (hover: hover) {
   .film-listen:hover span {
-    background: var(--tint);
+    background: var(--paper);
     transform: translateY(-2px);
   }
   .film-toggle:hover .film-control, .film-volume:hover { background: var(--ink); }
@@ -297,7 +291,7 @@
 }
 .public-body .home-cookie-slot .cookie-actions button:is(:hover, :focus-visible) {
   color: var(--ink);
-  background: var(--tint);
+  background: var(--paper);
   border-color: var(--accent);
 }
 @media (min-width: 1100px) {
@@ -327,9 +321,6 @@
     overflow: hidden;
     margin: 0;
   }
-}
-.public-body #main-content .people-story:not(.directory) {
-  background: linear-gradient(118deg, var(--faint), var(--tint));
 }
 .public-body #main-content .people-story + .methods-section {
   background: white;

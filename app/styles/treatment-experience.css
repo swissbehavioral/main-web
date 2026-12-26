@@ -28,7 +28,7 @@
   flex: none;
 }
 .experience-nav a:is(:hover, :focus-visible) {
-  background: var(--faint);
+  background: var(--paper);
   box-shadow: inset 0 -2px var(--accent);
 }
 .treatment-experience > section:not(.page-opening) {
@@ -118,10 +118,10 @@
   margin-top: 1rem;
   padding: 0.82rem 1rem;
   border-left: 3px solid var(--blue);
-  background: linear-gradient(110deg, var(--mist), var(--tint));
+  background: var(--paper);
 }
 .experience-wellness {
-  background: linear-gradient(107deg, var(--mist), var(--tint) 73%);
+  background: var(--paper);
 }
 .treatment-experience .site-container > header {
   max-width: 60rem;
@@ -212,7 +212,7 @@
   min-height: 44px;
 }
 .experience-week {
-  background: var(--tint);
+  background: var(--paper);
 }
 .session-key {
   display: flex;
@@ -292,10 +292,10 @@
   background: #e1ecfa;
 }
 .sample-plan td[data-kind="wellness"] {
-  background: #f0f5fa;
+  background: var(--paper-shade);
 }
 .sample-plan td[data-kind="family"] {
-  background: #cadbea;
+  background: var(--sky);
 }
 .sample-plan td[data-kind="break"] {
   color: var(--muted);
@@ -379,13 +379,13 @@
     color: var(--muted);
     font-weight: 560;
   }
+  .weekdays button:hover {
+    background: var(--paper-shade);
+  }
   .weekdays button[aria-pressed="true"] {
     color: var(--ink);
-    background: #e1ecfa;
+    background: white;
     box-shadow: 0 3px var(--accent);
-  }
-  .weekdays button:hover {
-    background: #e1ecfa;
   }
   .sample-plan [data-current="false"] {
     display: none;

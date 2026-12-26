@@ -16,15 +16,12 @@ const bluesAndNeutrals = new Set([
   "253e5a",
   "405977",
   "295989",
-  "ced8e2",
   "eff4f9",
   "102f56",
   "e1ecfa",
   "325f90",
   "6d8caf",
   "426d96",
-  "f0f5fa",
-  "e6eef8",
   "cadbea",
   "b3cbe2",
   "92b6d8",
@@ -34,7 +31,6 @@ const bluesAndNeutrals = new Set([
   "183c68",
   "0a2341",
   "cbdceb",
-  "dce6ef",
   "315b89",
   "6488aa",
   "315d86",
@@ -59,7 +55,20 @@ function colors(source) {
   return new Set([...hex, ...rgb]);
 }
 
-test("public accents use blues, white and cool neutrals, with the logo and workspace preserved", () => {
+test("the homepage uses the v8 ivory on the hero, pillars and team", () => {
+  const home = postcss.parse(readFileSync("app/styles/home.css", "utf8"));
+  const sections = new Set([".home-page .opening", ".home-pillars", ".home-team"]);
+  home.walkDecls("background", (decl) => {
+    for (const selector of decl.parent.selectors) {
+      if (!sections.has(selector)) continue;
+      assert.equal(decl.value, "var(--paper)", selector);
+      sections.delete(selector);
+    }
+  });
+  assert.deepEqual([...sections], []);
+});
+
+test("public colors stay within the blue palette and prototype paper tones, preserving the logo and workspace", () => {
   const failures = [];
   const check = (file, source, palette) => {
     for (const color of colors(source)) if (!palette.has(color)) failures.push(file + " #" + color);
@@ -84,6 +93,18 @@ test("public accents use blues, white and cool neutrals, with the logo and works
           staff || base ? original : bluesAndNeutrals,
         );
       });
+    } else if (file === "app/styles/public.css") {
+      // Limit the prototype colors to the two shared public background tokens.
+      const paper = new Map([["--paper", "#f7f5f0"], ["--paper-shade", "#eee8dc"]]);
+      postcss.parse(source).walkDecls((decl) => {
+        if (decl.parent.selector === ".public-body" && paper.has(decl.prop)) {
+          assert.equal(decl.value, paper.get(decl.prop));
+          paper.delete(decl.prop);
+        } else {
+          check(file + " line " + decl.source.start.line, decl.value, bluesAndNeutrals);
+        }
+      });
+      assert.equal(paper.size, 0);
     } else {
       const staffOrAsset = file.endsWith(".svg") || /\/workspace[./]|\/admin[./]/.test(file);
       check(file, source, staffOrAsset ? original : bluesAndNeutrals);

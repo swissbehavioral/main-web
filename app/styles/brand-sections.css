@@ -1,13 +1,13 @@
 /* Public only. The SVG wordmarks and staff workspace keep the original logo palette.
    Rebind shared legacy utility tokens here so form portals, chat and focus states
-   use the same blue scale as public reading surfaces. */
+   keep their blue controls on the public site's ivory and white backgrounds. */
 .public-body {
   --sbh-teal: #295989;
   --sbh-ring: #325f90;
   --sbh-mountain: #6d8caf;
   --color-navy-400: #426d96;
-  --color-teal-50: #f0f5fa;
-  --color-teal-100: #e6eef8;
+  --color-teal-50: var(--paper);
+  --color-teal-100: var(--paper-shade);
   --color-teal-200: #cadbea;
   --color-teal-300: #b3cbe2;
   --color-teal-400: #92b6d8;
@@ -205,10 +205,7 @@
   color: currentColor;
 }
 .public-body #main-content .page-opening [data-button-variant]:hover {
-  background: var(--tint);
-}
-.public-body #main-content .admit-guide {
-  background: linear-gradient(108deg, var(--mist) 0%, var(--tint) 56%, white);
+  background: var(--paper);
 }
 .public-body #main-content .admit-number {
   padding: 0.75em 1.12em;
@@ -217,9 +214,6 @@
   color: white;
 }
 .public-body #main-content .admit-number :is(strong, svg) { color: inherit; }
-.public-body #main-content :is(.team-practice, .places, .coverage-section) {
-  background: var(--tint);
-}
 .public-body #main-content .week-backdrop {
   --muted: #e1ecfa;
   background: linear-gradient(114deg, var(--navy), #234f7b 65%, var(--blue));
@@ -228,20 +222,8 @@
   outline: 2px solid white;
   box-shadow: none;
 }
-.public-body #main-content :is(.methods-section, .level-inclusions, .topic-next, .reader-questions) {
-  background: var(--faint);
-}
-.public-body #main-content .outlook {
-  background: white;
-}
-.public-body #main-content .visit {
-  background: linear-gradient(112deg, var(--mist), var(--tint) 76%);
-}
-.public-body #main-content :is(.write-to-us, .continued) {
-  background: white;
-}
-.public-body #main-content:is(.admission-choice, .portrait) {
-  background: var(--tint);
+.public-body #main-content.portrait {
+  background: var(--paper);
 }
 .public-body #main-content .care-availability {
   border-top-color: var(--divider);
@@ -252,16 +234,14 @@
   width: 100%;
   height: 100%;
   min-height: 100%;
-  background: #dce6ef;
+  background: var(--paper-shade);
   color: var(--ink);
   font: 400 clamp(2.1rem, 4.2vw, 5.25rem)/1 var(--heading);
   letter-spacing: -0.05em;
 }
 .public-body .next-conversation {
-  background:
-    linear-gradient(118deg, transparent 60%, rgb(255 255 255 / 36%) 60.1%),
-    linear-gradient(100deg, var(--tint) 15%, var(--mist) 64%, #b3cbe2);
-  border-top: 0;
+  background: linear-gradient(118deg, var(--paper) 60%, var(--paper-shade) 60.1%);
+  border-top: 1px solid var(--divider);
 }
 .public-body .next-conversation .conversation-actions .read-link svg {
   color: currentColor;

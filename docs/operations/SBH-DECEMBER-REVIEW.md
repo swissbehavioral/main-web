@@ -4,6 +4,8 @@ Updated 26 December 2026. The current review covers the public experience on `ma
 
 ## Review the visitor experience
 
+The hero, Three Pillars and clinical team use the v8 prototype’s ivory `#F7F5F0`. Programs and the facility tour stay white. Check the transitions on both desktop and mobile. On phones under 375 pixels wide, each pillar’s description starts below its icon and heading.
+
 1. Open the homepage in English and Spanish. Check the founder video, the 14-bed highlight, the four linked programs, three pillars, facility tour, clinical team and Admissions and Insurance. On phones the two actions precede the video. Cookie preferences follow Admissions and Insurance on first visit. Tap **Play with sound** to start at the beginning, then confirm pause, mute and replay work without bringing up the browser menu. Check that the three icons retain the homepage introductions and open Clinical Excellence, Wellness and Family in Treatment Experience.
 2. Open **What We Treat** for Alcohol Addiction, Drug Addiction and Co-Occurring Mental Health. The Drug Addiction page links to ten educational guides. Keep primary mental health services off the site until separately approved.
 3. Verify that detox leads to coordination with an outside provider. **What Happens When You Call** is on the Admissions page. The full continuing-care visual is on **Support Beyond Treatment**.
