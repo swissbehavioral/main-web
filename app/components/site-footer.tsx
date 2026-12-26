@@ -98,7 +98,7 @@ export function SiteFooter() {
               <Logo variant="footer" className="footer-brand-logo" />
             </Link>
             <p>
-              <T>{site.descriptor}</T>
+              <T>{footer.licensing}</T>
             </p>
             <address>
               <a href={site.mapsUrl} target="_blank" rel="noreferrer">

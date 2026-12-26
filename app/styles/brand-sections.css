@@ -20,7 +20,7 @@
   background: #fff;
 }
 
-/* The license and first point of contact share a single quiet line. */
+/* Keep admissions contact options above the navigation. */
 .public-body .site-notice {
   background: var(--inverse);
   color: white;
@@ -34,28 +34,17 @@
   align-items: center;
   min-height: 36px;
 }
-.public-body .site-notice p {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font: 400 0.875rem/1.3 var(--copy);
-  letter-spacing: 0.012em;
-}
-.site-notice p a {
+.site-notice .notice-phone {
   display: inline-flex;
   min-height: 36px;
   align-items: center;
+  gap: 0.45rem;
+  font: 400 0.875rem/1.3 var(--copy);
+  letter-spacing: 0.012em;
 }
-.site-notice p a + a {
+.notice-phone strong {
   font-weight: 600;
-  gap: 1rem;
   white-space: nowrap;
-}
-.site-notice p a + a::before {
-  content: "";
-  height: 1em;
-  width: 1px;
-  background: #ffffff66;
 }
 .site-notice a:hover {
   text-decoration: underline;
@@ -130,21 +119,14 @@
     padding-inline: 4vw;
     justify-content: space-between;
   }
-  .public-body .site-notice p,
-  .site-notice p a + a {
-    gap: clamp(0.4rem, 2.8vw, 1rem);
+  .site-notice .notice-phone {
+    min-height: 42px;
   }
   .public-body .floating-header .floating-navbar {
     width: 93%;
     padding-block: 0.35rem;
   }
 }
-@media (max-width: 359px) {
-  .public-body .site-notice p {
-    font-size: 0.8125rem;
-  }
-}
-
 /* Use the full navy background sparingly, with cool neutral surfaces between photographs. */
 .public-body #main-content :is(.page-opening, .practice-facts, .family-section) {
   --ink: white;
@@ -236,9 +218,9 @@
   .public-body .site-notice .site-container {
     padding-inline: 0.6rem;
   }
-  .public-body .site-notice p,
-  .site-notice p a + a {
-    gap: 0.42rem;
+  .site-notice .notice-phone {
+    font-size: 0.8125rem;
+    gap: 0.32rem;
   }
 }
 .site-footer .footer-paths h3 button {

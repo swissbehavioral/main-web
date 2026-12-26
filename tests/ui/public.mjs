@@ -242,9 +242,22 @@ try {
   // The document test environment has no media service to stop on unmount.
   media.pause = () => {};
   const { default: Home } = await component("original-pages/home");
+  const { NoticeBar } = await component("notice-bar");
   const { SiteFooter } = await component("site-footer");
   for (const [entry, data] of [["/", en], ["/?lang=es", es]]) {
-    await render(entry, data, h("div", { key: entry }, h(Home), h(SiteFooter)));
+    await render(entry, data, h("div", { key: entry }, h(NoticeBar), h(Home), h(SiteFooter)));
+    const contactBar = one(".site-notice");
+    assert.doesNotMatch(contactBar.textContent, /DCF|LIC-\d|licen[sc]/i);
+    assert.equal(one("a", contactBar).getAttribute("href"), "tel:+16562323504");
+    assert.match(contactBar.textContent, data.locale === "es" ? /Admisiones/ : /Admissions/);
+    let chatOpened = false;
+    w.addEventListener("sbh:open-chat", () => { chatOpened = true; }, { once: true });
+    await click(one("button", contactBar));
+    assert(chatOpened);
+    assert.match(one(".footer-origin p").textContent, data.locale === "es"
+      ? /con licencia del DCF de Florida/
+      : /Florida DCF-licensed substance use treatment provider/);
+    assert.equal(one('.footer-paths a[href^="/licensing"]').pathname, "/licensing");
     assert.equal(one(".home-page > section:first-child").getAttribute("aria-labelledby"), "hero-heading");
     assert.deepEqual(all(".home-page > section").map(section => section.id || section.className), [
       "opening", "highlights", "programs", "approach", "settings", "clinical-team", "admissions",

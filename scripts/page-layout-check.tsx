@@ -9,6 +9,7 @@ import { HomeExperience } from "../app/components/home-experience";
 import { ContractPage } from "../app/components/contract-page";
 import { photos } from "../app/data/facility-photos";
 import { pageSeeds } from "../app/data/content-seeds";
+import { navigationPanels } from "../app/data/navigation";
 import {
   designedPageIds,
   validatePageStructure,
@@ -123,8 +124,25 @@ function checkPhotoPlacements() {
   }
 }
 
+function checkCareNavigation() {
+  const categories = navigationPanels.care.groups.flatMap(group => group.links.map(link => link.to));
+  const pages = pageSeeds.filter(doc => doc.path.startsWith("/what-we-treat/"));
+  const reachable = new Set(categories);
+  for (const path of categories) {
+    const category = pages.find(doc => doc.path === path);
+    assert(category, `Missing What We Treat category: ${path}`);
+    for (const [, href] of render(category).matchAll(/href="(\/what-we-treat\/[^"?#]+)/g)) {
+      reachable.add(href);
+    }
+  }
+  for (const page of pages) {
+    assert(reachable.has(page.path), `No link from What We Treat or its categories to ${page.path}`);
+  }
+}
+
 export function checkPageLayouts() {
   checkPhotoPlacements();
+  checkCareNavigation();
   const missing: string[] = [];
   for (const seed of pageSeeds.filter((doc) => designedPageIds.has(doc.id))) {
     const baseline = render(seed);

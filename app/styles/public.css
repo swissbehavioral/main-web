@@ -2130,11 +2130,6 @@ p + .read-note,
     min-height: 42px;
     padding-inline: var(--edge);
   }
-  .public-body .site-notice p {
-    min-width: 0;
-    text-align: left;
-    line-height: 1.3;
-  }
   .notice-chat,
   .menu-chat {
     display: inline-flex;

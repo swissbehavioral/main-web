@@ -1,6 +1,5 @@
 /** Public service scope. Admission, provider availability and licensing are separate decisions. */
 export const careStatus = {
-  notice: "Florida DCF license",
   availability: "Our Oldsmar clinical center is licensed by Florida DCF for substance use treatment.",
   psychiatry: "Florida’s DCF directory does not list psychiatric services at our Oldsmar facility. Please ask Admissions about coordinating care with your own provider if you need psychiatric assessment or medication management.",
   levels: "These programs are for adults seeking substance use treatment. Admissions can help you compare the levels of care.",

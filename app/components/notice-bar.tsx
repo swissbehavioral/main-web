@@ -1,8 +1,7 @@
-import { ChatsCircleIcon } from "@phosphor-icons/react/ssr";
-import { dcfLicense } from "../data/licensing";
-import { notice, site } from "../data/site";
+import { ChatsCircleIcon, PhoneCallIcon } from "@phosphor-icons/react/ssr";
+import { site } from "../data/site";
 import { openLiveChat } from "./live-chat";
-import { T, LocaleLink as Link, useTranslate } from "./locale";
+import { T, useTranslate } from "./locale";
 import { Container } from "./ui/container";
 
 export function NoticeBar() {
@@ -10,17 +9,10 @@ export function NoticeBar() {
   return (
     <div className="site-notice">
       <Container>
-        <p>
-          <Link to="/licensing" className="notice-status-link">
-            <span className="notice-status-full">
-              <T>{notice.text}</T> · {dcfLicense}
-            </span>
-            <span className="notice-status-short">
-              <T>DCF license</T>
-            </span>
-          </Link>
-          <a href={site.phone.href}>{site.phone.display}</a>
-        </p>
+        <a className="notice-phone" href={site.phone.href}>
+          <PhoneCallIcon size={17} aria-hidden />
+          <T>Admissions</T> <strong>{site.phone.display}</strong>
+        </a>
         <button
           className="notice-chat"
           type="button"

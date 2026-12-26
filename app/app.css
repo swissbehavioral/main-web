@@ -1876,7 +1876,6 @@ a[data-button-variant="primary"]:hover,a[data-button-variant="accent"]:hover,.pu
 /* Language stays with the primary navigation on every screen size. */
 .floating-nav-actions,html[lang="es"] .floating-nav-actions {gap:16px;}
 .nav-language-mobile {display:none;}
-.site-notice>.mx-auto {min-height:40px;}
 @media(max-width:1099px) {
  .floating-navbar {grid-template-columns:minmax(0,1fr) max-content 40px;gap:10px;}
  .floating-navbar .floating-brand {grid-column:1;justify-self:start;min-width:0;}
@@ -1884,11 +1883,6 @@ a[data-button-variant="primary"]:hover,a[data-button-variant="accent"]:hover,.pu
  .nav-language-mobile {display:block;grid-column:2;grid-row:1;}
  .floating-navbar .nav-mobile-phone {display:none;}
  .floating-navbar .nav-mobile-toggle {grid-column:3;}
-}
-@media(max-width:700px) {
- .site-notice>.mx-auto {padding-top:0;padding-bottom:0;gap:8px;}
- .site-notice p {font-size:14px;line-height:20px;letter-spacing:0;}
-
 }
 
 /* One asymmetric editorial panel rather than four interchangeable cards. */
@@ -2052,7 +2046,7 @@ a[data-button-variant="primary"]:hover,a[data-button-variant="accent"]:hover,.pu
  .public-body .about-design-title {max-width:9ch;margin-top:0;}
  .public-body .about-client-quote {font-size:clamp(23px,.8vw,31px);max-width:44ch;}
 }
-@media(min-width:1800px) {html {font-size:18px;}.public-body .site-notice p,.public-body .brand-eyebrow {font-size:clamp(16px,.55vw,21px);}.public-body .care-signature-eyebrow {font-size:clamp(16px,.6vw,23px);}}
+@media(min-width:1800px) {html {font-size:18px;}.public-body .brand-eyebrow {font-size:clamp(16px,.55vw,21px);}.public-body .care-signature-eyebrow {font-size:clamp(16px,.6vw,23px);}}
 @media(min-width:2500px) {html {font-size:20px;}}
 @media(min-width:3200px) {html {font-size:22px;}}
 @media(min-width:1800px) {
@@ -2957,8 +2951,6 @@ a[data-button-variant="primary"]:hover,a[data-button-variant="accent"]:hover,.pu
 .care-entry-links nav a{font-weight:600;text-decoration:underline;text-underline-offset:5px}
 .care-entry-links>p:last-child{font-size:15px;max-width:100ch}
 .care-coverage-scope{font-size:15px;line-height:1.8;color:#082e6b;margin:20px 0;max-width:90ch}
-.notice-status-short{display:none}
-@media(max-width:700px){.notice-status-full{display:none}.notice-status-short{display:inline}}
 
 /* Support beyond treatment */
 .support-page {

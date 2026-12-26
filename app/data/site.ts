@@ -1,4 +1,4 @@
-import { careStatus, detox } from "./care";
+import { detox } from "./care";
 import { navigationPanels, type NavigationPanelId } from "./navigation";
 import { galleries } from "./utility-pages";
 /**
@@ -35,11 +35,6 @@ export const site = {
   hours: "A team member responds during business hours; you can call or message anytime.",
   emergencyNote:
     "For emergencies, use emergency services rather than this website.",
-} as const;
-
-export const notice = {
-  label: "Notice",
-  text: careStatus.notice,
 } as const;
 
 export interface NavChild {
@@ -291,6 +286,7 @@ export const contact = {
 } as const;
 
 export const footer = {
+  licensing: "Florida DCF-licensed substance use treatment provider",
   headline: "A more personal path forward starts with a conversation.",
   body: "Speak confidentially with our admissions team about treatment, supportive lodging, insurance, and the next appropriate step.",
   primaryCta: { label: "Call Admissions", href: "tel:+16562323504" },
