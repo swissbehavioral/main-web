@@ -112,6 +112,8 @@ export const experienceRevisions: Record<string, ScopeRevision> = {
   },
   "page-gallery-lodging": {
     length: 6,
+    // Preserve the admissions link and five captions when adding the park text.
+    sources: [0, 1, 2, 3, 4, 5, null, null],
     fields: {
       summary:
         "Supportive lodging is separately located in Safety Harbor, a short drive from the Oldsmar clinical office.",

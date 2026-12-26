@@ -170,6 +170,15 @@ try {
     await key(one(".navigation-dropdown"), "Escape");
     assert.equal(document.activeElement, first);
     assert.equal(first.getAttribute("aria-expanded"), "false");
+    await click("#nav-trigger-about");
+    for (const nav of [one("#navigation-panel-about"), menu]) {
+      const links = all('a[href^="/gallery/"]', nav);
+      assert.deepEqual(links.map(a => a.pathname), ["/gallery/office", "/gallery/lodging"]);
+      assert.deepEqual(links.map(a => a.textContent.trim()), lang === "es"
+        ? ["Centro de Oldsmar", "Alojamiento en Safety Harbor"]
+        : ["Oldsmar Facility", "Safety Harbor Lodging"]);
+      if (lang === "es") assert(links.every(a => new URL(a.href).searchParams.get("lang") === "es"));
+    }
     await act(async () => root.unmount());
     root = null;
   }

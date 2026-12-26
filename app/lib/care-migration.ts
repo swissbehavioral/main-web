@@ -29,13 +29,13 @@ export function migrateCareContent(doc: ContentDocument, seed?: ContentDocument)
   if (doc.id === "page-gallery-office") {
     doc = {
       ...doc,
-      title: doc.title === "Office photographs" ? seed.title : doc.title,
+      title: ["Office photographs", "Facility gallery"].includes(doc.title) ? seed.title : doc.title,
       summary: doc.summary === "Main office · Oldsmar" ? seed.summary : doc.summary,
       metaDescription:
         doc.metaDescription === "Main office · Oldsmar" ? seed.metaDescription : doc.metaDescription,
     };
   }
-  if (doc.id === "page-gallery-lodging" && doc.title === "Lodging photographs") {
+  if (doc.id === "page-gallery-lodging" && ["Lodging photographs", "Supportive lodging gallery"].includes(doc.title)) {
     doc = { ...doc, title: seed.title };
   }
   if (doc.kind === "post") {

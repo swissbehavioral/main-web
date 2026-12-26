@@ -71,6 +71,7 @@ export function pageEditorSections(id: string): EditorSection[] {
   } else if (id.startsWith("page-gallery-")) {
     section(0, "Admissions link");
     section(1, "Photo descriptions");
+    if (id === "page-gallery-lodging") named("Nearby park", galleries.lodging.park.title, "park");
   } else if (id === "page-speak-with-admissions") {
     section(0, "Contact options");
     section(7, "Helpful information");
@@ -128,12 +129,16 @@ export function pageFieldLabel(id: string, block: ContentBlock, index: number): 
   }
   if (["page-php", "page-iop", "page-op"].includes(id) && index >= 2 && index <= 4)
     return `${block.text.split(": ")[0]} · Label: Details`;
+  if (id === "page-gallery-lodging") {
+    if (block.text === galleries.lodging.park.title) return "Park name";
+    if (block.text === galleries.lodging.park.description) return "Park description";
+  }
   if (id.startsWith("page-gallery-")) return index === 0 ? "Admissions link label" : `Photo ${index} · Alternative text`;
   if (id === "page-verify-insurance") return index === 0 ? "Insurance page link label" : "Form accessibility label";
   return block.type === "heading" ? "Heading" : block.type === "list" ? "List items" : block.type === "quote" ? "Quotation" : block.type === "callout" ? "Notice" : "Copy";
 }
 
-/** The first block is the admissions link. Subsequent slots follow the public gallery order. */
+/** Photo slots follow the admissions link. Later text blocks have no thumbnail. */
 export function galleryFieldPhoto(id: string, index: number) {
   const gallery = id === "page-gallery-office" ? galleries.office
     : id === "page-gallery-lodging" ? galleries.lodging : undefined;

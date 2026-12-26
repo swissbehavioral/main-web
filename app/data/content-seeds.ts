@@ -316,7 +316,11 @@ export const pageSeeds: ContentDocument[] = [
   ),
   ...Object.entries(galleries).map(([location, gallery]) => page(
     `gallery-${location}`, `/gallery/${location}`, gallery.title, gallery.eyebrow, gallery.summary,
-    [p("Speak with admissions"), ...gallery.photos.map(photo => p(photo.caption))],
+    [
+      p("Speak with admissions"),
+      ...gallery.photos.map(photo => p(photo.caption)),
+      ...("park" in gallery ? [h(gallery.park.title), p(gallery.park.description)] : []),
+    ],
   )),
   page(
     "privacy",

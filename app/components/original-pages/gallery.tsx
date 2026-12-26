@@ -1,6 +1,5 @@
 import { galleries } from "../../data/utility-pages";
 import { FacilityGallery } from "../facility-gallery";
-import { LodgingVideo } from "../lodging-video";
 import { T } from "../locale";
 import { PageHero } from "../page-hero";
 import { usePageData, usePageDocument, usePageText } from "../page-copy";
@@ -24,13 +23,18 @@ export function Gallery({ location }: { location: keyof typeof galleries }) {
         />
         <div className="place-links">
           <TextLink to={lodging ? "/gallery/office" : "/gallery/lodging"}>
-            <T>{lodging ? "View facility gallery" : "View lodging gallery"}</T>
+            <T>{lodging ? "Explore the Oldsmar facility" : "Explore Safety Harbor lodging"}</T>
           </TextLink>
           <TextLink to="/speak-with-admissions">
             <T>{copy("Speak with admissions")}</T>
           </TextLink>
         </div>
-        {lodging && <LodgingVideo />}
+        {lodging && (
+          <section id="park" className="nearby-park" aria-labelledby="park-heading">
+            <h2 id="park-heading"><T>{copy(galleries.lodging.park.title)}</T></h2>
+            <p><T>{copy(galleries.lodging.park.description)}</T></p>
+          </section>
+        )}
       </Container>
     </main>
   );

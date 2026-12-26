@@ -129,6 +129,9 @@ function checkPhotoPlacements() {
     const html = page("gallery-" + location);
     assert.equal(html.match(/<img /g)?.length, 5, "Only gallery thumbnails should render until opened");
     assert(!html.match(/<dialog[^>]*>[\s\S]*?<img [\s\S]*?<\/dialog>/));
+    assert.doesNotMatch(html, /<video\b|philippe-park\.(?:mp4|webp)/);
+    assert.equal(html.includes('id="park-heading"'), location === "lodging");
+    if (location === "lodging") assert.match(html, /Philippe Park[\s\S]+six picnic shelters/);
   }
 }
 

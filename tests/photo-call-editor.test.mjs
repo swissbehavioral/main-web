@@ -60,6 +60,11 @@ test("the call guide and photo editors identify the same steps and images as the
         assert(html.includes(photo.srcSet));
       });
     }
+    const park = render("page-gallery-lodging", "Nearby park");
+    assert.match(park, /Park name<\/label>/);
+    assert.match(park, /Park description<\/label>/);
+    assert.doesNotMatch(park, /Photo 6 · Alternative text/);
+    assert(!pageEditorSections("page-gallery-office").some(s => s.id === "park"));
   } finally {
     await vite.close();
   }

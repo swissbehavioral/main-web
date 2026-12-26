@@ -41,7 +41,8 @@ The three sheets in `SBH_Photo_Guide.pdf` determine the sequence below. The 15 o
 - The office and lodging sets have eight widths each, from 240 to 1,920 pixels. Photos 11–13 range from 400 to 1,600 pixels. Portraits 14 and 15 range from 160 to 768 pixels wide, up to 1,368 pixels tall.
 - The source set totals 96,354,074 bytes. All 110 encoded files together total 7,773,268 bytes. Each browser chooses from the size options for a given slot. These totals describe the collection on disk.
 - The full tours preserve the source aspect ratios. Compact thumbnails use a cropped preview. Orientation is applied before resizing and source metadata is stripped. The poster gets high fetch priority on the homepage. Opening a gallery viewer requests the selected view only.
-- The existing Philippe Park video remains on the lodging page with a poster and no video preload. Staff portraits are separate. Kelly Caleb’s uniform and background were digitally edited from her supplied headshot. Confirm the portrait before public release.
+- The Oldsmar Facility and Safety Harbor Lodging galleries each contain five photos. The lodging page includes an editable note on [Philippe Park](https://pinellas.gov/parks/philippe-park/). The park video and poster have been removed.
+- Staff portraits are separate. Kelly Caleb’s uniform and background were digitally edited from her supplied headshot. Confirm the portrait before public release.
 
 ## Maintenance
 

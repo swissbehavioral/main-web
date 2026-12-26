@@ -103,6 +103,7 @@ function checkRevisions() {
       for (const [target, index] of sources.entries()) {
         if (index == null) continue;
         const changed = structuredClone(previous);
+        assert(changed.body[index], `${id}: revision ${older} maps field ${target} to missing previous field ${index}`);
         changed.body[index].text = "Client change";
         assert.equal(migrateCareContent(changed, seed).body[target].text, "Client change", id + ": preserve " + index);
       }
@@ -196,6 +197,17 @@ export function checkCareContent() {
     assert.equal(migrated.summary, gallery.summary);
     const custom = { ...prior, title: "Client heading", summary: "Client summary", metaDescription: "Client meta" };
     assert.deepEqual(migrateCareContent(custom, seed), custom);
+    // Stored gallery records predate the location labels and the park text.
+    const saved = structuredClone(seed);
+    saved.title = place === "office" ? "Facility gallery" : "Supportive lodging gallery";
+    saved.body = saved.body.slice(0, 1 + gallery.photos.length);
+    saved.body[1].text = "An edited photo description";
+    const updated = migrateCareContent(saved, seed);
+    assert.equal(updated.title, gallery.title);
+    assert.deepEqual(updated.body.slice(0, saved.body.length), saved.body);
+    assert.deepEqual(updated.body.slice(saved.body.length), seed.body.slice(saved.body.length));
+    assert.deepEqual(migrateCareContent(updated, seed), updated);
+    assert.deepEqual(validatePageStructure(seed, updated), []);
   }
   assert(footerNav.some(group => group.links.some(link => link.to === detox.path)));
   assert.doesNotMatch(JSON.stringify({ contentSeeds, navItems, footerNav, es }), retired);
