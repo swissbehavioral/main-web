@@ -123,10 +123,35 @@ try {
       });
     });
     assert(menu.open, "An early tap should survive hydration");
+    const drawer = one("dialog.mobile-drawer", menu);
+    assert(drawer.open);
+    assert.equal(drawer.getAttribute("aria-label"), lang === "es" ? "Menú" : "Menu");
     verify("#licensing-status");
     await key(trigger, "Escape");
     assert(!menu.open);
     assert.equal(document.activeElement, trigger);
+    assert(!drawer.open);
+    const openMenu = async () => {
+      await click(trigger);
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 15)); });
+      assert(menu.open && drawer.open);
+    };
+    await openMenu();
+    const about = one('details[data-panel="about"]', drawer);
+    await click(one("summary", about));
+    assert(about.open);
+    await click(one(".drawer-back", about));
+    assert(!about.open && drawer.open);
+    assert.equal(document.activeElement, one("summary", about));
+    await click(one("summary", about));
+    await click(one(".drawer-close", drawer));
+    assert(!menu.open && !drawer.open);
+    await openMenu();
+    assert(!one(".mobile-nav-list", drawer).querySelector("details[open]"));
+    let chatOpened = false;
+    w.addEventListener("sbh:open-chat", () => { chatOpened = true; }, { once: true });
+    await click(one(".menu-chat", drawer));
+    assert(chatOpened && !menu.open && !drawer.open);
     await act(async () => {
       history.replaceState(null, "", entry + "#location-heading");
       w.dispatchEvent(new w.HashChangeEvent("hashchange"));
@@ -179,6 +204,13 @@ try {
         : ["Oldsmar Facility", "Safety Harbor Lodging"]);
       if (lang === "es") assert(links.every(a => new URL(a.href).searchParams.get("lang") === "es"));
     }
+    await openMenu();
+    await click(one("summary", about));
+    await click(one('a[href^="/licensing"]', about));
+    assert(!menu.open && !drawer.open, "A link to the current page still closes the drawer");
+    await openMenu();
+    await click(one('a[href^="/resources"]', drawer));
+    assert(!menu.open && !drawer.open, "Direct links close the drawer");
     await act(async () => root.unmount());
     root = null;
   }
@@ -273,18 +305,11 @@ try {
   // The document test environment has no media service to stop on unmount.
   media.pause = () => {};
   const { default: Home } = await component("original-pages/home");
-  const { NoticeBar } = await component("notice-bar");
   const { SiteFooter } = await component("site-footer");
   for (const [entry, data] of [["/", en], ["/?lang=es", es]]) {
-    await render(entry, data, h("div", { key: entry }, h(NoticeBar), h(Home), h(SiteFooter)));
-    const contactBar = one(".site-notice");
-    assert.doesNotMatch(contactBar.textContent, /DCF|LIC-\d|licen[sc]/i);
-    assert.equal(one("a", contactBar).getAttribute("href"), "tel:+16562323504");
-    assert.match(contactBar.textContent, data.locale === "es" ? /Admisiones/ : /Admissions/);
-    let chatOpened = false;
-    w.addEventListener("sbh:open-chat", () => { chatOpened = true; }, { once: true });
-    await click(one("button", contactBar));
-    assert(chatOpened);
+    await render(entry, data, h("div", { key: entry }, h(SiteHeader), h(Home), h(SiteFooter)));
+    assert(!el.querySelector(".site-notice"));
+    assert.equal(one(".mobile-menu-actions a[href^='tel:']").getAttribute("href"), "tel:+16562323504");
     assert.match(one(".footer-origin p").textContent, data.locale === "es"
       ? /con licencia del DCF de Florida/
       : /Florida DCF-licensed substance use treatment provider/);
@@ -522,8 +547,22 @@ try {
 
   const { LiveChat } = await component("live-chat");
   const network = globalThis.fetch;
+  const originalTimer = w.setTimeout;
+  const originalClearTimer = w.clearTimeout;
+  const delays = new Map();
+  let chatRequests = 0;
   try {
+    w.setTimeout = (fn, delay, ...args) => {
+      if (delay < 5000) return originalTimer.call(w, fn, delay, ...args);
+      delays.set(delay, fn);
+      return -delay;
+    };
+    w.clearTimeout = id => {
+      if (id < 0) delays.delete(-id);
+      else originalClearTimer.call(w, id);
+    };
     globalThis.fetch = async (url, opts) => {
+      chatRequests++;
       assert.equal(url, "/api/chat");
       return Response.json(
         opts?.method === "POST" ? { ok: true } : { initialized: false, messages: [], conversation: null },
@@ -532,15 +571,31 @@ try {
     await render("/", en, h(LiveChat));
     const launch = one(".support-launcher");
     assert(!launch.hasAttribute("aria-controls"));
-    await click(launch);
+    assert(!launch.hasAttribute("data-invite"));
+    const timers = Array.from(delays.values());
+    assert.equal(timers.length, 4);
+    await act(async () => timers[0]());
+    assert(launch.hasAttribute("data-invite"));
+    assert.equal(one("span", launch).textContent, "Start a conversation");
+    await act(async () => timers[1]());
+    assert(!launch.hasAttribute("data-invite"));
+    await act(async () => timers[2]());
+    assert(launch.hasAttribute("data-invite"));
+    assert.equal(chatRequests, 0, "An invitation must never initialize chat");
+    await click(one("span", launch));
+    assert(!launch.hasAttribute("data-invite"));
+    assert(chatRequests > 0);
     assert.equal(launch.getAttribute("aria-controls"), one(".support-widget").id);
     await key(one(".support-widget"), "Escape");
     assert(!launch.hasAttribute("aria-controls"));
+    assert.equal(delays.size, 0, "No reminders after a visitor has used chat");
   } finally {
+    w.setTimeout = originalTimer;
+    w.clearTimeout = originalClearTimer;
     globalThis.fetch = network;
   }
   console.log(
-    "PASS: Spanish calendar, keyboard opening, selected date, and conditional chat and calendar links.",
+    "PASS: Spanish calendar, keyboard opening, selected date, chat invitation timing, and user-initiated chat.",
   );
 
   // Simulate Appwrite's origin policy at the transport layer. The installed

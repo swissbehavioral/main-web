@@ -1645,61 +1645,87 @@ p + .read-note,
     border-inline-start:1px solid var(--divider);
   }
 }
-.public-body button.support-launcher {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  min-width: 0;
+
+/* The invitation expands beside the fixed button without moving the page. */
+.support-launcher {
+  position: fixed;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  right: max(env(safe-area-inset-right), clamp(12px, 1.5vw, 28px));
+  bottom: max(env(safe-area-inset-bottom), clamp(14px, 1.6vw, 30px));
   width: 56px;
   height: 56px;
   padding: 0;
   border: 2px solid white;
   border-radius: 50%;
-  background: var(--ink);
+  background: linear-gradient(145deg, var(--accent), var(--navy) 80%);
   color: white;
-  box-shadow: 0 5px 20px #082e6b26;
-  right: clamp(10px, 1.35vw, 26px);
-  bottom: clamp(14px, 1.6vw, 30px);
+  box-shadow: 0 4px 16px #082e6b38;
+  cursor: pointer;
+  touch-action: manipulation;
 }
-.public-body button.support-launcher > svg {
-  padding: 0;
-  border: none;
-  background: none;
-  width: 25px;
-  height: 25px;
-  box-shadow: none;
+.support-launcher > svg {
+  width: 58%;
+  height: 58%;
 }
-.public-body button.support-launcher > span {
-  display: block;
+.support-launcher > span {
   position: absolute;
+  right: calc(100% + 7px);
   width: max-content;
-  max-width: min(230px, 60vw);
-  right: calc(100% + 8px);
-  padding: 10px 15px;
-  color: white;
-  background: var(--ink);
-  font-size: 15px;
-  border-radius: 8px;
+  max-width: calc(100vw - 6.5rem);
+  padding: .78rem 1rem;
+  font: 550 .96rem/1.35 var(--copy);
+  border: 1px solid var(--divider);
+  border-radius: .85rem .85rem .2rem .85rem;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 4px 16px #0c305e1a;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.18s;
-  white-space: normal;
 }
-@media (hover: hover) {
-  .public-body button.support-launcher[aria-expanded="false"]:hover > span {
-    opacity: 1;
-    visibility: visible;
-  }
-}
-.public-body button.support-launcher[aria-expanded="false"]:focus-visible > span {
+.support-launcher[aria-expanded="false"]:is([data-invite], :focus-visible) > span {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
-.public-body button.support-launcher:is(:hover, :focus-visible) {
-  background: var(--inverse);
-  box-shadow: inset 0 -3px var(--accent);
+@media (hover: hover) {
+  .support-launcher[aria-expanded="false"]:hover > span {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+.support-launcher:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .support-launcher > span {
+    transform: translateX(.6rem);
+    transition: opacity .23s, transform .26s var(--fast), visibility .23s;
+  }
+  .support-launcher:is([data-invite], :hover, :focus-visible) > span { transform: none; }
+  .support-launcher[data-invite] > svg { animation: chat-hello .65s ease-out; }
+  @keyframes chat-hello {
+    30% { transform: translateY(-3px) rotate(-7deg); }
+    65% { transform: rotate(4deg); }
+  }
+}
+.public-body:has(.phone-menu[open], form:focus-within, dialog[open]) .support-launcher > span {
+  display: none;
+}
+@media (max-width: 1150px) {
+  .public-body:has(.lead-form-fields :focus) .support-launcher:not(:focus-visible) {
+    visibility: hidden;
+  }
+}
+@media (max-width: 880px) {
+  .public-body:has(> .cookie-notice) .support-launcher,
+  .public-body:has(.support-widget) > .cookie-notice {
+    visibility: hidden;
+  }
 }
 @media (max-width: 940px) {
   .page-opening .site-container > div {
@@ -1720,15 +1746,9 @@ p + .read-note,
   .public-body #main-content .page-opening h1 {
     font-size: clamp(2.12rem, 7.65vw, 3.35rem);
   }
-  .public-body button.support-launcher {
-    width: 48px;
-    height: 48px;
-    right: 10px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-  }
-  .public-body button.support-launcher > svg {
-    width: 22px;
-    height: 22px;
+  .support-launcher {
+    width: 50px;
+    height: 50px;
   }
 }
 
@@ -2379,57 +2399,6 @@ p + .read-note,
   }
 }
 
-/* A reachable phone entry point that never floats on top of a question or field. */
-.notice-chat,
-.menu-chat {
-  display: none;
-}
-@media (max-width: 700px) {
-  .public-body button.support-launcher {
-    display: none;
-  }
-  .public-body .site-notice .site-container {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.48rem;
-    min-height: 42px;
-    padding-inline: var(--edge);
-  }
-  .notice-chat,
-  .menu-chat {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    font-size: 0.94rem;
-    line-height: 1.25;
-    min-height: 42px;
-    font-weight: 560;
-    color: white;
-  }
-  .notice-chat svg {
-    color: var(--light);
-  }
-  .menu-chat {
-    color: var(--ink);
-    padding-inline: 0.5em;
-  }
-  .public-body .mobile-menu-language {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-  }
-  .public-body .support-widget {
-    bottom: max(0.7rem, env(safe-area-inset-bottom));
-    max-height: calc(100dvh - 1.5rem);
-  }
-}
-@media (min-width: 701px) and (max-width: 1150px) {
-  .public-body:has(.lead-form-fields :focus) .support-launcher:not(:focus-visible) {
-    visibility: hidden;
-  }
-}
-
 /* Always show the other language. One ordinary link covers touch, keyboard and mouse. */
 .public-body .floating-header .switch-language {
   display: inline-flex;
@@ -2457,18 +2426,6 @@ p + .read-note,
 .public-body .switch-language:is(:hover, :focus-visible) span {
   color: var(--ink);
   text-decoration-color: currentColor;
-}
-.public-body .floating-header .mobile-menu-language {
-  display: flex;
-  align-items: center;
-  gap: 0.78rem;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  padding: 0 0 0.7rem;
-  margin-bottom: 0.91rem;
-}
-.public-body .floating-header .mobile-menu-language .switch-language {
-  padding-left: 0;
 }
 .public-body .floating-header .switch-language:focus-visible {
   outline: 2px solid var(--accent);
@@ -2540,38 +2497,6 @@ p + .read-note,
   }
   .license-status {
     margin-top: 0.56em;
-  }
-}
-
-/* Native disclosure works on the first tap, including before hydration. */
-.phone-menu {
-  display: none;
-}
-@media (max-width: 1099px) {
-  .phone-menu {
-    display: block;
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .phone-menu > summary {
-    cursor: pointer;
-    list-style: none;
-  }
-  .phone-menu > summary::-webkit-details-marker {
-    display: none;
-  }
-  .phone-menu[open] .menu-show,
-  .phone-menu:not([open]) .menu-hide {
-    display: none;
-  }
-  .phone-menu .mobile-mega-panel {
-    z-index: 2;
-    left: 0;
-  }
-  .phone-menu .nav-mobile-toggle:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
   }
 }
 
@@ -2964,6 +2889,7 @@ p + .read-note,
 }
 @media (max-width: 700px) {
   .public-body .support-widget {
+    bottom: max(0.7rem, env(safe-area-inset-bottom));
     max-height: calc(100dvh - 1.5rem);
     right: 0.75rem;
     width: calc(100vw - 1.5rem);

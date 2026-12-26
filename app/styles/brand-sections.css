@@ -20,40 +20,6 @@
   background: #fff;
 }
 
-/* Keep admissions contact options above the navigation. */
-.public-body .site-notice {
-  background: var(--inverse);
-  color: white;
-}
-.public-body .site-notice .site-container {
-  width: 100%;
-  max-width: calc(var(--measure) + 2 * var(--edge));
-  padding-inline: var(--edge);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 36px;
-}
-.site-notice .notice-phone {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 0.45rem;
-  font: 400 0.875rem/1.3 var(--copy);
-  letter-spacing: 0.012em;
-}
-.notice-phone strong {
-  font-weight: 600;
-  white-space: nowrap;
-}
-.site-notice a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.site-notice :is(a, button):focus-visible {
-  outline: 2px solid white;
-  outline-offset: -2px;
-}
 .public-body .floating-header {
   top: 0;
   width: 100%;
@@ -137,14 +103,6 @@
   }
 }
 @media (max-width: 700px) {
-  .public-body .site-notice .site-container {
-    min-height: 40px;
-    padding-inline: 4vw;
-    justify-content: space-between;
-  }
-  .site-notice .notice-phone {
-    min-height: 42px;
-  }
   .public-body .floating-header .floating-navbar {
     width: 93%;
     min-height: 68px;
@@ -273,15 +231,6 @@
   }
   .floating-header .mobile-verify-short {
     display: inline;
-  }
-}
-@media (max-width: 359px) {
-  .public-body .site-notice .site-container {
-    padding-inline: 0.6rem;
-  }
-  .site-notice .notice-phone {
-    font-size: 0.8125rem;
-    gap: 0.32rem;
   }
 }
 .site-footer .footer-paths h3 button {

@@ -16,7 +16,6 @@ import {
   ScrollRestoration,
 } from "react-router";
 import { CookieConsentProvider } from "./components/cookie-consent";
-import { NoticeBar } from "./components/notice-bar";
 import { LiveChat } from "./components/live-chat";
 import { SiteFooter } from "./components/site-footer";
 import { SiteHeader } from "./components/site-header";
@@ -26,6 +25,7 @@ import "./app.css";
 import "./styles/public.css";
 import "./styles/edition.css";
 import "./styles/brand-sections.css";
+import "./styles/mobile-navigation.css";
 import "./styles/home.css";
 import "./styles/treatment-experience.css";
 export async function loader({ request }: Route.LoaderArgs) {
@@ -83,14 +83,7 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               <T>{"Skip to content"}</T>
             </a>
-            <T>
-              {!isAdmin && (
-                <>
-                  <NoticeBar />
-                  <SiteHeader />
-                </>
-              )}
-            </T>
+            <T>{!isAdmin && <SiteHeader />}</T>
             <T>{children}</T>
             <T>
               {!isAdmin && (
