@@ -23,6 +23,8 @@ export const galleries = {
     park: {
       title: "Philippe Park",
       description: "Near our Safety Harbor lodging, this 92-acre park has six picnic shelters and plenty of shade. Visitors can share a meal under the trees, watch for wildlife or go fishing.",
+      waterfront: "The trees along the shore frame views of Old Tampa Bay. Families will find playgrounds and restrooms, and a public boat ramp provides access to the bay.",
+      history: "Philippe Park is the oldest park in Pinellas County. The Tocobaga built the temple mound overlooking the bay, now listed on the National Register of Historic Places.",
     },
   },
 } as const;

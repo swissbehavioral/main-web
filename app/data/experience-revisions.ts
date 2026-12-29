@@ -134,14 +134,14 @@ export const experienceRevisions: Record<string, ScopeRevision> = {
     },
   },
   // Each gallery follows the new tile order. Match the five original captions
-  // to their photographs and leave the two Philippe Park fields at the end.
+  // to their photographs and keep any edits to the original park fields.
   "page-gallery-office": {
     length: 6,
     sources: [0, 3, 2, 4, null, 1, null, null, 5, null],
   },
   "page-gallery-lodging": {
     length: 8,
-    sources: [0, 3, 2, 4, null, 1, null, null, 5, null, 6, 7],
+    sources: [0, 3, 2, 4, null, 1, null, null, 5, null, 6, 7, null, null],
     fields: {
       summary:
         "Supportive lodging is separately located in Safety Harbor, a short drive from the Oldsmar clinical office.",

@@ -74,7 +74,9 @@ Photos 16–18 come from the earlier SBH collection. They supplement the 15 phot
 - Photos 01–10 have eight widths each, from 240 to 1,920 pixels. Photos 11–13 range from 400 to 1,600 pixels. Portraits 14 and 15 range from 160 to 768 pixels wide, up to 1,368 pixels tall.
 - The 15 original files total 96,354,074 bytes. Their 110 WebP variants total 7,773,268 bytes. Each of the three earlier photos has five widths from 240 to 1,000 pixels, adding 649,020 bytes on disk. The browser chooses the appropriate size for each image.
 - The full tours preserve the source aspect ratios. Compact thumbnails use a cropped preview. Orientation is applied before resizing and source metadata is stripped. The poster gets high fetch priority on the homepage. Opening a gallery viewer requests the selected view only.
-- The lodging page includes an editable note on [Philippe Park](https://pinellas.gov/parks/philippe-park/). The park video and poster have been removed.
+- The lodging page keeps the [Philippe Park](https://pinellas.gov/parks/philippe-park/) visitor information and historic views separate from the residence photographs. The two images in `public/images/philippe-park/` were resized and converted to WebP. Each retains the license linked below and its visible attribution in the park section.
+  - [Old tampa bay 01.jpg](https://commons.wikimedia.org/wiki/File:Old_tampa_bay_01.jpg), Philipp Michel Reichold (Mikereichold), 2005, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). Widths of 480, 800, 1200 and 1600 pixels.
+  - [Safety Harbor Site top-down 01.jpg](https://commons.wikimedia.org/wiki/File:Safety_Harbor_Site_top-down_01.jpg), Ebyabe, 2007, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Widths of 320, 480 and 800 pixels.
 - Keep the submitted staff clothing and backgrounds. See [staff portraits](#staff-portraits) for the current sources.
 
 ## Maintenance

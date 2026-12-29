@@ -329,7 +329,9 @@ export const pageSeeds: ContentDocument[] = [
     [
       p("Speak with admissions"),
       ...gallery.photos.map(photo => p(photo.caption)),
-      ...("park" in gallery ? [h(gallery.park.title), p(gallery.park.description)] : []),
+      ...("park" in gallery ? [
+        h(gallery.park.title), p(gallery.park.description), p(gallery.park.waterfront), p(gallery.park.history),
+      ] : []),
     ],
   )),
   page(

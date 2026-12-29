@@ -112,6 +112,9 @@ export function ProgramDetailPage({ program: baseProgram }: { program: ProgramDe
               <TextLink to="/gallery/lodging">
                 {label("Safety Harbor lodging", "Alojamiento en Safety Harbor")}
               </TextLink>
+              {program.code === "PHP" && (
+                <TextLink to="/gallery/lodging#park"><T>Explore nearby Philippe Park</T></TextLink>
+              )}
             </div>
           </div>
         </section>

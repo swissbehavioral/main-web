@@ -138,7 +138,7 @@ export function ContractPage({ doc, preview = false, }: {
         <Container>
           <span><T>{"SWISS BEHAVIORAL HEALTH"}</T></span>
           <p><T>{"Thoughtful questions."}</T><br />
-            <em><T>{"Personal answers."}</T></em>
+            <T>{"Personal answers."}</T>
           </p>
           <Link to="/contact"><T>{"Start a conversation "}</T><span><T>{"\u2197"}</T></span>
           </Link>

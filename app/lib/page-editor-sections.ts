@@ -14,6 +14,7 @@ export const callSectionLabel = "Admissions steps";
 
 /** A sign-in round trip keeps the section query but loses the URL fragment. */
 export function savedPreviewAnchor(id: string, sectionId: string | null | undefined) {
+  if (id === "page-gallery-lodging" && sectionId === "park") return sectionId;
   if (id === "page-licensing" && sectionId === "farr") return sectionId;
   if (id === "page-team" && sectionId === "team-organization") return sectionId;
   if (!sectionId || (id !== "page-home" && id !== "page-treatment-experience")) return;
@@ -142,6 +143,8 @@ export function pageFieldLabel(id: string, block: ContentBlock, index: number): 
   if (id === "page-gallery-lodging") {
     if (block.text === galleries.lodging.park.title) return "Park name";
     if (block.text === galleries.lodging.park.description) return "Park description";
+    if (block.text === galleries.lodging.park.waterfront) return "Waterfront and visitor amenities";
+    if (block.text === galleries.lodging.park.history) return "Tocobaga history";
   }
   if (id.startsWith("page-gallery-")) return index === 0 ? "Admissions link label" : `Photo ${index} · Alternative text`;
   if (id === "page-verify-insurance") return index === 0 ? "Insurance page link label" : "Form accessibility label";

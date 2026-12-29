@@ -3654,7 +3654,6 @@ a[data-button-variant="primary"]:hover,a[data-button-variant="accent"]:hover,.pu
   .public-body main .hero-copy h1 .hero-title-accent {
     margin-top: .11em;
     color: #315b89;
-    font-style: italic;
   }
   .hero-photo-triptych {
     grid-template-columns: minmax(0, 1fr);

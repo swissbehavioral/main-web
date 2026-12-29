@@ -83,7 +83,10 @@ export function FacilityExperience() {
           <LocationTour location="lodging" heading={facility.lodgingEyebrow}>
             <h4><T>{facility.lodgingTitle}</T></h4>
             <p><T>{facility.lodgingText}</T></p>
-            <TextLink to="/speak-with-admissions"><T>{facility.askLodging}</T></TextLink>
+            <div className="read-actions">
+              <TextLink to="/speak-with-admissions"><T>{facility.askLodging}</T></TextLink>
+              <TextLink to="/gallery/lodging#park"><T>Waterfront views and park amenities</T></TextLink>
+            </div>
           </LocationTour>
         </div>
         <ul className="tour-highlights" role="list">

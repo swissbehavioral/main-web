@@ -136,11 +136,24 @@ function checkPhotoPlacements() {
   assert.match(license, /href="https:\/\/farr-portal\.org\/certified-homes\?q=Swiss"/);
   for (const location of ["office", "lodging"]) {
     const html = page("gallery-" + location);
-    assert.equal(html.match(/<img /g)?.length, 9, "Only gallery thumbnails should render until opened");
+    const [gallery, park] = html.split('<section id="park"');
+    assert.equal(gallery.match(/<img /g)?.length, 9, "Only gallery thumbnails should render until opened");
     assert(!html.match(/<dialog[^>]*>[\s\S]*?<img [\s\S]*?<\/dialog>/));
     assert.doesNotMatch(html, /<video\b|philippe-park\.(?:mp4|webp)/);
     assert.equal(html.includes('id="park-heading"'), location === "lodging");
-    if (location === "lodging") assert.match(html, /Philippe Park[\s\S]+six picnic shelters/);
+    if (location === "lodging") {
+      assert.match(park, /Philippe Park[\s\S]+six picnic shelters[\s\S]+Tocobaga/);
+      assert.match(park, /href="https:\/\/pinellas.gov\/parks\/philippe-park\/"/);
+      assert.equal(park.match(/<img [^>]*loading="lazy"/g)?.length, 2);
+      for (const license of ["2.5", "3.0"]) {
+        assert(park.includes(`href="https://creativecommons.org/licenses/by-sa/${license}/"`));
+      }
+      for (const source of ["home", "about", "treatment", "php"]) {
+        assert(page(source).includes('href="/gallery/lodging#park"'), "Missing park link on " + source);
+      }
+    } else {
+      assert.equal(park, undefined);
+    }
   }
 }
 

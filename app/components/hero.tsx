@@ -45,7 +45,9 @@ export function Hero() {
           </p>
         </div>
         <AdmissionsActions />
-        <FounderFilm />
+        <div className="opening-media">
+          <FounderFilm />
+        </div>
       </Container>
     </section>
   );

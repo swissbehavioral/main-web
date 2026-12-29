@@ -2,6 +2,9 @@
    Rebind shared legacy utility tokens here so form portals, chat and focus states
    keep their blue controls on the public site's ivory and white backgrounds. */
 .public-body {
+  --nav-mark-height: clamp(60px, 3.8vw, 78px);
+  --nav-inset: 12px;
+  --nav-height: calc(var(--nav-mark-height) + 2 * var(--nav-inset) + 1px);
   --sbh-teal: #295989;
   --sbh-ring: #325f90;
   --sbh-mountain: #6d8caf;
@@ -32,8 +35,8 @@
   max-width: var(--measure);
   width: calc(100% - 2 * var(--edge));
   margin: 0 auto;
-  min-height: 84px;
-  padding: 12px 0;
+  min-height: calc(var(--nav-height) - 1px);
+  padding: var(--nav-inset) 0;
   border-radius: 0;
   border: none;
   box-shadow: none;
@@ -45,7 +48,7 @@
   padding: 0;
 }
 .public-body .floating-navbar .floating-brand img {
-  max-height: clamp(60px, 3.8vw, 78px);
+  max-height: var(--nav-mark-height);
   object-fit: contain;
   object-position: left center;
 }
@@ -103,10 +106,12 @@
   }
 }
 @media (max-width: 700px) {
+  .public-body {
+    --nav-mark-height: clamp(52px, 13vw, 60px);
+    --nav-inset: 8px;
+  }
   .public-body .floating-header .floating-navbar {
     width: 93%;
-    min-height: 68px;
-    padding-block: 8px;
   }
 }
 /* Two overlapping slopes echo the cuts of the SBH mark, leaving headings unobstructed. */

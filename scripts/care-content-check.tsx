@@ -235,7 +235,11 @@ export function checkCareContent() {
       }
       const revised = migrateCareContent(withPark, seed);
       assert.deepEqual(revised.body.slice(0, 10), updated.body.slice(0, 10));
-      assert.deepEqual(revised.body.slice(10).map(block => block.text), ["Custom park name", "Custom park description"]);
+      assert.deepEqual(revised.body.slice(10, 12).map(block => block.text), ["Custom park name", "Custom park description"]);
+      assert.deepEqual(revised.body.slice(12), seed.body.slice(12));
+      const ninePhotos = { ...revised, body: revised.body.slice(0, 12) };
+      assert.deepEqual(migrateCareContent(ninePhotos, seed), revised);
+      assert.deepEqual(migrateCareContent(revised, seed), revised);
       assert.deepEqual(validatePageStructure(seed, revised), []);
     }
   }

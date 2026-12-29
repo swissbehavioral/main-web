@@ -1,4 +1,4 @@
-import { CarePoints } from "./public-reading";
+import { CarePoints, TextLink } from "./public-reading";
 import { T, useTranslate } from "./locale";
 import { usePageData, usePageText } from "./page-copy";
 import { about as supplied } from "../data/site";
@@ -37,6 +37,7 @@ export function AboutSection() {
             <T>{about.body}</T>
           </p>
           <CarePoints items={about.benefits} />
+          <TextLink to="/gallery/lodging#park"><T>Explore nearby Philippe Park</T></TextLink>
         </div>
       </Container>
     </section>

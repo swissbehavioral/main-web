@@ -139,7 +139,10 @@ function Setting() {
               <T>{setting.text}</T>
             </p>
             <p>
-              <T>{setting.detail}</T>
+              <T>{setting.detail}</T>{" "}
+              <T>Nearby</T>{" "}
+              <Link className="park-name" to="/gallery/lodging#park">Philippe Park</Link>{" "}
+              <T>offers shaded picnic areas and views of Old Tampa Bay.</T>
             </p>
             <ResidenceCertification />
           </div>
@@ -197,8 +200,10 @@ function Admissions() {
 export default function Home({ staff }: { staff?: TeamEdits }) {
   return (
     <main id="main-content" className="home-page">
-      <Hero />
-      <Statistics />
+      <div className="opening-layout">
+        <Hero />
+        <Statistics />
+      </div>
       <ProgramOverview />
       <Philosophy />
       <Setting />

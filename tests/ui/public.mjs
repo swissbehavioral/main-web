@@ -383,11 +383,19 @@ try {
       ? /con licencia del DCF de Florida/
       : /Florida DCF-licensed substance use treatment provider/);
     assert.equal(one('.footer-paths a[href^="/licensing"]').pathname, "/licensing");
-    assert.equal(one(".home-page > section:first-child").getAttribute("aria-labelledby"), "hero-heading");
-    assert.deepEqual(all(".home-page > section").map(section => section.id || section.className), [
+    assert.equal(one(".home-page > .opening-layout:first-child > section:first-child").getAttribute("aria-labelledby"), "hero-heading");
+    assert.deepEqual(all(".opening-layout > section, .home-page > section").map(section => section.id || section.className), [
       "opening", "highlights", "programs", "approach", "settings", "clinical-team", "admissions",
     ]);
-    assert.equal(one("#highlights").nextElementSibling.id, "programs");
+    assert.equal(one(".opening-layout > #highlights:last-child").parentElement.nextElementSibling.id, "programs");
+    assert.equal(all("#care-facts dt").length, 4);
+    const controls = all(".highlight-list button");
+    assert.equal(controls.length, 2);
+    assert(controls.every(button => button.getAttribute("aria-controls") === "care-facts"));
+    const park = one("#settings .park-name");
+    assert.equal(park.pathname, "/gallery/lodging");
+    assert.equal(park.hash, "#park");
+    if (data.locale === "es") assert.equal(park.search, "?lang=es");
     assert.equal(one("#admissions").nextElementSibling.className, "home-cookie-slot");
     assert.equal(all(".opening .home-label").length, 0);
     assert.deepEqual(all("#programs a").map(a => a.pathname), [

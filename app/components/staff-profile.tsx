@@ -7,7 +7,7 @@ import { PageHero } from "./page-hero";
 import { Container } from "./ui/container";
 import { ButtonLink } from "./ui/button-link";
 
-/** Keep the supplied titles in italics without accepting HTML from the editor. */
+/** Mark up the supplied book titles without accepting HTML from the editor. */
 function BiographyParagraph({ text, works }: { text: string; works?: readonly string[] }) {
   if (!works?.length) return <>{text}</>;
   const parts = [];

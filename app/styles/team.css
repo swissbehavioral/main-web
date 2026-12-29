@@ -29,13 +29,9 @@
 .public-body #main-content #team-title {
   font-size: clamp(2.25rem, 4.55vw, 6.75rem);
   line-height: 1.02;
-  color: var(--accent);
-  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.043em;
   max-width: 17ch;
-}
-#team-title::first-line {
-  font-style: normal;
-  color: var(--ink);
 }
 .team-page .page-opening .site-container > div > p {
   color: var(--prose-color);

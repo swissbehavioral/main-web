@@ -39,8 +39,15 @@ export function migrateCareContent(doc: ContentDocument, seed?: ContentDocument)
         doc.metaDescription === "Main office · Oldsmar" ? seed.metaDescription : doc.metaDescription,
     };
   }
-  if (doc.id === "page-gallery-lodging" && ["Lodging photographs", "Supportive lodging gallery"].includes(doc.title)) {
-    doc = { ...doc, title: seed.title };
+  if (doc.id === "page-gallery-lodging") {
+    if (["Lodging photographs", "Supportive lodging gallery"].includes(doc.title)) {
+      doc = { ...doc, title: seed.title };
+    }
+    // Nine photo captions and the original park text are already in order.
+    // Append visitor details without reordering the photos or resetting edits.
+    if (doc.body.length === 12) {
+      return { ...doc, body: [...doc.body, ...seed.body.slice(12).map(block => ({ ...block }))] };
+    }
   }
   if (doc.kind === "post") {
     // Article blocks are free-form. Replace only exact unedited educational examples.
