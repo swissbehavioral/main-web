@@ -1538,7 +1538,6 @@ p + .read-note,
     .care-points li > svg,
     .level-next > div > svg,
     .week-terms dt svg,
-    .team-practice dt > svg,
     .family-practices dt > svg {
       animation: mark-arrive auto var(--fast) both;
       animation-timeline: view();
@@ -2103,7 +2102,6 @@ p + .read-note,
 /* The practice, its scale and the people behind it. */
 .our-scale,
 .people-story,
-.team-practice,
 .portrait-layout {
   padding-block: var(--section-space);
 }
@@ -2146,51 +2144,10 @@ p + .read-note,
 .people-story {
   background: var(--paper);
 }
-.people-story.directory {
-  background: white;
-}
-.team-organization-heading {
-  border-top: 1px solid var(--divider);
-  margin-top: var(--row);
-  padding-top: calc(0.65 * var(--section-space));
-}
-.people-story.directory .people-image {
-  border-radius: 0.55rem;
-}
-.people-story.directory .people-caption {
-  padding-top: 0.78em;
-}
-@media (min-width: 551px) {
-  .directory .people :is(a, .people-listing) {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-  .directory .people-caption {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .directory .people-caption .read-link {
-    margin-top: auto;
-    padding-top: 0.5em;
-  }
-}
-@media (min-width: 551px) and (max-width: 1024px) {
-  .public-body #main-content .directory .people-caption h3 {
-    font-size: clamp(1.34rem, 3vw, var(--h3));
-  }
-}
 .people-credentials {
   color: var(--muted);
   font-size: var(--caption-size);
   overflow-wrap: anywhere;
-}
-@media (min-width: 551px) and (max-width: 779px) {
-  .people-story.directory .people {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.1rem;
-  }
 }
 .people-story .site-container {
   display: grid;
@@ -2244,34 +2201,17 @@ p + .read-note,
 .people-caption .read-link {
   margin-top: 0.38em;
 }
-.team-practice {
-  background: var(--paper);
-}
-.team-practice h2 {
-  max-width: 18ch;
-}
-.team-practice dl > div, .family-practices dl > div {
+.family-practices dl > div {
   --icon-width: clamp(2rem, 2.5vw, 3rem);
   position: relative;
   padding-inline-start: calc(var(--icon-width) + 1em);
 }
-.team-practice dt svg, .family-practices dt svg {
+.family-practices dt svg {
   position: absolute;
   left: 0;
   width: var(--icon-width);
   height: auto;
   color: var(--blue);
-}
-.team-practice dl > div + div {
-  margin-top: 1.35em;
-  padding-top: 1.35em;
-  border-top: 1px solid var(--divider);
-}
-.team-practice dt {
-  font: var(--title-weight) var(--h3)/1.26 var(--heading);
-  color: var(--ink);
-  margin-bottom: 0.43em;
-  letter-spacing: -0.03em;
 }
 .portrait-layout {
   display: grid;
@@ -2362,8 +2302,7 @@ p + .read-note,
     gap: 1.1em;
     align-items: start;
   }
-  .people-caption,
-  .people-story.directory .people-caption {
+  .people-caption {
     padding: 0;
   }
   .people .read-link {

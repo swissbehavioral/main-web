@@ -5,6 +5,8 @@ import { ContractPage } from "../components/contract-page";
 import { getPublishedContent } from "../lib/content.server";
 import { site } from "../data/site";
 import type { Route } from "./+types/contract-page";
+export { revalidateTeamDirectory as shouldRevalidate } from "../lib/team-directory";
+
 export async function loader({ request }: Route.LoaderArgs) {
   const path = new URL(request.url).pathname.replace(/\/$/, "");
   const doc = await getPublishedContent(path);

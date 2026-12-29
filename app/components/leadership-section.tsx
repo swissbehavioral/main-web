@@ -9,18 +9,26 @@ import { Container } from "./ui/container";
 /** One accessible link per portrait, shared by the public roster and landing pages. */
 export function People({
   members,
-  directory = false,
+  directory,
 }: {
   members: readonly TeamMember[];
-  directory?: boolean;
+  directory?: { anchor: string; search: string };
 }) {
   const copy = usePageText();
   return (
     <ul className="people" role="list">
       {members
         .filter((member) => member.verified)
-        .map((member) => {
+        .map((member, index) => {
+          // Anchor the group on its first real box, even in the two-column phone layout.
+          const anchor = index === 0 ? directory?.anchor : undefined;
           const published = hasStaffProfile(member);
+          const biography = published && (
+            <span className={directory ? "directory-action" : "read-link"}>
+              <span><T>Read biography</T></span>
+              <ArrowUpRightIcon size={18} aria-hidden />
+            </span>
+          );
           const content = (
             <>
               <div className="people-image">
@@ -29,7 +37,7 @@ export function People({
                     src={member.photo}
                     srcSet={member.srcSet}
                     sizes={directory
-                      ? "auto, (max-width: 550px) 37vw, (max-width: 2345px) 29vw, 680px"
+                      ? "auto, (max-width: 659px) 44vw, (max-width: 1099px) 29vw, (max-width: 2575px) 22vw, 510px"
                       : "auto, (max-width: 550px) 37vw, (max-width: 1000px) 44vw, (max-width: 2345px) 29vw, 680px"}
                     width={member.photoWidth ?? 960}
                     height={member.photoHeight ?? 720}
@@ -59,21 +67,22 @@ export function People({
                     {member.licenseNumber}
                   </p>
                 )}
-                {published && (
-                  <span className="read-link">
-                    <T>Read biography</T>
-                    <ArrowUpRightIcon size={18} aria-hidden />
-                  </span>
-                )}
+                {!directory && biography}
               </div>
+              {directory && biography}
             </>
           );
           return (
             <li key={member.id} id={directory ? member.id : undefined}>
               {published ? (
-                <LocaleLink to={"/team/" + member.id}>{content}</LocaleLink>
+                <LocaleLink
+                  id={anchor}
+                  to={"/team/" + member.id + (directory?.search ?? "")}
+                >
+                  {content}
+                </LocaleLink>
               ) : (
-                <div className="people-listing">{content}</div>
+                <div className="people-listing" id={anchor}>{content}</div>
               )}
             </li>
           );

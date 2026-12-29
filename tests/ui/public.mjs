@@ -224,6 +224,75 @@ try {
   const en = await language("en");
   root = createRoot(el);
   const render = async (entry, data, node) => act(async () => root.render(route(entry, data, node)));
+  const { default: TeamPage } = await component("original-pages/team");
+  const { StaffProfile } = await component("staff-profile");
+  const { team } = await vite.ssrLoadModule("/app/data/team.ts");
+  const { revalidateTeamDirectory } = await vite.ssrLoadModule("/app/lib/team-directory.ts");
+  const shouldReload = (from, to, formMethod, defaultShouldRevalidate = true) =>
+    revalidateTeamDirectory({
+      currentUrl: new URL(from, "https://example.test"),
+      nextUrl: new URL(to, "https://example.test"),
+      formMethod, defaultShouldRevalidate,
+    });
+  assert.equal(shouldReload("/team", "/team?view=list&group=clinical"), false);
+  assert.equal(shouldReload("/team?group=organization&lang=es", "/team?lang=es"), false);
+  assert.equal(shouldReload("/team?lang=en", "/team?lang=es&view=list"), true);
+  assert.equal(shouldReload("/team", "/team?view=list", "POST"), true);
+  assert.equal(shouldReload("/team", "/team?other=value"), true);
+  assert.equal(shouldReload("/about", "/team?view=list"), true);
+  assert.equal(shouldReload("/admin", "/admin?view=list"), true);
+  assert.equal(shouldReload("/team", "/about", undefined, false), false);
+  for (const data of [en, es]) {
+    const entry = "/team?source=directory&lang=" + data.locale;
+    const spanish = data.locale === "es";
+    const staff = () => all("#team-results section:not([hidden]) a").map(a => a.pathname);
+    const clinical = ["/team/brian-gadbois", "/team/kelly-caleb", "/team/cecilia-williams"];
+    const leadership = ["/team/ali-mirza", "/team/alaa-barhoom", "/team/ashley-quigley"];
+    const html = renderToString(route(entry, data, h(TeamPage)));
+    for (const href of [...clinical, ...leadership])
+      assert(html.includes('href="' + href + (spanish ? "?lang=es" : "") + '"'), "Profile missing before hydration");
+    await render(entry, data, h(TeamPage));
+    assert.deepEqual(staff(), [...clinical, ...leadership]);
+    assert.equal(one("#team-results").dataset.view, "portraits");
+    assert.equal(one("#alaa-barhoom .people-initials").textContent, "AB");
+    assert.equal(one(".directory-jump").hash, "#care-roles");
+    assert.equal(all("#care-roles dt").length, 5);
+    const groups = all(".directory-filters button");
+    const views = all(".directory-views button");
+    const select = one(".directory-select select");
+    assert.equal(select.getAttribute("aria-label"), spanish ? "Filtrar por equipo" : "Filter by team");
+    assert.deepEqual(views.map(b => b.getAttribute("aria-label")), spanish ? ["Retratos", "Lista"] : ["Portraits", "List"]);
+    await click(groups[1]);
+    assert.deepEqual(staff(), clinical);
+    assert.equal(select.value, "clinical");
+    await click(views[1]);
+    assert.equal(one("#team-results").dataset.view, "list");
+    assert.deepEqual(staff(), clinical);
+    await act(async () => fireEvent.change(select, { target: { value: "organization" } }));
+    assert.deepEqual(staff(), leadership);
+    const profile = new URL(one("#alaa-barhoom a").href);
+    assert.equal(profile.searchParams.get("group"), "organization");
+    assert.equal(profile.searchParams.get("view"), "list");
+    assert.equal(profile.searchParams.has("source"), false);
+    assert.equal(profile.searchParams.get("lang"), spanish ? "es" : null);
+    assert.equal(one('.directory-filters [aria-pressed="true"]'), groups[2]);
+    assert.match(one(".directory-index [role=status]").textContent, spanish ? /Dirección y administración \(3\)/ : /Leadership & administration \(3\)/);
+    await click(groups[0]);
+    await click(views[0]);
+    assert.equal(select.value, "all");
+    assert.equal(one('.directory-views [aria-pressed="true"]'), views[0]);
+    assert.deepEqual(staff(), [...clinical, ...leadership]);
+    const member = team.members.find(member => member.id === "alaa-barhoom");
+    const detail = route(profile.pathname + profile.search, data, h(StaffProfile, { member }));
+    const doc = new JSDOM(renderToString(detail)).window.document;
+    const back = new URL(doc.querySelector(".portrait-actions .read-link").getAttribute("href"), profile);
+    assert.equal(back.pathname, "/team");
+    assert.equal(back.search, profile.search);
+    assert.equal(back.hash, "#alaa-barhoom");
+    await act(async () => root.render(null));
+  }
+  console.log("PASS: team profiles render on the server, and both view controls and team filters stay in sync in English and Spanish.");
+
   const { FounderFilm } = await component("founder-film");
   const media = w.HTMLMediaElement.prototype;
   const originals = { play: media.play, pause: media.pause, match: w.matchMedia };

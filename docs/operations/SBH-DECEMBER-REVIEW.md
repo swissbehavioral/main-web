@@ -11,6 +11,7 @@ The hero, Three Pillars and clinical team use the v8 prototype’s ivory `#F7F5F
 3. Verify that detox leads to coordination with an outside provider. **What Happens When You Call** is on the Admissions page. The full continuing-care visual is on **Support Beyond Treatment**.
 4. Follow the Oldsmar and Safety Harbor links. The two locations serve different purposes. See the [photo inventory](../PHOTO-INVENTORY.md) for all 15 placements.
 5. Open the homepage team section. Ali Mirza appears first and the cards stay in place until someone swipes, presses an arrow or uses the keyboard. Check all six profiles in both languages. **Meet the full team** beside the heading opens the directory. Each profile ends with **Speak with Admissions** and **Back to our team**.
+6. On `/team`, switch between **Portraits** and **List**. Filter by clinical staff or leadership. Both groups have three people. Open a biography, change languages, and return to the same group and layout. Use **All team members** to restore the six profiles. The five care roles follow the directory.
 
 ## Licensing and open items
 

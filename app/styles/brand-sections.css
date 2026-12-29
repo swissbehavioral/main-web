@@ -291,20 +291,6 @@
   }
 }
 
-/* On the directory the clinical team reads as one row, even for a name-only listing. */
-@media (min-width: 780px) {
-  .people-story.directory .site-container {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-  .people-story.directory .read-intro {
-    max-width: 58rem;
-  }
-  .people-story.directory .people {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 /* Each room or sign stays with the conversation it supports. */
 .family-conversation img,
 .community-life img {

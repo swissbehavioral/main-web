@@ -1,5 +1,7 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react/ssr";
+import { useSearchParams } from "react-router";
 import type { TeamMember } from "../data/team";
+import { directorySearch } from "../lib/team-directory";
 import { T, LocaleLink as Link, useTranslate } from "./locale";
 import { PageHero } from "./page-hero";
 import { Container } from "./ui/container";
@@ -26,10 +28,12 @@ function BiographyParagraph({ text, works }: { text: string; works?: readonly st
 
 export function StaffProfile({ member }: { member: TeamMember }) {
   const t = useTranslate();
+  const [params] = useSearchParams();
+  const directory = "/team" + directorySearch(params);
   return (
     <main id="main-content" className="portrait">
       <PageHero
-        parent={{ label: "Our Team", to: "/team" }}
+        parent={{ label: "Our Team", to: directory }}
         eyebrow={member.name}
         title={member.name}
         intro={[t(member.role), member.credentials].filter(Boolean).join(" · ")}
@@ -67,7 +71,7 @@ export function StaffProfile({ member }: { member: TeamMember }) {
                 <T>Speak with Admissions</T>
                 <ArrowRightIcon size={19} aria-hidden />
               </ButtonLink>
-              <Link className="read-link" to="/team">
+              <Link className="read-link" to={directory + "#" + member.id}>
                 <ArrowLeftIcon size={19} aria-hidden />
                 <T>Back to our team</T>
               </Link>
