@@ -10,15 +10,13 @@ import { Container } from "./ui/container";
 export function People({
   members,
   directory = false,
-  compact = false,
 }: {
   members: readonly TeamMember[];
   directory?: boolean;
-  compact?: boolean;
 }) {
   const copy = usePageText();
   return (
-    <ul className={compact ? "home-roster" : "people"} role="list">
+    <ul className="people" role="list">
       {members
         .filter((member) => member.verified)
         .map((member) => {
@@ -27,7 +25,18 @@ export function People({
             <>
               <div className="people-image">
                 {member.photo ? (
-                  <img src={member.photo} width={960} height={720} loading="lazy" decoding="async" alt="" />
+                  <img
+                    src={member.photo}
+                    srcSet={member.srcSet}
+                    sizes={directory
+                      ? "auto, (max-width: 550px) 37vw, (max-width: 2345px) 29vw, 680px"
+                      : "auto, (max-width: 550px) 37vw, (max-width: 1000px) 44vw, (max-width: 2345px) 29vw, 680px"}
+                    width={member.photoWidth ?? 960}
+                    height={member.photoHeight ?? 720}
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
                 ) : (
                   <span className="people-initials" aria-hidden>
                     {member.name
@@ -78,12 +87,18 @@ export function LeadershipSection() {
   return (
     <section className="people-story" aria-labelledby="leadership-heading">
       <Container>
-        <SectionIntro
-          eyebrow={heading.eyebrow}
-          title={heading.title}
-          id="leadership-heading"
-          description={heading.intro}
-        />
+        <div>
+          <SectionIntro
+            eyebrow={heading.eyebrow}
+            title={heading.title}
+            id="leadership-heading"
+            description={heading.intro}
+          />
+          <LocaleLink to="/team" className="read-link">
+            <T>Meet the full team</T>
+            <ArrowUpRightIcon size={18} aria-hidden />
+          </LocaleLink>
+        </div>
         <People members={members} />
       </Container>
     </section>

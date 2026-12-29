@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { ArrowRightIcon, ArrowLeftIcon, ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { galleries } from "../data/utility-pages";
+import { lodgingPhotos, officePhotos } from "../data/facility-photos";
 import { facility as supplied } from "../data/recovered-content";
 import { LocaleLink, T, useTranslate } from "./locale";
 import { usePageData } from "./page-copy";
@@ -15,7 +16,8 @@ function LocationTour({ location, heading, children }: {
   children: ReactNode;
 }) {
   const [index, setIndex] = useState(0);
-  const { title, photos } = galleries[location];
+  const { title } = galleries[location];
+  const photos = location === "office" ? officePhotos : lodgingPhotos;
   const photo = photos[index];
   const t = useTranslate();
   const label = useLabel();

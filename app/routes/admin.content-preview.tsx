@@ -1,5 +1,5 @@
 import { StaffProfile } from "../components/staff-profile";
-import { getStaffProfile } from "../lib/staff-profile";
+import { getStaffProfile, teamEdits } from "../lib/staff-profile";
 import { ResourcesExperience } from "../components/resources-experience";
 import { toResourcePost } from "../lib/resource-adapter";
 import { data, Link, useLocation } from "react-router";
@@ -8,7 +8,7 @@ import { adminBackLink } from "../lib/admin-navigation";
 import { useEffect } from "react";
 import { savedPreviewAnchor } from "../lib/page-editor-sections";
 import { requirePermission } from "../lib/auth.server";
-import { getContentRecord, listPublishedPosts } from "../lib/content.server";
+import { getContentRecord, getPublishedContent, listPublishedPosts } from "../lib/content.server";
 import { privateHeaders } from "../lib/security.server";
 import { ContentBlocks } from "../components/content-blocks";
 import { ContractPage } from "../components/contract-page";
@@ -25,6 +25,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   return data(
     {
       member,
+      staff: record.id === "page-home" ? teamEdits(await getPublishedContent("/team")) : undefined,
       previewAnchor: savedPreviewAnchor(record.id, search.get("section")),
       live: !!record.published && !record.archived,
       doc: { ...record.draft, customized: true },
@@ -37,7 +38,7 @@ export function meta() {
   return [{ title: "Private draft preview | SBH" }, { name: "robots", content: "noindex, nofollow" }];
 }
 export default function Preview({
-  loaderData: { doc, posts, member, live, previewAnchor },
+  loaderData: { doc, posts, member, live, previewAnchor, staff },
 }: Route.ComponentProps) {
   const location = useLocation();
   const parent = adminBackLink(location.pathname, location.search);
@@ -80,7 +81,7 @@ export default function Preview({
       ) : doc.path === "/resources" ? (
         <ResourcesExperience doc={doc} posts={posts} />
       ) : doc.path === "/" ? (
-        <HomeExperience doc={doc} />
+        <HomeExperience doc={doc} staff={staff} />
       ) : (
         <ContractPage doc={doc} preview />
       )}

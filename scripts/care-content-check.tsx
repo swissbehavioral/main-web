@@ -7,6 +7,7 @@ import { careOverview, careStatus, detox, treatmentAreas, support } from "../app
 import { careTopics, categoryForTopic, guideIndex, relatedTopics, substanceGuides, topicPath } from "../app/data/care-topics";
 import { navigationPanels } from "../app/data/navigation";
 import { galleries } from "../app/data/utility-pages";
+import { officePhotos, lodgingPhotos, photos } from "../app/data/facility-photos";
 import { careMigration } from "../app/data/care-migration";
 import { experienceRevisions } from "../app/data/experience-revisions";
 import { editorialRevisions } from "../app/data/editorial-revisions";
@@ -144,8 +145,17 @@ export function checkCareContent() {
   edited.body[firstDay + 1].text = originalDay.replace("Yoga", "  ");
   assert(validatePageStructure(treatment, edited).length, "A schedule cell cannot be blank");
   assert.equal(licensing.items[0].status, "active");
-  assert.equal(licensing.items[1].status, "in-progress");
-  assert.doesNotMatch(JSON.stringify(licensing), /legitscript|not certified|certification pending/i);
+  assert.equal(licensing.items.length, 1);
+  assert.equal(licensing.residence.certification, "FARR Level IV certification");
+  const licensingSeed = pageSeeds.find(seed => seed.id === "page-licensing")!;
+  const shortLicense = structuredClone(licensingSeed);
+  shortLicense.body = shortLicense.body.slice(0, 8);
+  shortLicense.body[7].text = "Client facility address";
+  const restored = migrateCareContent(shortLicense, licensingSeed);
+  assert.deepEqual(restored.body.slice(0, 8), shortLicense.body);
+  assert.deepEqual(restored.body.slice(8), licensingSeed.body.slice(8));
+  assert.deepEqual(migrateCareContent(restored, licensingSeed), restored);
+  assert.doesNotMatch(JSON.stringify(licensing), /AHCA|in progress|legitscript|not certified|certification pending/i);
   assert.doesNotMatch(JSON.stringify(contentSeeds), /cocaine and crack|pending dcf|licensing work is in progress|licensing in progress|somatic bodywork|trauma informed yoga|en-suite/i);
   assert.equal(treatmentAreas.length, 2);
   assert.equal(navItems.find(item => item.to === "/what-we-treat")?.panel, "care");
@@ -188,7 +198,11 @@ export function checkCareContent() {
       }
     }
   }
+  const gallerySources = Object.values(galleries).flatMap(gallery => gallery.photos.map(photo => photo.src));
+  assert.equal(new Set(gallerySources).size, 18, "Each gallery photograph should be unique");
+  assert.deepEqual(gallerySources.sort(), Object.values(photos).map(photo => photo.src).sort());
   for (const [place, gallery] of Object.entries(galleries)) {
+    assert.equal(gallery.photos.length, 9);
     const seed = pageSeeds.find(page => page.path === "/gallery/" + place)!;
     const prior = { ...seed, title: place === "office" ? "Office photographs" : "Lodging photographs" };
     if (place === "office") prior.summary = prior.metaDescription = "Main office · Oldsmar";
@@ -200,18 +214,35 @@ export function checkCareContent() {
     // Stored gallery records predate the location labels and the park text.
     const saved = structuredClone(seed);
     saved.title = place === "office" ? "Facility gallery" : "Supportive lodging gallery";
-    saved.body = saved.body.slice(0, 1 + gallery.photos.length);
-    saved.body[1].text = "An edited photo description";
+    const originalPhotos = place === "office" ? officePhotos : lodgingPhotos;
+    saved.body = saved.body.slice(0, 6);
+    saved.body[0].text = "Custom admissions link";
+    originalPhotos.forEach((photo, i) => { saved.body[i + 1].text = "Edited " + photo.caption; });
     const updated = migrateCareContent(saved, seed);
     assert.equal(updated.title, gallery.title);
-    assert.deepEqual(updated.body.slice(0, saved.body.length), saved.body);
-    assert.deepEqual(updated.body.slice(saved.body.length), seed.body.slice(saved.body.length));
+    assert.equal(updated.body[0].text, saved.body[0].text);
+    gallery.photos.forEach((photo, index) => {
+      const expected = originalPhotos.some(p => p.src === photo.src) ? "Edited " + photo.caption : photo.caption;
+      assert.equal(updated.body[index + 1].text, expected, "Caption must follow " + photo.src);
+    });
+    assert.deepEqual(updated.body.slice(10), seed.body.slice(10));
     assert.deepEqual(migrateCareContent(updated, seed), updated);
     assert.deepEqual(validatePageStructure(seed, updated), []);
+    if (place === "lodging") {
+      const withPark = structuredClone(saved);
+      for (const [index, text] of ["Custom park name", "Custom park description"].entries()) {
+        withPark.body.push({ ...seed.body[10 + index], text, slot: `${seed.id}:${6 + index}` });
+      }
+      const revised = migrateCareContent(withPark, seed);
+      assert.deepEqual(revised.body.slice(0, 10), updated.body.slice(0, 10));
+      assert.deepEqual(revised.body.slice(10).map(block => block.text), ["Custom park name", "Custom park description"]);
+      assert.deepEqual(validatePageStructure(seed, revised), []);
+    }
   }
   assert(footerNav.some(group => group.links.some(link => link.to === detox.path)));
   assert.doesNotMatch(JSON.stringify({ contentSeeds, navItems, footerNav, es }), retired);
-  assert.match(careStatus.psychiatry, /does not list psychiatric services/i);
+  assert.match(careStatus.psychiatry, /Cecilia Williams.*psychiatric evaluations and medication management/i);
+  assert.doesNotMatch(JSON.stringify({ contentSeeds, es }), /does not list psychiatric services|no incluye servicios psiquiátricos/i);
   assert.doesNotMatch(JSON.stringify(support), /-10|\+10|Pivot Point/);
   for (const seed of pageSeeds.filter(page => page.id !== "page-additional-program")) {
     assert.deepEqual(validateContent(seed, true), [], seed.id + ": publishable");

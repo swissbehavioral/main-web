@@ -37,7 +37,7 @@ export function buildPageCopy(seed: ContentDocument, doc: ContentDocument) {
     pair(block.text, edited.text);
     // Experience entries are rendered as whole topic/day records. A single
     // session can share its name with an independently editable section.
-    if (seed.id === "page-treatment-experience") return;
+    if (seed.id === "page-treatment-experience" || seed.id === "page-team") return;
     if (block.text.includes("\n")) {
       const before = block.text.split("\n"),
         after = edited.text.split("\n");
@@ -101,7 +101,7 @@ export function validatePageStructure(
   if (
     seed.body.some(
       (block, i) =>
-        block.text.includes("\n") &&
+        seed.id !== "page-team" && block.text.includes("\n") &&
         block.text.split("\n").length !== doc.body[i].text.split("\n").length,
     )
   )

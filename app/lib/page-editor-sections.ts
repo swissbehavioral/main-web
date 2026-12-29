@@ -5,6 +5,7 @@ import { statistics, about, admissions, approach, contact, families, insurance, 
 import { facility, leadership } from "../data/recovered-content";
 import { detox, support, treatmentAreas } from "../data/care";
 import { team } from "../data/team";
+import { licensing } from "../data/licensing";
 import { galleries } from "../data/utility-pages";
 import type { ContentBlock } from "./content.types";
 
@@ -13,6 +14,8 @@ export const callSectionLabel = "Admissions steps";
 
 /** A sign-in round trip keeps the section query but loses the URL fragment. */
 export function savedPreviewAnchor(id: string, sectionId: string | null | undefined) {
+  if (id === "page-licensing" && sectionId === "farr") return sectionId;
+  if (id === "page-team" && sectionId === "team-organization") return sectionId;
   if (!sectionId || (id !== "page-home" && id !== "page-treatment-experience")) return;
   const section = pageEditorSections(id).find(section => section.id === sectionId);
   return section?.id;
@@ -36,7 +39,7 @@ export function pageEditorSections(id: string): EditorSection[] {
     named("Treatment programs", home.programs.label, "programs");
     named("Three pillars", home.philosophy.heading, "approach");
     named("Facility and lodging", home.setting.heading, "settings");
-    named("Clinical team", home.team, "clinical-team");
+    named("Our team", home.team, "clinical-team");
     named("Admissions and insurance", home.admissions.heading, "admissions");
   } else if (id === "page-treatment-experience") {
     let start = 0;
@@ -60,6 +63,7 @@ export function pageEditorSections(id: string): EditorSection[] {
   } else if (id === "page-team") {
     section(0, "Team overview");
     named("Care team disciplines", "How our care team is structured");
+    named("Leadership section heading", team.organizationHeading, "team-organization");
     for (const member of team.members) named(member.name, member.name, member.id);
   } else if (["page-php", "page-iop", "page-op"].includes(id)) {
     section(0, "Program overview");
@@ -79,6 +83,7 @@ export function pageEditorSections(id: string): EditorSection[] {
     body.forEach((block, i) => {
       if (block.type === "heading") section(i, block.text);
     });
+    if (id === "page-licensing") named("FARR · Safety Harbor lodging", licensing.residence.authority, "farr");
     if (id === "page-contact") named("Contact information", contact.heading);
   }
   const ordered = [...starts.entries()].sort(([a], [b]) => a - b);
@@ -86,6 +91,11 @@ export function pageEditorSections(id: string): EditorSection[] {
 }
 
 export function pageFieldLabel(id: string, block: ContentBlock, index: number): string {
+  if (id === "page-licensing") {
+    if (block.text === licensing.residence.authority) return "Certifying organization";
+    if (block.text === licensing.residence.certification) return "Certification level";
+    if (block.text === licensing.residence.description) return "Certified residence and scope";
+  }
   if (id === "page-treatment-experience") return experienceFields[index]?.label ?? "Text";
   if (id === "page-home") {
     if (block.text === home.signature.heading) return "Personal development · Title";

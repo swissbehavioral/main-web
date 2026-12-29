@@ -75,7 +75,7 @@ export const footerNav: { title: string; links: NavChild[] }[] = [
       { label: "Our Team", to: "/team" },
       { label: galleries.office.title, to: "/gallery/office" },
       { label: galleries.lodging.title, to: "/gallery/lodging" },
-      { label: "Licensing", to: "/licensing" },
+      { label: "Licensing & certification", to: "/licensing" },
       { label: "Support Beyond Treatment", to: "/support-beyond-treatment" },
       { label: "Contact & Location", to: "/contact" },
     ],
@@ -340,14 +340,14 @@ export const pageMeta = {
       "Contact Swiss Behavioral Health for general questions, admissions information, or help understanding next steps in Oldsmar, Florida.",
   },
   team: {
-    title: "Our Team · Clinical & Medical Staff | Swiss Behavioral Health",
+    title: "Our Team · Clinical Staff & Leadership | Swiss Behavioral Health",
     description:
-      "Meet the medical and clinical team supporting adults in substance use treatment at Swiss Behavioral Health in Oldsmar, Florida.",
+      "Meet the clinical team, leadership and administrative staff supporting adults in substance use treatment at Swiss Behavioral Health in Oldsmar, Florida.",
   },
   licensing: {
-    title: "Florida Licensing and Scope of Care | Swiss Behavioral Health",
+    title: "Florida DCF License & FARR Level IV Certification | Swiss Behavioral Health",
     description:
-      "View Swiss Behavioral Health’s Florida DCF license, the substance use treatment services it covers in Oldsmar, and how to verify the license.",
+      "Verify Swiss Behavioral Health’s Florida DCF treatment license in Oldsmar and FARR Level IV certification for its recovery residence in Safety Harbor.",
   },
   faq: {
     title: "Frequently Asked Questions | Swiss Behavioral Health",

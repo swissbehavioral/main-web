@@ -3,6 +3,9 @@
 export const dcfDirectory = "https://sudprovidersearch.myflfamilies.com/";
 export const dcfLicense = "LIC-01059715";
 
+// The public listing identifies the residence by provider, county and telephone.
+export const farrDirectory = "https://farr-portal.org/certified-homes?q=Swiss";
+
 export type LicenseStatus = "in-progress" | "active";
 
 export interface LicenseItem {
@@ -28,15 +31,12 @@ export const licensing = {
       statusLabel: "Active · Probationary license",
       note: "The current license term runs from December 4, 2026 through March 3, 2027. Search for Swiss Behavioral Health LLC in Oldsmar to verify this record.",
     },
-    {
-      authority: "Florida Agency for Health Care Administration (AHCA)",
-      scope: "AHCA license application",
-      status: "in-progress",
-      dcfRecord: false,
-      statusLabel: "In progress",
-      note: "Our AHCA application is in progress. We do not offer standalone mental health treatment.",
-    },
   ] satisfies LicenseItem[],
+  residence: {
+    authority: "Florida Association of Recovery Residences (FARR)",
+    certification: "FARR Level IV certification",
+    description: "Swiss Behavioral Health’s supportive lodging in Safety Harbor is a Level IV certified recovery residence. Clinical treatment takes place separately at our Oldsmar facility.",
+  },
   facility: {
     heading: "Facility",
     body: "Clinical care takes place at our Oldsmar facility. Our 14-bed supportive lodging is in Safety Harbor, at a separate location for eligible participants.",

@@ -1546,7 +1546,6 @@ p + .read-note,
     }
     .home-programs li,
     .home-pillars li,
-    .home-roster li,
     .home-admissions .site-container,
     .experience-split > div:first-child img,
     .course .course-name,
@@ -2150,6 +2149,49 @@ p + .read-note,
 .people-story.directory {
   background: white;
 }
+.team-organization-heading {
+  border-top: 1px solid var(--divider);
+  margin-top: var(--row);
+  padding-top: calc(0.65 * var(--section-space));
+}
+.people-story.directory .people-image {
+  border-radius: 0.55rem;
+}
+.people-story.directory .people-caption {
+  padding-top: 0.78em;
+}
+@media (min-width: 551px) {
+  .directory .people :is(a, .people-listing) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .directory .people-caption {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .directory .people-caption .read-link {
+    margin-top: auto;
+    padding-top: 0.5em;
+  }
+}
+@media (min-width: 551px) and (max-width: 1024px) {
+  .public-body #main-content .directory .people-caption h3 {
+    font-size: clamp(1.34rem, 3vw, var(--h3));
+  }
+}
+.people-credentials {
+  color: var(--muted);
+  font-size: var(--caption-size);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 551px) and (max-width: 779px) {
+  .people-story.directory .people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
 .people-story .site-container {
   display: grid;
   grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.45fr);
@@ -2168,13 +2210,16 @@ p + .read-note,
 }
 .people-image {
   overflow: hidden;
+  aspect-ratio: 4 / 5;
   background: var(--paper);
 }
 .people img {
+  display: block;
   width: 100%;
+  height: 100%;
   object-fit: cover;
-  aspect-ratio: 1.14;
   object-position: center top;
+  transform-origin: center 18%;
   transition: transform 0.58s var(--fast);
 }
 .people a:is(:hover, :focus-visible) img {
@@ -2235,9 +2280,35 @@ p + .read-note,
   align-items: start;
   padding-top: calc(0.72 * var(--section-space));
 }
+.portrait-layout.portrait-text {
+  grid-template-columns: minmax(0, 65ch);
+  justify-content: center;
+}
+.portrait-biography p + p {
+  margin-top: 1em;
+}
+.portrait-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.6em;
+  align-items: center;
+  margin-top: 1.45rem;
+}
+.portrait-portrait {
+  overflow: hidden;
+  border-radius: 4px;
+}
 .portrait-portrait img {
+  display: block;
+  border-radius: 0.55rem;
   width: 100%;
   height: auto;
+}
+/* The supplied photo includes a rounded white border. Frame it inside the
+   same rectangular opening as the other portraits, keeping the source intact. */
+:is(.people-image, .portrait-portrait, .team-portrait) img[src$="/ashley-quigley.webp"] {
+  transform-origin: 50% 12%;
+  scale: 1.115;
 }
 .portrait-biography {
   max-width: 64ch;
@@ -2275,7 +2346,9 @@ p + .read-note,
     gap: 1.9em;
   }
   .portrait-portrait {
+    width: 100%;
     max-width: 31rem;
+    margin-inline: auto;
   }
 }
 @media (max-width: 550px) {
@@ -2289,10 +2362,8 @@ p + .read-note,
     gap: 1.1em;
     align-items: start;
   }
-  .people img {
-    aspect-ratio: 4/5;
-  }
-  .people-caption {
+  .people-caption,
+  .people-story.directory .people-caption {
     padding: 0;
   }
   .people .read-link {
@@ -2432,6 +2503,33 @@ p + .read-note,
   outline-offset: 2px;
 }
 
+.residence-certification {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  margin-top: 0.52em;
+  color: var(--ink);
+  font: 600 max(0.92em, var(--caption-size))/1.42 var(--copy);
+}
+.residence-certification svg {
+  flex: none;
+  color: var(--accent);
+}
+.residence-certification:is(:hover, :focus-visible) span,
+.credentials .license-scope a {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+.photo-story .residence-certification {
+  margin-top: 1.05rem;
+}
+.photo-story .residence-certification + .photo-collection {
+  margin-top: 0.85rem;
+}
+.credentials #farr {
+  scroll-margin-top: 7rem;
+}
 .credentials {
   padding-block: calc(0.78 * var(--section-space)) var(--section-space);
 }
@@ -3565,7 +3663,7 @@ p + .read-note,
   }
 }
 
-/* Photo galleries use the landscape proportions of the original shots. */
+/* The photo editor, keyboard navigation and viewer follow the mosaic in reading order. */
 .photo-story {
   padding-bottom: var(--section-space);
 }
@@ -3573,39 +3671,86 @@ p + .read-note,
   background: transparent;
   padding-bottom: calc(var(--section-space) * 0.56);
 }
+.photo-collection {
+  container-type: inline-size;
+  margin-top: clamp(1.25rem, 2.4vw, 2.8rem);
+}
 .photo-collection-grid {
   display: grid;
-  gap: clamp(0.5rem, 1vw, 1.25rem);
-  margin: 0;
+  gap: clamp(0.5rem, 1.4cqi, 1.5rem);
+  aspect-ratio: 2 / 1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: stretch;
+  grid-template-rows: 1.6fr 1fr 1fr 1.6fr;
+  grid-template-areas:
+    "leftTop    topA     topB     rightTop"
+    "leftTop    feature  feature  rightTop"
+    "leftBottom feature  feature  rightBottom"
+    "leftBottom bottomA  bottomB  rightBottom";
 }
+.photo-collection-grid > button:nth-child(1) { grid-area: leftTop; }
+.photo-collection-grid > button:nth-child(2) { grid-area: topA; }
+.photo-collection-grid > button:nth-child(3) { grid-area: topB; }
+.photo-collection-grid > button:nth-child(4) { grid-area: rightTop; }
+.photo-collection-grid > button:nth-child(5) { grid-area: feature; }
+.photo-collection-grid > button:nth-child(6) { grid-area: leftBottom; }
+.photo-collection-grid > button:nth-child(7) { grid-area: rightBottom; }
+.photo-collection-grid > button:nth-child(8) { grid-area: bottomA; }
+.photo-collection-grid > button:nth-child(9) { grid-area: bottomB; }
 .photo-collection-grid > button {
-  display: block;
-  overflow: hidden;
-  width: 100%;
   position: relative;
+  display: block;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
   background: var(--paper);
-  border-radius: 0.24rem;
-  aspect-ratio: 16/9;
+  border-radius: clamp(0.5rem, 1.4cqi, 1.125rem);
   padding: 0;
   box-shadow: none;
 }
-.photo-collection-grid > button:first-child {
-  grid-column: span 2;
-  grid-row: span 2;
-  aspect-ratio: auto;
-}
 .photo-collection-grid img {
   display: block;
-  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  /* Let sizes="auto" measure the full image needed to fill a tall tile. */
+  width: auto;
+  min-width: 100%;
+  max-width: none;
   height: 100%;
   object-fit: cover;
   transition: transform 0.6s var(--fast);
 }
-.photo-collection-grid > button:is(:hover, :focus-visible) img {
+.photo-collection-grid [data-framing="entrance"] img {
+  object-position: 50% 10%;
+}
+.photo-collection-grid [data-framing="counseling"] img {
+  left: 37%;
+}
+.photo-collection-grid [data-framing="path"] img {
+  object-position: 50% 80%;
+}
+/* Continue the wall at the edges of each photo so neither quotation is clipped. */
+.photo-collection-grid [data-framing^="wall-"] img {
+  width: 100%;
+  object-fit: contain;
+}
+.photo-collection-grid [data-framing^="wall-"]::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background: center / 110% 95% no-repeat;
+  filter: blur(1.4rem);
+  opacity: 0.84;
+}
+.photo-collection-grid [data-framing="wall-sign"]::before {
+  background-image: url("/images/support/14-starting-today-160.webp");
+}
+.photo-collection-grid [data-framing="wall-quote"]::before {
+  background-image: url("/images/support/13-sharing-experience-400.webp");
+}
+.photo-collection-grid > button:not([data-framing^="wall-"]):is(:hover, :focus-visible) img {
   transform: scale(1.035);
-  filter: none;
 }
 .photo-collection-expand {
   position: absolute;
@@ -3623,11 +3768,9 @@ p + .read-note,
     opacity 0.24s var(--fast),
     transform 0.24s var(--fast);
 }
-@media (hover: hover) {
-  .photo-collection-grid > button:not(:first-child, :hover, :focus-visible) .photo-collection-expand {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+.photo-collection-grid > button:not(:nth-child(5), :hover, :focus-visible) .photo-collection-expand {
+  opacity: 0;
+  transform: translateY(6px);
 }
 .photo-viewer {
   position: fixed;
@@ -3635,7 +3778,7 @@ p + .read-note,
   margin: auto;
   max-width: none;
   width: min(1200px, 94vw);
-  height: min(calc(53vw + 152px), 92dvh, 820px);
+  height: min(92dvh, 1000px);
   padding: 0.4rem;
   background: transparent;
   color: white;
@@ -3649,7 +3792,7 @@ p + .read-note,
   gap: 12px;
 }
 .photo-viewer::backdrop {
-  background: rgb(8 46 107 / 0.94);
+  background: var(--ink, #0c305e);
 }
 .photo-viewer-toolbar {
   display: flex;
@@ -3711,17 +3854,29 @@ body:has(.photo-viewer[open]) {
 }
 @media (max-width: 760px) {
   .photo-collection-grid {
+    gap: clamp(0.75rem, 5.3cqi, 1.5rem);
+    aspect-ratio: 360 / 984;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr 0.29fr 1fr 1.11fr 1fr 0.29fr 1fr;
+    grid-template-areas:
+      "leftTop    topA"
+      "leftTop    rightTop"
+      "topB       rightTop"
+      "feature    feature"
+      "leftBottom rightBottom"
+      "bottomA    rightBottom"
+      "bottomA    bottomB";
   }
-  .photo-collection-grid > button:first-child {
-    grid-column: 1/-1;
-    grid-row: auto;
-    aspect-ratio: 16/9;
+  .photo-collection-grid > button {
+    border-radius: clamp(0.6rem, 3.25cqi, 1.0625rem);
+  }
+  .photo-collection-grid [data-framing="chair"] img {
+    left: 9%;
   }
   .photo-collection-expand {
     width: 29px;
     height: 29px;
-    inset: auto 0.4rem 0.4rem auto;
+    inset: auto auto 0.4rem 0.4rem;
   }
   .photo-collection-expand svg {
     width: 16px;
@@ -3736,7 +3891,7 @@ body:has(.photo-viewer[open]) {
   .photo-collection-expand {
     transition: none;
   }
-  .photo-collection-grid > button:is(:hover, :focus-visible) img {
+  .photo-collection-grid > button:not([data-framing^="wall-"]):is(:hover, :focus-visible) img {
     transform: none;
   }
 }

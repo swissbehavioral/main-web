@@ -629,7 +629,14 @@ export function ContentEditor({
                     </small>
                   </header>
                   {member && !term && (
-                    <p>Publishing updates the team page and its individual profiles together.</p>
+                    <p>Publishing updates the team directory, homepage card and individual profile.</p>
+                  )}
+                  {record.id === "page-home" && section?.id === "clinical-team" && !term && (
+                    <p>
+                      Edit biographies and credentials on the{" "}
+                      <Link className="desk-link" to="/admin/content/page-team">Team page</Link>.
+                      Name and role changes made here apply to the homepage only.
+                    </p>
                   )}
                   {!matches.length ? (
                     <Blank icon="MagnifyingGlass" title="No matching text">
@@ -715,6 +722,8 @@ export function ContentEditor({
                               <small id={`page-limit-${index}`}>
                                 {error
                                   ? error + " "
+                                  : record.id === "page-team" && label === "Biography"
+                                    ? "Separate paragraphs with a blank line · "
                                   : !lines && original.text.includes("\n")
                                     ? `Keep ${original.text.split("\n").length} lines · `
                                     : ""}

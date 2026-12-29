@@ -1,9 +1,10 @@
-// The number in each filename matches the client's SBH photography guide.
+// Photos 01–15 follow the client's SBH guide. 16–18 are additional views from the earlier SBH collection.
 // All widths retain the original composition, including the two upright photos.
 const widths = {
   tour: [240, 400, 640, 768, 960, 1280, 1600, 1920],
   section: [400, 640, 768, 960, 1280, 1600],
   portrait: [160, 240, 320, 480, 640, 768],
+  supplement: [240, 400, 640, 768, 1000],
 };
 
 function photo(path: string, height: number, caption: string, format: keyof typeof widths = "tour") {
@@ -35,6 +36,9 @@ export const photos = {
   peer: photo("support/13-sharing-experience", 431, "Wall quote reading “One day you will tell the story of how you overcame what you went through and it will be someone else’s survival guide.”", "section"),
   help: photo("support/14-starting-today", 1368, "Sign reading “You can’t go back and change the beginning but you can start where you are and change the ending.”", "portrait"),
   path: photo("support/15-path-forward", 1368, "A stone path across the lawn leading to a large oak tree", "portrait"),
+  meeting: photo("office/16-meeting-room", 576, "An oval table and chairs in the Oldsmar meeting room", "supplement"),
+  consultation: photo("office/17-consultation-room", 576, "A desk, two chairs and a recliner in a consultation room", "supplement"),
+  exterior: photo("lodging/18-lodging-exterior", 576, "The Safety Harbor lodging building beneath a large oak tree", "supplement"),
 };
 
 export const officePhotos = [photos.entrance, photos.admissions, photos.counseling, photos.group, photos.circle];

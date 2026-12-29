@@ -8,6 +8,10 @@ export function translateText(text:string,dictionary:Dictionary={}) {
  if(translation) return (text.match(/^\s+/)?.[0]||'')+translation+(text.match(/\s+$/)?.[0]||'');
  return text;
 }
+/** Translate each supplied paragraph independently, including in search and social descriptions. */
+export function translatedBiography(bio: string, dictionary: Dictionary) {
+  return bio.split(/\n\s*\n/).map(paragraph => translateText(paragraph, dictionary)).join("\n\n");
+}
 export function localizedHref(href:string,locale:Locale) {
  if(locale!=='es'||!href.startsWith('/')||href.startsWith('//')||/^\/(admin|api)(\/|$)/.test(href))return href;
  const url=new URL(href,'https://www.swissbehavioralhealth.com');if(!url.searchParams.has('lang'))url.searchParams.set('lang','es');return url.pathname+url.search+url.hash;

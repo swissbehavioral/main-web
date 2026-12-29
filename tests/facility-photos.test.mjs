@@ -6,7 +6,7 @@ import { photos, officePhotos, lodgingPhotos } from "../app/data/facility-photos
 test("The two tours keep separate locations and follow the SBH photo guide", () => {
   assert.deepEqual(officePhotos, [photos.entrance, photos.admissions, photos.counseling, photos.group, photos.circle]);
   assert.deepEqual(lodgingPhotos, [photos.grounds, photos.bedroom, photos.breakfast, photos.recreation, photos.quiet]);
-  assert.equal(new Set(Object.values(photos).map(photo => photo.src)).size, 15);
+  assert.equal(new Set(Object.values(photos).map(photo => photo.src)).size, 18);
   for (const photo of officePhotos) assert.match(photo.src, /^\/images\/office\//);
   for (const photo of lodgingPhotos) assert.match(photo.src, /^\/images\/lodging\//);
 });

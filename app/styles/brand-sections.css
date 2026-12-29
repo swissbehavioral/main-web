@@ -304,14 +304,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-.people .people-initials {
-  aspect-ratio: 1.14;
-}
-@media (max-width: 550px) {
-  .people .people-initials {
-    aspect-ratio: 4/5;
-  }
-}
 
 /* Each room or sign stays with the conversation it supports. */
 .family-conversation img,

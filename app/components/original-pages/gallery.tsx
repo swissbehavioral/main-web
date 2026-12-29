@@ -1,4 +1,5 @@
 import { galleries } from "../../data/utility-pages";
+import { ResidenceCertification } from "../residence-certification";
 import { FacilityGallery } from "../facility-gallery";
 import { T } from "../locale";
 import { PageHero } from "../page-hero";
@@ -15,6 +16,7 @@ export function Gallery({ location }: { location: keyof typeof galleries }) {
     <main id="main-content" className="photo-story">
       <PageHero eyebrow={doc.eyebrow} title={doc.title} intro={doc.summary} />
       <Container>
+        {lodging && <ResidenceCertification />}
         <FacilityGallery
           key={location}
           id={location + "-full-gallery"}

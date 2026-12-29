@@ -1,16 +1,17 @@
 ---
 title: "Next session handoff"
-updated: 2026-12-24
+updated: 2026-12-29
 tags: [sbh, context-vault]
 ---
 
 # Next session handoff
 
-## Current review · 24 December 2026
+## Current review · 29 December 2026
 
 Continue the public revision on `main` only. The review Worker shares the Appwrite project. Keep synthetic form submissions, chat tests and editing experiments on local fixtures. See the [editor and licensing notes](../../docs/operations/SBH-DECEMBER-REVIEW.md).
 
-- Await Cecilia Williams’s approved headshot and biography. Her name and role are already on the homepage and Team page. Use her supplied materials for the eventual profile.
+- Await Alaa Barhoom’s portrait and compare the enlarged Cecilia Williams headshot with her original before publishing. The six profiles are available in both languages. Preserve the existing profile URLs and natural photo backgrounds. See the [photo inventory](../../docs/PHOTO-INVENTORY.md#staff-portraits).
+- Keep FARR Level IV tied to the Safety Harbor lodging. Check the link from the facility section and the lodging gallery to `/licensing#farr`.
 - Recheck Florida DCF license LIC-01059715 at renewal by 3 March 2027. Publish new credentials only after they have been awarded.
 - Keep the six homepage body anchors aligned with `app/lib/page-editor-sections.ts`. Check a saved draft and all seven sections with `npm run test:content`.
 

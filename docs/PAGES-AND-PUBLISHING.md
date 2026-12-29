@@ -52,7 +52,9 @@ Use `npm test`, `npm run test:public`, `npm run test:workspace` and `npm run tes
 
 ## Content requiring client confirmation
 
-Retain the user's existing wording. Cecilia Williams currently has an initials placeholder pending an approved photograph and biography. Verify changes to licensing, staff credentials, service locations, insurance participation, costs and the privacy notice with the client. Website structure alone cannot establish LegitScript certification. Official reference: https://www.legitscript.com/certification/addiction-treatment-certification/ .
+The Team page contains six individual biographies. Choose the person’s section in the editor, separate paragraphs with a blank line and preview the saved profile before publishing the Team page. Published names, roles and credentials also appear in the homepage carousel. A name or role explicitly edited on the homepage takes precedence on that page. Alaa Barhoom’s card shows her initials pending her photo. See the [photo inventory](PHOTO-INVENTORY.md#staff-portraits).
+
+Verify changes to licensing, staff credentials, service locations, insurance participation, costs and the privacy notice with the client. Website structure alone cannot establish [LegitScript certification](https://www.legitscript.com/certification/addiction-treatment-certification/).
 
 Privacy update (October 25, 2026): `/privacy` now documents the actual website storage and processing. The separate healthcare notice is a draft requiring SBH's legal entity, privacy contact, effective date and confidentiality review. Cookie preferences can be reopened from the footer; optional Maps is off without consent. Google Fonts delivery remains separately disclosed. Change the consent version and request fresh choices if optional purposes change. Contract-page rendering recovers from CMS outages using an in-memory published snapshot or bundled page; admin operations and submitted records still require the configured backend. Run `node scripts/test-content-outage.mjs` to verify this distinction without contacting Appwrite.
 

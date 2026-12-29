@@ -1,17 +1,25 @@
-import { lodgingPhotos, officePhotos } from "./facility-photos";
+import { photos } from "./facility-photos";
 
 export const galleries = {
   office: {
     title: "Oldsmar Facility",
     eyebrow: "The SBH Environment",
     summary: "Explore the spaces for individual and group therapy at our treatment facility in Oldsmar.",
-    photos: officePhotos,
+    photos: [
+      photos.counseling, photos.admissions, photos.group, photos.help,
+      photos.entrance,
+      photos.meeting, photos.consultation, photos.circle, photos.peer,
+    ],
   },
   lodging: {
     title: "Safety Harbor Lodging",
     eyebrow: "Supportive lodging · Safety Harbor",
     summary: "Supportive lodging is in Safety Harbor, separate from clinical care in Oldsmar. Every lodging unit features a private bathroom.",
-    photos: lodgingPhotos,
+    photos: [
+      photos.breakfast, photos.bedroom, photos.recreation, photos.path,
+      photos.grounds,
+      photos.exterior, photos.family, photos.quiet, photos.community,
+    ],
     park: {
       title: "Philippe Park",
       description: "Near our Safety Harbor lodging, this 92-acre park has six picnic shelters and plenty of shade. Visitors can share a meal under the trees, watch for wildlife or go fishing.",

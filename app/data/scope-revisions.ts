@@ -218,6 +218,8 @@ export const scopeRevisions: Record<string, ScopeRevision> = {
   },
   "page-gallery-lodging": {
     length: 6,
+    // These records predate the two Philippe Park fields.
+    sources: [0, 1, 2, 3, 4, 5, null, null],
     blocks: {
       1: "Supportive lodging building exterior",
       2: "Lodging kitchen",

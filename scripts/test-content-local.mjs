@@ -69,6 +69,8 @@ async function checkEditor() {
     "/about",
     "/team",
     "/licensing",
+    "/gallery/office",
+    "/gallery/lodging",
     "/treatment",
     "/treatment-experience",
     "/treatment/php",
@@ -223,6 +225,11 @@ async function checkEditor() {
       .replace(/&amp;/g, "&"),
   );
   teamBlocks.find((block) => block.type === "paragraph").text += " QA team draft only";
+  const founderRole = "Founder role for isolated preview";
+  teamBlocks.find((block) => block.text === "Founder & CEO").text = founderRole;
+  const founder = teamBlocks.find((block) => block.text.startsWith("Ali Mirza brings"));
+  const extraParagraph = "A separate paragraph from the isolated biography test.";
+  founder.text += "\n\n" + extraParagraph;
   const pageId = "page-team",
     pageBody = {
       intent: "save",
@@ -238,9 +245,21 @@ async function checkEditor() {
   assert.equal((await request(`/admin/content/${pageId}`, { cookie, body: pageBody })).status, 302);
   const teamPublic = await (await request("/team")).text();
   assert(!teamPublic.includes("QA team draft title"));
+  assert(!(await (await request("/")).text()).includes(founderRole), "Draft roles stay out of the homepage");
   assert(teamPublic.includes("Cecilia Williams"));
-  assert(!teamPublic.includes('href="/team/cecilia-williams"'));
+  for (const id of ["cecilia-williams", "ali-mirza", "alaa-barhoom", "ashley-quigley"]) {
+    assert(teamPublic.includes(`href="/team/${id}"`));
+    assert.equal((await request("/team/" + id)).status, 200);
+    const editor = await (await request("/admin/content/page-team?section=" + id, { cookie })).text();
+    assert(editor.includes(`/team/${id}`));
+    assert(editor.includes("Biography</label>"));
+  }
   pass("Editing a seeded page preserves the public page until publication");
+  const savedProfile = await request("/admin/content/page-team/preview?member=ali-mirza", { cookie });
+  assert.equal(savedProfile.status, 200);
+  assert.equal(savedProfile.headers.get("cache-control"), "no-store, private");
+  assert((await savedProfile.text()).includes(`<p>${extraParagraph}</p>`));
+  assert(!(await (await request("/team/ali-mirza")).text()).includes(extraParagraph));
   const seedRecord = JSON.parse(await readFile(join(dir, "content.json"), "utf8")).find((r) => r.id === pageId);
   assert.equal(
     (
@@ -257,6 +276,33 @@ async function checkEditor() {
     400,
   );
   pass("Contract pages cannot be archived or removed");
+  const publishProfile = {
+    ...pageBody,
+    revision: seedRecord.updatedAt,
+    intent: "publish",
+    confirmPublish: "on",
+  };
+  delete publishProfile.reviewRequired;
+  assert.equal((await request("/admin/content/page-team", { cookie, body: publishProfile })).status, 302);
+  const revisedProfile = await (await request("/team/ali-mirza")).text();
+  assert(revisedProfile.includes(`<p>${extraParagraph}</p>`));
+  assert(revisedProfile.includes(founderRole));
+  const revisedHome = await (await request("/")).text();
+  const founderCard = revisedHome.match(/<a\b[^>]*href="\/team\/ali-mirza"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert(founderCard?.includes(founderRole), "The public card receives the published staff role");
+  assert(!revisedHome.includes(extraParagraph), "The full biography stays on its dedicated page");
+  assert(revisedProfile.includes('src="/images/team/ali-mirza.webp"'));
+  assert(!(await (await request("/team/ashley-quigley")).text()).includes(extraParagraph));
+  pass("Team biographies preview privately and publish with independent paragraphs and portraits");
+  const farrEditor = await (await request("/admin/content/page-licensing?section=farr", { cookie })).text();
+  assert(farrEditor.includes("Certifying organization</label>"));
+  assert(farrEditor.includes("Certification level</label>"));
+  assert(farrEditor.includes("Certified residence and scope</label>"));
+  assert(farrEditor.includes("section=farr#farr"));
+  const farrPreview = await request("/admin/content/page-licensing/preview?section=farr", { cookie });
+  assert.equal(farrPreview.status, 200);
+  assert.match(await farrPreview.text(), /id="farr"[\s\S]*FARR Level IV certification[\s\S]*Safety Harbor/);
+  pass("Licensing editor previews the FARR residence separately from the clinical license");
   const insurance = await request("/api/lead", {
     body: {
       kind: "insurance",

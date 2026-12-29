@@ -8,6 +8,22 @@ The 59-second video supplied on 20 December stays beside the homepage headline o
 - `public/videos/sbh-welcome.mp4` keeps the full 848 × 478 frame. Screens up to 600 CSS pixels wide receive `sbh-welcome-640.mp4` at 640 × 360. Both have H.264 video, stereo AAC, seek points at most two seconds apart and the MP4 index at the front.
 - The silent preview respects reduced motion and data saving. **Play with sound** restarts the narration from the first sentence and switches to inline play, pause, replay and mute controls. The progress line follows playback. The player omits the browser download menu. Public MP4 URLs remain accessible. English captions are part of the original picture. `sbh-welcome.es.vtt` adds timed Spanish subtitles on the Spanish homepage. Recheck timing, the poster and the displayed duration if replacing this film.
 
+## Staff portraits
+
+The homepage starts with Ali Mirza and shows all six biographies through a manual carousel. Each portrait opens its own profile. The directory keeps clinical staff and administration in separate groups. The homepage and directory frame the photos at 4∶5, aligned to the top. Individual profiles keep the full portrait proportions.
+
+| Person | Supplied file | WebP master | Framing |
+| --- | --- | --- | --- |
+| Ali Mirza | `Behavioral Health Founder in Warm Office.png` | 1254 × 1254 | Original office |
+| Dr. Brian Gadbois | `BG_7headshot (1).jpeg` | 1080 × 1080 | Original outdoor background and checked shirt |
+| Kelly Caleb | `KC IMG_5953.jpg` | 1080 × 1599 | Original grey background and navy jacket |
+| Cecilia Williams | `images (2).jpeg` | 1086 × 1448 | The 443 × 591 source was enlarged with the built-in image tool. Compare fine detail with the source before publishing. |
+| Ashley Quigley | `image0.jpeg` | 1024 × 1059 | CSS crops the rounded white border inside the original frame |
+
+Each portrait has 160, 320, 512 and 768 pixel wide WebP versions alongside its master in `public/images/team`. The browser selects a version for the display size. Homepage portraits load lazily.
+
+Alaa Barhoom’s full biography is available. Her card uses initials until she supplies a portrait. Add the responsive WebPs and replace her empty photo field in `app/data/team.ts` with a call to `portrait` from `app/data/team-portraits.ts`, using her existing ID and the master image dimensions.
+
 ## Homepage pillars
 
 The homepage uses the original first-aid kit, lotus and group icons from `app/components/pillar-icon.tsx`. The three descriptions and destinations remain in `home.philosophy.items`. The full recovery section shares the icons and keeps its own longer text.
@@ -36,13 +52,30 @@ The three sheets in `SBH_Photo_Guide.pdf` determine the sequence below. The 15 o
 | 14 | `IMG_2043.JPG` | Invitation at `/speak-with-admissions` | Show the whole vertical sign beside the invitation to get help. |
 | 15 | `IMG_2241.JPG` | Contact at `/contact#general-inquiry` | Keep the path upright beside the contact form. |
 
+## Full galleries
+
+Each gallery has nine distinct frames. Desktop places the central landscape between two stacked photos on either side and two pairs above and below. On phones, the wide image separates two staggered groups of four. The page editor, full-size viewer and keyboard navigation use the same order. The shorter tours retain photos 01–05 and 06–10 respectively.
+
+| Gallery | First four | Wide image | Last four |
+| --- | --- | --- | --- |
+| Oldsmar Facility | 04, 03, 05, 14 | 02 | 16, 17, 01, 13 |
+| Safety Harbor Lodging | 08, 07, 09, 15 | 06 | 18, 11, 10, 12 |
+
+Photos 16–18 come from the earlier SBH collection. They supplement the 15 photos from the December ZIP. The original gallery captions follow their photos when an existing CMS record opens. The lodging editor keeps the Philippe Park fields after the nine photo descriptions.
+
+| No. | Earlier SBH file | View |
+| --- | --- | --- |
+| 16 | `office-meeting-room.webp` | Oldsmar meeting room |
+| 17 | `office-consultation-room-recliner.webp` | Oldsmar consultation room with recliner |
+| 18 | `lodging-building-exterior.webp` | Safety Harbor lodging exterior |
+
 ## Delivery
 
-- The office and lodging sets have eight widths each, from 240 to 1,920 pixels. Photos 11–13 range from 400 to 1,600 pixels. Portraits 14 and 15 range from 160 to 768 pixels wide, up to 1,368 pixels tall.
-- The source set totals 96,354,074 bytes. All 110 encoded files together total 7,773,268 bytes. Each browser chooses from the size options for a given slot. These totals describe the collection on disk.
+- Photos 01–10 have eight widths each, from 240 to 1,920 pixels. Photos 11–13 range from 400 to 1,600 pixels. Portraits 14 and 15 range from 160 to 768 pixels wide, up to 1,368 pixels tall.
+- The 15 original files total 96,354,074 bytes. Their 110 WebP variants total 7,773,268 bytes. Each of the three earlier photos has five widths from 240 to 1,000 pixels, adding 649,020 bytes on disk. The browser chooses the appropriate size for each image.
 - The full tours preserve the source aspect ratios. Compact thumbnails use a cropped preview. Orientation is applied before resizing and source metadata is stripped. The poster gets high fetch priority on the homepage. Opening a gallery viewer requests the selected view only.
-- The Oldsmar Facility and Safety Harbor Lodging galleries each contain five photos. The lodging page includes an editable note on [Philippe Park](https://pinellas.gov/parks/philippe-park/). The park video and poster have been removed.
-- Staff portraits are separate. Kelly Caleb’s uniform and background were digitally edited from her supplied headshot. Confirm the portrait before public release.
+- The lodging page includes an editable note on [Philippe Park](https://pinellas.gov/parks/philippe-park/). The park video and poster have been removed.
+- Keep the submitted staff clothing and backgrounds. See [staff portraits](#staff-portraits) for the current sources.
 
 ## Maintenance
 

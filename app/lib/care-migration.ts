@@ -22,7 +22,11 @@ const retired =
 export function migrateCareContent(doc: ContentDocument, seed?: ContentDocument): ContentDocument {
   const revision = scopeRevisions[doc.id];
   const editorial = editorialRevisions[doc.id];
-  const latest = experienceRevisions[doc.id];
+  // The short licensing layout already removed the application row. Its eight
+  // fields are in the current order, with only the residence certification new.
+  const latest = doc.id === "page-licensing" && doc.body.length === 8
+    ? { ...experienceRevisions[doc.id], length: 8, sources: undefined }
+    : experienceRevisions[doc.id];
   if (!seed || seed.id !== doc.id || (!revision && !editorial && !latest)) return doc;
   // These labels changed after the photo collections were replaced. An editor's
   // own headings, description and photo captions must survive either revision.

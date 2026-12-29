@@ -137,7 +137,6 @@
   padding-block: var(--section-space);
 }
 .home-programs .site-container,
-.home-setting .site-container,
 .home-admissions .site-container {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -145,7 +144,6 @@
   align-items: center;
 }
 .home-programs header img,
-.home-setting img,
 .home-admissions img {
   display: block;
   width: 100%;
@@ -210,21 +208,17 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
-.home-page :is(.home-pillars, .home-team) h2 {
+.home-page .home-pillars h2 {
   text-align: center;
   margin: 0 0 clamp(1.6rem, 2.1vw, 2.7rem);
 }
-.home-pillars ul,
-.home-roster {
+.home-pillars ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1.5rem, 2.1vw, 2.8rem);
 }
-.home-pillars header,
-.home-team > .site-container > .home-label {
-  text-align: center;
-}
 .home-pillars header {
+  text-align: center;
   margin-bottom: clamp(1.6rem, 2.25vw, 2.8rem);
 }
 .home-page .home-pillars header h2 {
@@ -319,94 +313,422 @@
   box-shadow: none;
 }
 
-.home-setting .site-container {
-  grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto 1fr;
-}
-.home-setting figure {
-  grid-area: 1 / 1 / -1 / 2;
-}
-.setting-copy {
-  grid-area: 2 / 2;
+.setting-gallery figcaption {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem 3rem;
+  margin-bottom: clamp(1.25rem, 2.2vw, 2.25rem);
 }
 .setting-copy p {
-  max-width: 43ch;
+  max-width: 76ch;
   font-size: var(--intro);
 }
 .setting-copy p + p {
   margin-top: 0.63rem;
 }
-.setting-links {
-  grid-area: 3 / 2;
-  margin-top: 1.4rem;
+.setting-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  color: var(--ink);
+}
+.setting-count {
+  margin-right: 0.75rem;
+  font-size: var(--caption-size);
+  font-variant-numeric: tabular-nums;
+}
+.setting-controls button {
   display: grid;
-  justify-items: start;
-  gap: 0.23rem;
-}
-.setting-links .read-link {
-  min-height: 44px;
-}
-.setting-view {
-  border-radius: 4px;
+  place-items: center;
+  width: clamp(44px, 3.45vw, 54px);
+  aspect-ratio: 1;
+  border-radius: 5px;
   background: var(--paper);
 }
-.setting-choices {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(0.4rem, 0.7vw, 0.81rem);
-  margin-top: clamp(0.55rem, 0.87vw, 0.9rem);
-}
-.setting-choices button {
-  border-radius: 3px;
-  position: relative;
-}
-.setting-choices button[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 3px;
-  margin-top: 4px;
+.setting-controls button:is(:hover, :focus-visible) {
+  color: white;
   background: var(--ink);
 }
-.home-roster li > :is(a, div) {
-  display: flex;
-  gap: clamp(0.96rem, 1.5vw, 1.8rem);
-  align-items: center;
+.setting-view {
+  container-type: inline-size;
+  width: 100%;
+  overflow: clip;
+  aspect-ratio: 2.8;
+  touch-action: pan-y pinch-zoom;
 }
-.home-roster .people-image {
-  flex: 0 0 33%;
-  max-width: 9.5rem;
-  overflow: hidden;
-  aspect-ratio: 4 / 5;
+.setting-choices {
+  --gap: clamp(6px, 0.6cqw, 10px);
+  --peek: 13.2cqw;
+  --step: calc(var(--peek) + var(--gap));
+  --full: calc(100cqw - 3 * var(--step));
+  --extra: calc(var(--full) - var(--peek));
+  --first: var(--desktop);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--peek);
+  height: 100%;
+  gap: var(--gap);
+  transform: translateX(calc(-1 * var(--first) * var(--step)));
+}
+/* Each photo keeps its full width. Reveal one and move its neighbors without
+   resizing the grid or stretching the image as it opens. */
+.setting-choices button {
+  --crop: var(--extra);
+  position: relative;
+  width: var(--full);
+  clip-path: inset(0 var(--crop) 0 0 round clamp(5px, 0.6cqw, 9px));
+  background: var(--paper);
+  text-align: left;
+  color: white;
+}
+.setting-choices button[aria-pressed="true"] {
+  --crop: 0px;
+}
+.setting-choices [aria-pressed="true"] ~ button {
+  transform: translateX(var(--extra));
+}
+.setting-choices img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateX(calc(-1 * var(--focus) * var(--crop)));
+  user-select: none;
+}
+.setting-choices button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(10 35 65 / 90%), rgb(10 35 65 / 59%) 19%, transparent 52%);
+}
+.setting-choices button:focus-visible::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 5px;
+  border: 3px solid white;
   border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--ink);
+  pointer-events: none;
 }
-.home-roster .people-image img {
+.setting-caption {
+  --pad: clamp(1rem, 1.5cqw, 1.5rem);
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--pad) var(--pad);
+  pointer-events: none;
+  font: 560 clamp(0.93rem, 1.2cqw, 1.08rem)/1.28 var(--copy);
+}
+.setting-caption svg {
+  margin-bottom: 0.65rem;
+}
+.setting-name {
+  display: block;
+  transform-origin: left bottom;
+}
+.setting-place {
+  display: block;
+  margin-top: 0.32rem;
+  font: 400 var(--caption-size)/1.35 var(--copy);
+  text-wrap: balance;
+}
+.setting-choices [aria-pressed="true"] .setting-name {
+  transform: scale(1.15);
+}
+.setting-choices [aria-pressed="false"] .setting-caption {
+  transform: translateY(calc(1.35 * var(--caption-size) + 0.32rem));
+}
+.setting-choices [aria-pressed="false"] .setting-place {
+  opacity: 0;
+}
+@container (max-width: 1030px) {
+  .setting-choices [aria-pressed="false"] .setting-caption {
+    transform: translate(calc((var(--peek) - 24px) / 2 - var(--pad)), calc(100% - 24px));
+  }
+  .setting-choices [aria-pressed="false"] .setting-name {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setting-view * {
+    transition-property: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setting-choices,
+  .setting-choices img,
+  .setting-caption {
+    transition: transform 0.6s var(--fast);
+  }
+  .setting-choices button {
+    transition: transform 0.6s var(--fast), clip-path 0.6s var(--fast);
+  }
+  .setting-controls button {
+    transition: background-color 0.18s, color 0.18s;
+  }
+  .setting-caption > span {
+    transition: transform 0.5s var(--fast), opacity 0.25s;
+  }
+}
+.setting-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: fit-content;
+  max-width: 100%;
+  gap: 1rem;
+  margin-top: clamp(1.25rem, 1.8vw, 2rem);
+}
+.public-body #main-content .setting-links [data-button-variant] {
+  min-height: 3.625rem;
+  padding: 0.85em clamp(0.625rem, 2vw, 2.25rem);
+  gap: clamp(0.5rem, 1vw, 1rem);
+  font: 560 max(0.95em, 1rem)/1.38 var(--copy);
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setting-links svg {
+    transition: transform 0.22s var(--fast);
+  }
+  .setting-links a:is(:hover, :focus-visible) svg {
+    transform: translateX(4px);
+  }
+}
+/* Native snap scrolling works before the carousel enhancement loads. */
+.team-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.75rem, 2.5vw, 2.75rem);
+  margin-bottom: clamp(1.3rem, 2.4vw, 2.85rem);
+}
+.team-rail {
+  --card-gap: clamp(0.92rem, 1.55vw, 1.9rem);
+  --card-width: 25%;
+  --arrow-size: clamp(44px, 3.45vw, 56px);
+  --arrow-offset: max(calc(-1 * var(--edge) + 9px), calc(-1 * var(--arrow-size) - 0.75rem));
+  position: relative;
+}
+.team-window {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--divider) transparent;
+}
+.home-team[data-enhanced="true"] .team-window {
+  /* A second scroll offset would shift the centered portrait after a swipe. */
+  overflow: hidden;
+  overflow: clip;
+  scroll-snap-type: none;
+}
+.home-roster {
+  display: flex;
+  /* Leave the first slide at x=0 when a resize remeasures the transformed list. */
+  margin: 0 calc(-1 * var(--card-gap)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.home-team[data-enhanced="true"] .home-roster {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.home-roster > li {
+  flex: 0 0 var(--card-width);
+  display: flex;
+  padding-right: var(--card-gap);
+}
+.team-card {
+  --inset: clamp(1rem, 1.5vw, 1.85rem);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  color: white;
+  background: var(--ink);
+  border-radius: clamp(10px, 0.95vw, 16px);
+  scroll-snap-align: start;
+  -webkit-user-drag: none;
+}
+.team-portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--paper-shade);
+}
+.team-portrait img,
+.team-initials {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
+  object-position: center top;
+  transform-origin: center 18%;
 }
-.home-roster .people-caption {
-  padding: 0;
-  margin: 0;
+.team-initials {
+  display: grid;
+  place-items: center;
+  padding-bottom: 16%;
+  background: linear-gradient(145deg, var(--sky), var(--paper) 85%);
+  font: 400 clamp(3.9rem, 6vw, 7rem)/1 var(--heading);
+  letter-spacing: -0.04em;
+  color: var(--ink);
 }
-.home-roster .people-caption .people-role {
-  color: var(--muted);
-  font: 400 1em/1.4 var(--copy);
-  text-transform: none;
-  letter-spacing: normal;
+/* Keep eyes, hair and chin above the caption. Only fade the lower portrait. */
+.team-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgb(12 48 94 / 12%) 69%, rgb(12 48 94 / 55%) 79%, rgb(12 48 94 / 94%) 89%, var(--ink) 100%);
 }
-.home-roster .people-caption .read-link {
-  margin-top: 0.5rem;
+.team-caption {
+  position: relative;
+  flex: 1;
+  margin-top: -13%;
+  padding: 0 var(--inset) 0.86rem;
+  color: white;
 }
-.home-roster a:is(:hover, :focus-visible) .read-link {
-  text-decoration: underline;
+.public-body #main-content.home-page .team-caption h3 {
+  font-size: clamp(1.35rem, 1.78vw, 2.18rem);
+  color: white;
+  text-wrap: pretty;
+  letter-spacing: -0.015em;
 }
-.home-roster .people-credentials {
+.home-page .team-caption p {
+  margin-top: 0.36rem;
+  color: white;
+  font-size: max(0.95rem, var(--caption-size));
+  font-weight: 520;
+  line-height: 1.4;
+}
+.team-caption > span {
+  display: block;
+  margin-top: 0.21rem;
   font-size: var(--caption-size);
-  color: var(--muted);
-  margin-top: 0.24rem;
+  color: var(--sky);
+  line-height: 1.35;
+}
+.team-bio {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 0.76rem 0.86rem;
+  margin-inline: var(--inset);
+  border-top: 1px solid rgb(255 255 255 / 28%);
+  font-size: max(0.9375rem, var(--caption-size));
+  color: white;
+  font-weight: 560;
+}
+.team-bio svg {
+  flex: none;
+}
+.public-body #main-content .team-card:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -6px;
+  box-shadow: 0 0 0 3px var(--ink) inset;
+}
+.team-card:is(:hover, :focus-visible) .team-bio {
+  text-decoration: underline;
+  text-underline-offset: 0.23rem;
+}
+.team-arrows button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  border-radius: 50%;
+  background: white;
+  color: var(--ink);
+  border: 1px solid rgb(12 48 94 / 18%);
+  box-shadow: 0 3px 12px rgb(12 48 94 / 10%);
+}
+.team-arrows button:first-of-type {
+  left: var(--arrow-offset);
+}
+.team-arrows button:last-of-type {
+  right: var(--arrow-offset);
+}
+.team-arrows button:is(:active, :focus-visible) {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+@media (hover: hover) {
+  .team-arrows button:hover {
+    color: white;
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .team-portrait img {
+    transition: transform 0.52s var(--fast);
+  }
+  .team-bio svg {
+    transition: transform 0.26s var(--fast);
+  }
+  .team-arrows button {
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .team-card:is(:hover, :focus-visible) img {
+    transform: scale(1.035);
+  }
+  .team-card:is(:hover, :focus-visible) .team-bio svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media (max-width: 1119px) {
+  .team-rail {
+    --card-width: calc(100% / 3);
+  }
+}
+@media (max-width: 819px) {
+  .team-rail {
+    --card-width: 50%;
+  }
+}
+@media (max-width: 699px) {
+  .public-body #main-content.home-page .team-heading h2 {
+    font-size: clamp(1.52rem, 6.85vw, 2.12rem);
+  }
+  .public-body #main-content .team-heading [data-button-variant] {
+    max-width: 39%;
+    padding: 0.68em 0.85em;
+    font-size: 0.9rem;
+    line-height: 1.28;
+    text-wrap: balance;
+    min-height: 44px;
+  }
+  .team-heading svg {
+    display: none;
+  }
+}
+@media (max-width: 559px) {
+  .team-rail {
+    --card-width: min(79%, 19rem);
+    --card-gap: 0.75rem;
+    --arrow-offset: -9px;
+  }
+  /* The neighboring portraits are swipe cues. Keep partial words out of view. */
+  .home-team[data-enhanced="true"] [data-current="false"] :is(.team-caption, .team-bio) {
+    opacity: 0;
+  }
+}
+@media (max-width: 559px) and (prefers-reduced-motion: no-preference) {
+  .team-caption, .team-bio {
+    transition: opacity 0.18s ease-out;
+  }
 }
 .home-page .home-admissions {
   --ink: white;
@@ -474,12 +796,6 @@
   .home-pillars a:is(:hover, :focus-visible) h3 svg {
     transform: translateX(4px);
   }
-  .setting-choices button {
-    transition: opacity 0.18s;
-  }
-  .setting-choices button:hover {
-    opacity: 0.82;
-  }
 }
 @media (min-width: 901px) and (max-width: 1140px) {
   .home-page .opening .site-container {
@@ -491,12 +807,6 @@
   .home-actions svg {
     display: none;
   }
-  .home-roster li > :is(a, div) {
-    display: block;
-  }
-  .home-roster .people-image {
-    margin-bottom: 1.2rem;
-  }
 }
 @media (max-width: 900px) {
   .public-body #main-content.home-page {
@@ -504,7 +814,6 @@
     --h2: clamp(2rem, 5.3vw, 2.84rem);
   }
   .home-page .opening .site-container,
-  .home-setting .site-container,
   .home-page .home-admissions .site-container {
     display: flex;
     flex-direction: column;
@@ -578,45 +887,28 @@
     flex-wrap: wrap;
     gap: 0.4rem 1.5rem;
   }
-  .home-setting figure {
-    margin-top: 1.5rem;
+  .setting-gallery figcaption {
+    display: block;
+  }
+  .setting-controls {
+    margin-top: 1rem;
+  }
+  .setting-count {
+    margin-right: auto;
   }
   .setting-copy p {
     max-width: 60ch;
     font-size: 1.03em;
   }
-  .setting-links {
-    margin-top: 1.4rem;
-    gap: 0;
-  }
-
   .home-admissions p {
     max-width: 60ch;
   }
 }
-@media (min-width: 701px) and (max-width: 900px) {
-  .home-roster li > :is(a, div) {
-    display: block;
-  }
-  .home-roster .people-image {
-    margin-bottom: 1.1rem;
-  }
-}
 @media (max-width: 700px) {
-  .home-pillars ul,
-  .home-roster {
+  .home-pillars ul {
     grid-template-columns: 1fr;
   }
-  .home-roster {
-    gap: 1.4rem;
-  }
-  .home-page
-    :is(
-      .home-pillars header,
-      .home-pillars h2,
-      .home-team h2,
-      .home-team .home-label
-    ) {
+  .home-page :is(.home-pillars header, .home-pillars h2) {
     text-align: left;
   }
   .home-programs header {
@@ -678,55 +970,42 @@
     display: grid;
     gap: 0;
   }
-  .home-signature .read-link,
-  .setting-links .read-link {
+  .home-signature .read-link {
     display: flex;
     width: 100%;
     justify-content: space-between;
     padding-block: 0.95rem;
-    border-top: 1px solid var(--divider);
+    border-top: 1px solid rgb(255 255 255 / 35%);
   }
-  .home-signature .read-link {
-    border-color: rgb(255 255 255 / 35%);
-  }
-  .home-signature .read-link:last-child,
-  .setting-links .read-link:last-child {
+  .home-signature .read-link:last-child {
     padding-bottom: 0;
   }
+  .setting-gallery figcaption {
+    margin-bottom: 0.75rem;
+  }
+  .setting-view {
+    aspect-ratio: 1.94;
+    min-height: 11.5rem;
+  }
   .setting-choices {
-    gap: 0.55rem;
-    margin-top: 0.8rem;
+    --peek: max(44px, 13.5cqw);
+    --full: calc(100cqw - 2 * var(--step));
+    --first: var(--phone);
+  }
+  .setting-choices button::before {
+    background: linear-gradient(to top, rgb(10 35 65 / 93%), rgb(10 35 65 / 60%) 33%, transparent 71%);
   }
   .setting-links {
-    gap: 0;
-    margin-top: 1.85rem;
+    grid-template-columns: 1fr;
+    grid-auto-rows: 1fr;
+    width: 100%;
+    gap: 0.75rem;
   }
   .home-page .home-admissions .site-container > div {
     padding: 1.5rem;
   }
   .home-page .home-admissions .home-actions {
     width: 100%;
-  }
-  .home-roster li > :is(a, div) {
-    gap: 1.1rem;
-  }
-  .home-roster li + li {
-    padding-top: 1.4rem;
-    border-top: 1px solid var(--divider);
-  }
-  .home-roster .people-image {
-    flex-basis: 29%;
-    max-width: 7.4rem;
-  }
-  .home-roster .people-caption .read-link {
-    margin-top: 0.25rem;
-  }
-  .setting-choices button,
-  .setting-choices img {
-    min-height: 44px;
-  }
-  .setting-choices img {
-    height: 100%;
   }
 }
 @media (max-width: 545px) {

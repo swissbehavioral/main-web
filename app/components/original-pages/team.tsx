@@ -11,7 +11,7 @@ import { PageHero } from "../page-hero";
 import { Container } from "../ui/container";
 import { SectionIntro } from "../public-reading";
 import { People } from "../leadership-section";
-import { team as supplied } from "../../data/team";
+import { clinicalTeam, team as supplied } from "../../data/team";
 
 const disciplineIcons = [StethoscopeIcon, ChatsCircleIcon, UsersThreeIcon, FirstAidKitIcon, FlowerLotusIcon];
 
@@ -30,7 +30,11 @@ export default function TeamPage() {
             title={copy("Meet your care team")}
             description={team.pendingNotice}
           />
-          <People members={team.members} directory />
+          <People members={team.members.slice(0, clinicalTeam.length)} directory />
+          <h2 className="team-organization-heading" id="team-organization">
+            <T>{team.organizationHeading}</T>
+          </h2>
+          <People members={team.members.slice(clinicalTeam.length)} directory />
         </Container>
       </section>
       <section className="team-practice">

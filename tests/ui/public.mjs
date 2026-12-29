@@ -332,7 +332,10 @@ try {
     if (data.locale === "es") assert(experienceLinks.every(link => link.search === "?lang=es"));
     const choices = all(".setting-choices button");
     assert.equal(choices.length, 5);
-    const current = () => one("#setting-view img");
+    const current = () => one('#setting-view [aria-pressed="true"] img');
+    assert.equal(all("#setting-view img").length, 5);
+    assert.equal(new Set(choices.map(choice => one("img", choice).src)).size, 5);
+    assert(choices.every(choice => one("img", choice).getAttribute("loading") === "lazy"));
     const start = current().getAttribute("src");
     const selected = () => all('.setting-choices button[aria-pressed="true"]');
     assert.deepEqual(selected(), [choices[0]]);
@@ -340,16 +343,63 @@ try {
     for (const choice of [...choices.slice(1), choices[0]]) {
       await click(choice);
       assert.deepEqual(selected(), [choice]);
-      assert.equal(choice.getAttribute("aria-controls"), current().parentElement.id);
-      assert.equal(current().getAttribute("src"), one("img", choice).getAttribute("src"));
-      assert.equal(current().alt, choice.getAttribute("aria-label"));
+      assert.deepEqual(choices.filter(choice => choice.tabIndex === 0), [choice]);
+      assert.equal(current(), one("img", choice));
+      assert.equal(current().alt, choice.getAttribute("aria-description"));
     }
     assert.equal(current().getAttribute("src"), start);
-    assert.deepEqual(all(".setting-links a").map(a => a.pathname), ["/gallery/office", "/gallery/lodging"]);
-    assert.equal(all(".home-roster li").length, 3);
-    assert.deepEqual(all(".home-roster a").map(a => a.pathname), ["/team/brian-gadbois", "/team/kelly-caleb"]);
-    assert.match(one(".home-roster .people-listing").textContent, /Cecilia Williams/);
-    assert(!one(".home-roster .people-listing").querySelector("img, a"));
+    assert.match(start, /06-lodging-grounds/);
+    const [previous, toggle, next] = all(".setting-controls button");
+    assert([previous, toggle, next].every(button => button.getAttribute("aria-controls") === "setting-view"));
+    await click(toggle);
+    assert.equal(toggle.getAttribute("aria-label"), data.locale === "es" ? "Reproducir presentación" : "Play slideshow");
+    await click(previous);
+    assert.deepEqual(selected(), [choices[4]]);
+    await click(next);
+    assert.deepEqual(selected(), [choices[0]]);
+    await key(choices[0], "ArrowRight");
+    assert.deepEqual(selected(), [choices[1]]);
+    assert.match(choices[1].getAttribute("aria-label"), data.locale === "es" ? /Sala de grupo Centro de Oldsmar/ : /Group room Oldsmar Facility/);
+    await key(choices[1], "ArrowLeft");
+    assert.equal(current().getAttribute("src"), start);
+    await click(toggle);
+    assert.equal(toggle.getAttribute("aria-label"), data.locale === "es" ? "Pausar presentación" : "Pause slideshow");
+    const galleryLinks = all(".setting-links a");
+    assert.deepEqual(galleryLinks.map(a => a.pathname), ["/gallery/office", "/gallery/lodging"]);
+    assert.deepEqual(galleryLinks.map(a => a.dataset.buttonVariant), ["primary", "outline-dark"]);
+    if (data.locale === "es") assert(galleryLinks.every(link => link.search === "?lang=es"));
+    const directory = one("#clinical-team .team-heading [data-button-variant]");
+    assert.equal(directory.pathname, "/team");
+    assert.equal(directory.textContent, data.locale === "es" ? "Ver todo el equipo" : "Meet the full team");
+    if (data.locale === "es") assert.equal(directory.search, "?lang=es");
+    const arrows = all("#clinical-team button");
+    assert.equal(arrows.length, 2);
+    assert(arrows.every(button => button.getAttribute("aria-controls") === "team-profiles"));
+    assert.deepEqual(arrows.map(button => button.getAttribute("aria-label")), data.locale === "es"
+      ? ["Miembro anterior del equipo", "Siguiente miembro del equipo"]
+      : ["Previous team member", "Next team member"]);
+    const cards = all(".home-roster a");
+    assert.equal(all(".home-roster li").length, 6);
+    assert.equal(one('.home-roster li[data-current="true"] a').pathname, "/team/ali-mirza");
+    assert.deepEqual(cards.map(a => a.pathname), [
+      "/team/ali-mirza", "/team/brian-gadbois", "/team/kelly-caleb",
+      "/team/cecilia-williams", "/team/alaa-barhoom", "/team/ashley-quigley",
+    ]);
+    assert(cards.every(card => one(".team-caption h3", card).textContent && one(".team-caption p", card).textContent));
+    assert(cards.every(card => one(".team-bio", card).textContent === (data.locale === "es" ? "Leer biografía" : "Read biography")));
+    if (data.locale === "es") assert(cards.every(card => card.search === "?lang=es"));
+    assert.deepEqual(all(".home-roster .team-initials").map(el => el.textContent), ["AB"]);
+    const pictures = all(".home-roster img");
+    assert.equal(pictures.length, 5);
+    assert(pictures.every(img => img.src.endsWith(".webp") && img.getAttribute("loading") === "lazy" && img.srcset.includes("320w")));
+    const cecilia = one('.home-roster a[href^="/team/cecilia-williams"]');
+    assert.match(cecilia.textContent, /Cecilia Williams/);
+    assert.match(cecilia.textContent, /DNP, APRN, FNP, PMHNP-BC/);
+    assert.equal(one("img", cecilia).getAttribute("src"), "/images/team/cecilia-williams.webp");
+    const certification = one("#settings .residence-certification");
+    assert.equal(certification.pathname, "/licensing");
+    assert.equal(certification.hash, "#farr");
+    if (data.locale === "es") assert.equal(certification.search, "?lang=es");
     const menus = all(".footer-paths h3 button");
     assert.equal(menus.length, 4);
     for (const toggle of menus) {
@@ -366,6 +416,67 @@ try {
   }
   media.pause = originals.pause;
   console.log("PASS: both languages, facility photo selection, clinical directory, mobile footer and gallery links.");
+
+  // Drive just the gallery clock. jsdom does not fetch the WebP files.
+  const { SettingGallery } = await component("setting-gallery");
+  const timers = { setTimeout: w.setTimeout, clearTimeout: w.clearTimeout };
+  let tick;
+  try {
+    w.setTimeout = (callback, delay, ...args) => {
+      if (delay !== 2000) return timers.setTimeout(callback, delay, ...args);
+      assert(!tick, "Only one automatic advance should be pending");
+      tick = callback;
+      return -1;
+    };
+    w.clearTimeout = id => {
+      if (id === -1) tick = undefined;
+      else timers.clearTimeout(id);
+    };
+    await render("/", en, h(SettingGallery, null, "Facility"));
+    const slides = all(".setting-choices button");
+    const selected = () => slides.findIndex(button => button.getAttribute("aria-pressed") === "true");
+    const advance = () => act(async () => {
+      assert(tick, "Expected a two-second timer");
+      const callback = tick;
+      tick = undefined;
+      callback();
+    });
+    await advance();
+    assert.equal(selected(), 0, "Keep the current photo until the next one has loaded");
+    await act(async () => fireEvent.load(one("img", slides[1])));
+    assert.equal(selected(), 1);
+    const pointer = (type, target) => act(async () => {
+      const event = new w.MouseEvent(type, { bubbles: true });
+      Object.defineProperty(event, "pointerType", { value: "mouse" });
+      fireEvent(target, event);
+    });
+    await pointer("pointerover", slides[2]);
+    assert.equal(selected(), 2);
+    assert.equal(tick, undefined, "Hover suspends rotation");
+    await pointer("pointerout", slides[2]);
+    assert(tick, "Leaving the gallery restarts the interval");
+    await click(".setting-controls button:nth-of-type(2)");
+    assert.equal(tick, undefined, "Manual pause survives pointer movement");
+    await pointer("pointerover", slides[0]);
+    await pointer("pointerout", slides[0]);
+    assert.equal(tick, undefined);
+    await click(".setting-controls button:nth-of-type(2)");
+    for (const slide of slides) {
+      Object.defineProperties(one("img", slide), {
+        complete: { value: true },
+        naturalWidth: { value: 768 },
+      });
+    }
+    for (const index of [1, 2, 3, 4, 0]) {
+      await advance();
+      assert.equal(selected(), index);
+    }
+    console.log("PASS: two-second gallery rotation, delayed loading, hover, resume, manual pause and wraparound.");
+  } finally {
+    await act(async () => root.render(null));
+    Object.assign(w, timers);
+  }
+  assert.equal(tick, undefined, "The gallery clears its timer when leaving the homepage");
 
   await render("/faq?lang=es", es, h(Faq));
   const search = one("input[type=search]");
@@ -500,10 +611,12 @@ try {
     assert.equal(one("img", lodging).getAttribute("src"), lodgingPhotos[0].src);
   }
   console.log("PASS: both locations are visible, lazy, independently navigable and localized.");
-  for (const photos of [officePhotos, lodgingPhotos]) {
+  const { galleries } = await vite.ssrLoadModule("/app/data/utility-pages.ts");
+  for (const { photos } of Object.values(galleries)) {
     await render("/gallery", en, h(FacilityGallery, { id: "facility", photos, label: "Facility" }));
     const viewer = one("dialog");
     const pictures = all(".photo-collection-grid button");
+    assert.equal(pictures.length, 9);
     assert.equal(pictures.length, photos.length);
     assert.equal(viewer.querySelector("img"), null);
     await click(pictures[0]);
@@ -514,6 +627,11 @@ try {
     assert.equal(one("img", viewer).alt, photos[0].caption);
     await click(".photo-viewer-toolbar button");
     assert(!viewer.open);
+    for (const [index, picture] of pictures.entries()) {
+      await click(picture);
+      assert.equal(one("img", viewer).alt, photos[index].caption);
+      await click(".photo-viewer-toolbar button");
+    }
   }
   console.log("PASS: both facility galleries open on demand, cycle, and close.");
 

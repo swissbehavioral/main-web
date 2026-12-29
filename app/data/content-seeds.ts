@@ -22,7 +22,7 @@ import {
   hero,
 } from "./site";
 import { home } from "./home";
-import { team } from "./team";
+import { clinicalTeam, organizationalTeam, team, type TeamMember } from "./team";
 import {leadership,leadershipMembers,facility} from "./recovered-content";
 import { licensing } from "./licensing";
 import type { ContentBlock, ContentDocument } from "../lib/content.types";
@@ -37,6 +37,11 @@ const pillars = () => [
   h(approach.heading),
   p(approach.intro),
   ...approach.pillars.flatMap((x) => [h(x.title), p(x.body)]),
+];
+const memberBlocks = (member: TeamMember) => [
+  h(member.name), p(member.role),
+  ...(member.credentials ? [p(member.credentials)] : []),
+  ...(member.bio ? [p(member.bio)] : []),
 ];
 const leadershipBlocks = () => [h(leadership.title),p(leadership.intro),...leadershipMembers.flatMap(member=>[h(member.name),p(member.role),p(member.credentials)])];
 const facilityBlocks = () => [h(facility.settingTitle),p(facility.settingText),list([facility.settingList1,facility.settingList2,facility.settingList3]),h(facility.lodgingTitle),p(facility.lodgingText),p(facility.lodgingNote)];
@@ -136,7 +141,7 @@ export const pageSeeds: ContentDocument[] = [
       h(home.signature.heading), p(home.signature.text),
       h(home.setting.heading), p(home.setting.text), p(home.setting.detail),
       h(home.team),
-      ...team.members.flatMap(member => [h(member.name), p(member.role)]),
+      ...clinicalTeam.flatMap(member => [h(member.name), p(member.role)]),
       h(home.admissions.heading), p(home.admissions.text),
     ],
   ),
@@ -160,7 +165,9 @@ export const pageSeeds: ContentDocument[] = [
       p(team.pendingNotice),
       h("How our care team is structured"),
       ...team.disciplines.flatMap((x) => [h(x.title), p(x.body)]),
-      ...team.members.flatMap(member=>[h(member.name),p(member.role),...(member.credentials ? [p(member.credentials)] : []),...(member.bio ? [p(member.bio)] : [])]),
+      ...clinicalTeam.flatMap(memberBlocks),
+      h(team.organizationHeading),
+      ...organizationalTeam.flatMap(memberBlocks),
     ],
     "Add verified staff names, credentials, license numbers, biographies, and approved photos.",
   ),
@@ -181,6 +188,9 @@ export const pageSeeds: ContentDocument[] = [
       h(licensing.facility.heading),
       p(licensing.facility.body),
       p(licensing.facility.address),
+      h(licensing.residence.authority),
+      p(licensing.residence.certification),
+      p(licensing.residence.description),
     ],
     "Confirm the actual licenses, certification status, and supporting details before approving updates.",
   ),

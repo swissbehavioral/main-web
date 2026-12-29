@@ -1,18 +1,20 @@
 import { ArrowRightIcon, PhoneCallIcon } from "@phosphor-icons/react/ssr";
-import { useState } from "react";
 import { photos } from "../../data/facility-photos";
 import { home } from "../../data/home";
 import { site } from "../../data/site";
-import { team } from "../../data/team";
+import type { TeamEdits } from "../../lib/staff-profile";
 import { HomeCookieSlot } from "../cookie-consent";
 import { FacilityImage } from "../facility-image";
 import { AdmissionsActions, Hero } from "../hero";
-import { People } from "../leadership-section";
-import { LocaleLink as Link, T, useTranslate } from "../locale";
-import { usePageData, usePageText } from "../page-copy";
+import { TeamCarousel } from "../team-carousel";
+import { ResidenceCertification } from "../residence-certification";
+import { SettingGallery } from "../setting-gallery";
+import { LocaleLink as Link, T } from "../locale";
+import { usePageData } from "../page-copy";
 import { TextLink } from "../public-reading";
 import { PillarIcon } from "../pillar-icon";
 import { Statistics } from "../statistics";
+import { ButtonLink } from "../ui/button";
 import { Container } from "../ui/container";
 
 const halfPage = "(min-width: 1680px) 730px, (min-width: 900px) 44vw, 92vw";
@@ -119,18 +121,8 @@ function Philosophy() {
   );
 }
 
-const scenes = [
-  photos.grounds,
-  photos.group,
-  photos.bedroom,
-  photos.breakfast,
-  photos.recreation,
-];
-
 function Setting() {
   const setting = usePageData(home.setting);
-  const t = useTranslate();
-  const [selected, select] = useState(0);
   return (
     <section
       id="settings"
@@ -138,82 +130,34 @@ function Setting() {
       aria-labelledby="facility-heading"
     >
       <Container>
-        <div className="setting-copy">
-          <h2 id="facility-heading">
-            <T>{setting.heading}</T>
-          </h2>
-          <p>
-            <T>{setting.text}</T>
-          </p>
-          <p>
-            <T>{setting.detail}</T>
-          </p>
-        </div>
-        <figure>
-          <div
-            className="setting-view"
-            id="setting-view"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <FacilityImage
-              key={selected}
-              photo={scenes[selected]}
-              sizes="(min-width: 1680px) 810px, (min-width: 900px) 50vw, 92vw"
-            />
+        <SettingGallery>
+          <div className="setting-copy">
+            <h2 id="facility-heading">
+              <T>{setting.heading}</T>
+            </h2>
+            <p>
+              <T>{setting.text}</T>
+            </p>
+            <p>
+              <T>{setting.detail}</T>
+            </p>
+            <ResidenceCertification />
           </div>
-          <div
-            className="setting-choices"
-            role="group"
-            aria-label={t("Facility and lodging photos")}
-          >
-            {scenes.map((photo, i) => (
-              <button
-                key={photo.src}
-                type="button"
-                onClick={() => select(i)}
-                aria-controls="setting-view"
-                aria-pressed={selected === i}
-                aria-label={t(photo.caption)}
-              >
-                <FacilityImage
-                  photo={photo}
-                  sizes="(min-width: 1680px) 150px, (min-width: 900px) 10vw, 18vw"
-                />
-              </button>
-            ))}
-          </div>
-        </figure>
+        </SettingGallery>
         <div className="setting-links">
-          <TextLink to="/gallery/office">
-            <T>Explore the Oldsmar facility</T>
-          </TextLink>
-          <TextLink to="/gallery/lodging">
-            <T>Explore Safety Harbor lodging</T>
-          </TextLink>
+          <ButtonLink to="/gallery/office" size="lg">
+            <span>
+              <T>Explore the Oldsmar facility</T>
+            </span>
+            <ArrowRightIcon size={20} aria-hidden />
+          </ButtonLink>
+          <ButtonLink to="/gallery/lodging" size="lg" variant="outline-dark">
+            <span>
+              <T>Explore Safety Harbor lodging</T>
+            </span>
+            <ArrowRightIcon size={20} aria-hidden />
+          </ButtonLink>
         </div>
-      </Container>
-    </section>
-  );
-}
-
-function ClinicalTeam() {
-  const copy = usePageText();
-  const members = usePageData(team.members);
-  return (
-    <section
-      className="home-team"
-      id="clinical-team"
-      aria-labelledby="leadership-heading"
-    >
-      <Container>
-        <p className="home-label">
-          <T>Our clinical team</T>
-        </p>
-        <h2 id="leadership-heading">
-          <T>{copy(home.team)}</T>
-        </h2>
-        <People members={members} compact />
       </Container>
     </section>
   );
@@ -250,7 +194,7 @@ function Admissions() {
   );
 }
 
-export default function Home() {
+export default function Home({ staff }: { staff?: TeamEdits }) {
   return (
     <main id="main-content" className="home-page">
       <Hero />
@@ -258,7 +202,7 @@ export default function Home() {
       <ProgramOverview />
       <Philosophy />
       <Setting />
-      <ClinicalTeam />
+      <TeamCarousel staff={staff} />
       <Admissions />
       <HomeCookieSlot />
     </main>

@@ -1,9 +1,10 @@
 import { MapPinAreaIcon } from "@phosphor-icons/react/ssr";
-import { T } from "../locale";
+import { LocaleLink, T } from "../locale";
 import { usePageData, usePageText } from "../page-copy";
 import { PageHero } from "../page-hero";
 import { Container } from "../ui/container";
-import { dcfDirectory, dcfLicense, licensing as base } from "../../data/licensing";
+import { dcfDirectory, dcfLicense, farrDirectory, licensing as base } from "../../data/licensing";
+import { galleries } from "../../data/utility-pages";
 
 export default function LicensingPage() {
   const copy = usePageText();
@@ -42,6 +43,21 @@ export default function LicensingPage() {
                 </div>
               </li>
             ))}
+            <li id="farr">
+              <div>
+                <h3><T>{licensing.residence.authority}</T></h3>
+                <p className="license-status"><T>{licensing.residence.certification}</T></p>
+              </div>
+              <div>
+                <p className="license-scope">
+                  <LocaleLink to="/gallery/lodging"><T>{galleries.lodging.title}</T></LocaleLink>
+                </p>
+                <a className="read-link" href={farrDirectory} target="_blank" rel="noreferrer">
+                  <T>Verify FARR certification</T> <span aria-hidden>↗</span>
+                </a>
+                <p><T>{licensing.residence.description}</T></p>
+              </div>
+            </li>
           </ul>
         </Container>
       </section>

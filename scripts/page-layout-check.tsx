@@ -1,6 +1,6 @@
 import { StaffProfile } from "../app/components/staff-profile";
 import { getStaffProfile } from "../app/lib/staff-profile";
-import { hasStaffProfile, team } from "../app/data/team";
+import { hasStaffProfile, homeTeam, team } from "../app/data/team";
 import { ResourcesExperience } from "../app/components/resources-experience";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -76,8 +76,13 @@ function checkPhotoPlacements() {
   for (const photo of [photos.grounds, photos.group, photos.bedroom, photos.breakfast, photos.recreation]) assert(sections[4].includes(photo.src));
   assert(sections[4].indexOf(photos.grounds.src) < sections[4].indexOf(photos.bedroom.src));
   for (const location of ["office", "lodging"]) assert(sections[4].includes('href="/gallery/' + location + '"'));
-  for (const member of team.members) {
-    assert(sections[5].includes(member.name) && sections[5].includes(member.role));
+  assert(sections[4].includes('href="/licensing#farr"'));
+  assert(sections[5].includes('href="/team"'));
+  assert.equal(homeTeam[0].id, "ali-mirza");
+  assert.equal(homeTeam.length, team.members.filter(hasStaffProfile).length);
+  assert.deepEqual([...sections[5].matchAll(/href="\/team\/([^"]+)"/g)].map(match => match[1]), homeTeam.map(member => member.id));
+  for (const member of homeTeam) {
+    assert(sections[5].includes(member.name) && sections[5].includes(member.role.replace(/&/g, "&amp;")));
     assert.equal(sections[5].includes('href="/team/' + member.id + '"'), hasStaffProfile(member));
   }
   assert(sections[6].includes(photos.admissions.src) && sections[6].includes('href="tel:+16562323504"'));
@@ -121,13 +126,17 @@ function checkPhotoPlacements() {
     assert(page("area-co-occurring-conditions").includes('/what-we-treat/' + slug + '-and-substance-use'));
   }
   const license = page("licensing");
+  assert.doesNotMatch(license, /AHCA|Agency for Health Care Administration|in progress/i);
+  assert.match(license, /209 State St E, Oldsmar/);
   assert.match(license, /Active · Probationary license/);
   assert.match(license, /LIC-01059715/);
   assert.match(license, /December 4, 2026 through March 3, 2027/);
   assert.match(license, /sudprovidersearch\.myflfamilies\.com/);
+  assert.match(license, /id="farr"[\s\S]*FARR Level IV certification[\s\S]*Safety Harbor/);
+  assert.match(license, /href="https:\/\/farr-portal\.org\/certified-homes\?q=Swiss"/);
   for (const location of ["office", "lodging"]) {
     const html = page("gallery-" + location);
-    assert.equal(html.match(/<img /g)?.length, 5, "Only gallery thumbnails should render until opened");
+    assert.equal(html.match(/<img /g)?.length, 9, "Only gallery thumbnails should render until opened");
     assert(!html.match(/<dialog[^>]*>[\s\S]*?<img [\s\S]*?<\/dialog>/));
     assert.doesNotMatch(html, /<video\b|philippe-park\.(?:mp4|webp)/);
     assert.equal(html.includes('id="park-heading"'), location === "lodging");
@@ -228,7 +237,12 @@ export function checkPageLayouts() {
     assert.equal(getStaffProfile(teamSeed,member.id)?.bio,member.bio,'Profile must preserve the complete supplied biography');
     assert(render(teamSeed).includes(`/team/${member.id}`),'Directory must link to dedicated profiles');
     assert(!render(teamSeed).includes('<dialog'),'Staff directory must not contain biography modals');
-    assert(renderProfile(teamSeed,member.id).includes(member.photo));
+    const profile = renderProfile(teamSeed, member.id);
+    assert(profile.includes('href="/speak-with-admissions"'));
+    if (member.photo) assert(profile.includes(member.photo));
+    else assert.doesNotMatch(profile, /<img\b|class="portrait-portrait"/);
+    assert.equal(profile.match(/<div class="portrait-biography">[\s\S]*?<\/div>/)?.[0].match(/<p>/g)?.length,
+      member.bio.split("\n\n").length, member.name + " biography paragraphs");
   }
   assert.equal(getStaffProfile(teamSeed,'unknown-profile'),undefined);
   assert.deepEqual(

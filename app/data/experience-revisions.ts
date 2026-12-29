@@ -94,6 +94,15 @@ export const experienceRevisions: Record<string, ScopeRevision> = {
   },
   "page-team": {
     length: 24,
+    // Original fields through Cecilia's role, followed by newly supplied profiles.
+    sources: [
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+      null, null, null, null, null, null, null, null, null, null, null, null, null,
+    ],
+    fields: {
+      seoTitle: "Our Team · Clinical & Medical Staff | Swiss Behavioral Health",
+      metaDescription: "Meet the medical and clinical team supporting adults in substance use treatment at Swiss Behavioral Health in Oldsmar, Florida.",
+    },
     blocks: {
       "20": "LCSW, MCAP",
     },
@@ -110,10 +119,29 @@ export const experienceRevisions: Record<string, ScopeRevision> = {
       eyebrow: "START A COVERAGE REVIEW",
     },
   },
-  "page-gallery-lodging": {
+  "page-faq": {
+    length: 45,
+    blocks: { 40: "Florida’s DCF directory does not list psychiatric services at our Oldsmar facility. Please ask Admissions about coordinating care with your own provider if you need psychiatric assessment or medication management." },
+  },
+  "page-licensing": {
+    length: 12,
+    // Keep the DCF and facility fields. Retire the four application fields
+    // without moving old application text into the address or facility copy.
+    sources: [0, 1, 2, 3, 4, 9, 10, 11, null, null, null],
+    fields: {
+      seoTitle: "Florida Licensing and Scope of Care | Swiss Behavioral Health",
+      metaDescription: "View Swiss Behavioral Health’s Florida DCF license, the substance use treatment services it covers in Oldsmar, and how to verify the license.",
+    },
+  },
+  // Each gallery follows the new tile order. Match the five original captions
+  // to their photographs and leave the two Philippe Park fields at the end.
+  "page-gallery-office": {
     length: 6,
-    // Preserve the admissions link and five captions when adding the park text.
-    sources: [0, 1, 2, 3, 4, 5, null, null],
+    sources: [0, 3, 2, 4, null, 1, null, null, 5, null],
+  },
+  "page-gallery-lodging": {
+    length: 8,
+    sources: [0, 3, 2, 4, null, 1, null, null, 5, null, 6, 7],
     fields: {
       summary:
         "Supportive lodging is separately located in Safety Harbor, a short drive from the Oldsmar clinical office.",

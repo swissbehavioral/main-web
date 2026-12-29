@@ -1,16 +1,16 @@
 ---
 title: "Current state"
-updated: 2026-12-24
+updated: 2026-12-29
 tags: [sbh, context-vault]
 ---
 
 # Current state
 
-## Public website · 24 December 2026
+## Public website · 29 December 2026
 
 The current work is on `main`. See [[../02-Architecture/Visual-Design-System|Public design]] and the [December review](../../docs/operations/SBH-DECEMBER-REVIEW.md). The seven-section homepage links to the full program and facility pages. What We Treat groups the existing resources under alcohol addiction, drug addiction and co-occurring mental health. The standalone primary mental health and OJV plans have been withdrawn.
 
-DCF lists an active probationary license at the Oldsmar clinical site through 3 March 2027. The AHCA application is separate. The Safety Harbor address is for eligible participants’ supportive lodging. The clinical team includes Cecilia Williams with an initials placeholder.
+DCF lists an active probationary license at the Oldsmar clinical site through 3 March 2027. The Safety Harbor recovery residence has [FARR Level IV certification](https://farr-portal.org/certified-homes?q=Swiss). The Team page groups six biographies into clinical staff and leadership. The manual homepage carousel starts with Ali Mirza and links to all six biographies. Only Alaa Barhoom’s photo is pending.
 
 ## Earlier audit
 

@@ -1,6 +1,6 @@
 # Swiss Behavioral Health · December review
 
-Updated 26 December 2026. The current review covers the public experience on `main`. The earlier November scope and the alternate design are historical.
+Updated 29 December 2026. The current review covers the public experience on `main`. The earlier November scope and the alternate design are historical.
 
 ## Review the visitor experience
 
@@ -10,14 +10,15 @@ The hero, Three Pillars and clinical team use the v8 prototype’s ivory `#F7F5F
 2. Open **What We Treat** for Alcohol Addiction, Drug Addiction and Co-Occurring Mental Health. The Drug Addiction page links to ten educational guides. Keep primary mental health services off the site until separately approved.
 3. Verify that detox leads to coordination with an outside provider. **What Happens When You Call** is on the Admissions page. The full continuing-care visual is on **Support Beyond Treatment**.
 4. Follow the Oldsmar and Safety Harbor links. The two locations serve different purposes. See the [photo inventory](../PHOTO-INVENTORY.md) for all 15 placements.
-5. Check Brian Gadbois and Kelly Caleb’s profile links on the homepage and team directory. Cecilia Williams has a name, role and initials until her approved materials arrive.
+5. Open the homepage team section. Ali Mirza appears first and the cards stay in place until someone swipes, presses an arrow or uses the keyboard. Check all six profiles in both languages. **Meet the full team** beside the heading opens the directory. Each profile ends with **Speak with Admissions** and **Back to our team**.
 
 ## Licensing and open items
 
 - The [Florida DCF provider directory](https://sudprovidersearch.myflfamilies.com/) showed an active probationary license for Swiss Behavioral Health LLC, Oldsmar, on 24 December 2026. Search for license **LIC-01059715**. Its term runs from 4 December 2026 through 3 March 2027. Recheck the listing on renewal before updating `app/data/licensing.ts` and its Spanish text.
-- DCF lists Day or Night Treatment, Intensive Outpatient Treatment and Outpatient Treatment. The AHCA application remains separate. Only add certification credentials once awarded.
-- Exact schedules, transportation arrangements and in-house psychiatric services still need confirmation. Avoid inferring services from a professional title.
-- Obtain Cecilia’s approved portrait and biography before creating her full profile. Kelly's supplied portrait was digitally adapted to match the other staff. Confirm that treatment of the image before public release.
+- DCF lists Day or Night Treatment, Intensive Outpatient Treatment and Outpatient Treatment. The AHCA application is omitted from the public licensing list.
+- The [FARR directory](https://farr-portal.org/certified-homes?q=Swiss) lists Swiss Behavioral Health at Level IV. This certification applies to the [Safety Harbor recovery residence](https://www.soberpinellas.org/directory/31). The homepage and lodging gallery link to `/licensing#farr`.
+- The supplied biography confirms Cecilia Williams provides psychiatric evaluations and medication management within individualized treatment. Exact schedules and transportation arrangements still need confirmation.
+- Alaa Barhoom’s photo is pending. Brian Gadbois and Kelly Caleb now use their supplied portraits with the original clothing and backgrounds. Review Cecilia Williams’s enlarged photo against the supplied JPEG before release.
 
 ## Reviewing and editing
 

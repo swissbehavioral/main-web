@@ -45,7 +45,7 @@ export const navigationPanels: Record<NavigationPanelId, { label: string; groups
           { label: "Our story & approach", to: "/about" },
           { label: "Our team", to: "/team" },
           { label: "Support Beyond Treatment", to: "/support-beyond-treatment" },
-          { label: "Licensing", to: "/licensing" },
+          { label: "Licensing & certification", to: "/licensing" },
         ],
       },
       {
