@@ -14,7 +14,8 @@ app.use((req,res,next)=>{
  const nonce=createNonce();res.locals.cspNonce=nonce;
  const url=new URL(req.originalUrl,`${req.protocol}://${req.get('host')}`);
  for(const [key,value]of Object.entries(securityHeaders(url.href,nonce,production)))res.setHeader(key,value);
- if(production && !['127.0.0.1','localhost'].includes(canonical.hostname) && (req.protocol!=='https:'||req.hostname!==canonical.hostname))return res.redirect(308,canonical.origin + url.pathname + url.search);
+ // Express req.protocol omits the colon that URL.protocol includes.
+ if(production && !['127.0.0.1','localhost'].includes(canonical.hostname) && (req.protocol!=='https'||req.hostname!==canonical.hostname))return res.redirect(308,canonical.origin + url.pathname + url.search);
  if(Number(req.headers['content-length'])>1_048_576)return res.status(413).send('This submission is too large.');
  if(req.method==='POST'&&(req.path==='/admin/login'||req.path==='/api/lead'||req.path==='/api/chat')){
   const now=Date.now(), key=`${req.path}:${req.ip}`;let item=attempts.get(key);if(!item||item.until<now)item={count:0,until:now+60000};attempts.set(key,item);
@@ -29,6 +30,6 @@ app.use(express.static('build/client',{maxAge:'1h',dotfiles:'deny',index:false})
 const build=await import('./build/server/index.js');
 app.all('*',createRequestHandler({build,mode:production?'production':'development',getLoadContext:(_req,res)=>({cspNonce:res.locals.cspNonce,securityApplied:true})}));
 app.use((error,_req,res,_next)=>{console.error('[server] Request failed',{code:error?.code||'request_error'});if(!res.headersSent)res.status(500).send('The service is temporarily unavailable. Please try again.');});
-const server=app.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1',()=>console.log(`SBH server ready on port ${process.env.PORT||3000}`));
+const server=app.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1',()=>console.log(`SBH server ready on port ${server.address().port}`));
 server.requestTimeout=30000;server.headersTimeout=15000;
 for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>server.close(()=>process.exit(0)));
