@@ -6,7 +6,9 @@ tags: [sbh, context-vault]
 
 # VPS deployment
 
-Status: **proposed runbook; no VPS inspected or changed**.
+**Historical proposal only.** For deployment of the existing site, use the
+[current VPS handoff](../../deploy/vps/HERMES.md). Keep the existing Appwrite
+project, individual staff accounts and signing secret.
 
 1. Inventory the VPS: OS, CPU/RAM/disk, Docker/Compose, existing reverse proxy, domain/DNS and backup destination. None are confirmed yet.
 2. Deploy Appwrite as a separate Docker Compose stack using the official installation guide. The guide checked on this date lists a minimum of 2 CPU cores, 4 GB RAM and 2 GB swap; allow additional capacity for the website and actual load. Coordinate proxy ports if sharing a VPS.

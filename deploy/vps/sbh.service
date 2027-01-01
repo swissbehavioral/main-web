@@ -1,0 +1,31 @@
+[Unit]
+Description=Swiss Behavioral Health website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sbh
+Group=sbh
+WorkingDirectory=/srv/sbh/current
+EnvironmentFile=/etc/sbh/runtime.env
+ExecStart=/usr/bin/node server.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=35
+UMask=0027
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+LimitCORE=0
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

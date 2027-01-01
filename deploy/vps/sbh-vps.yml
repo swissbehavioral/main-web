@@ -1,0 +1,63 @@
+# Install as .github/workflows/sbh-vps.yml after provisioning the target.
+name: SBH website
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Full reviewed main commit for the VPS
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: bash deploy/vps/ci.sh
+
+  release:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.approved_sha == github.sha
+    runs-on: ubuntu-24.04
+    environment: production
+    concurrency:
+      group: sbh-vps-release
+      cancel-in-progress: false
+    timeout-minutes: 20
+    permissions: {}
+    steps:
+      - name: Release the reviewed commit
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+          VPS_KEY: ${{ secrets.VPS_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$VPS_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$VPS_PORT" =~ ^[0-9]{1,5}$ ]]
+          [[ -n "$VPS_KEY" && -n "$VPS_KNOWN_HOSTS" ]]
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf -- "$keys"' EXIT
+          printf '%s\n' "$VPS_KEY" > "$keys/key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$keys/known_hosts"
+          unset VPS_KEY VPS_KNOWN_HOSTS
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$keys/known_hosts" -o ConnectTimeout=10 \
+            -p "$VPS_PORT" -i "$keys/key" "sbhdeploy@$VPS_HOST" "deploy $GITHUB_SHA"

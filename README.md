@@ -16,6 +16,8 @@ dashboard).
 > architecture, page specs, acceptance criteria) and **`docs/BUILD-LOG.md`**
 > (what is built and verified).
 >
+> **Deploying to a VPS?** Use the [Hermes handoff](deploy/vps/HERMES.md) for the Node 24 service, Appwrite configuration, Nginx, CI/CD and rollback. It supersedes the older VPS examples. The [Cloudflare Worker](docs/CLOUDFLARE.md) has a separate deployment path.
+>
 > **New here? Start with [`docs/RUN-GUIDE.md`](docs/RUN-GUIDE.md)** — install,
 > dev/production commands, the admin dashboard walkthrough, where to change
 > content, HTTP endpoints, troubleshooting and the pre-launch checklist. The
@@ -58,21 +60,21 @@ cp .env.example .env   # configure secrets (see below)
 npm run dev            # → http://localhost:5173
 ```
 
-The site runs without any backend configured: leads are written to a local
-`storage/leads.json` (gitignored) and the admin panel uses a shared password.
+Local development supports a file store and shared login. Production requires
+Appwrite and individual staff authentication.
 
 ### Environment
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `SESSION_SECRET` | production | Signs the admin session cookie (`openssl rand -hex 32`) |
-| `ADMIN_PASSWORD` | production* | Shared admin password (*unless using Appwrite Auth) |
-| `ADMIN_EMAIL` | optional | Restricts the shared-password login to one email |
-| `APPWRITE_ENDPOINT` / `APPWRITE_PROJECT_ID` / `APPWRITE_API_KEY` | optional | Switch lead storage to Appwrite |
-| `APPWRITE_AUTH_ENABLED` | optional | Use Appwrite users for admin login |
-| `SITE_URL` | optional | Absolute origin used in `sitemap.xml` |
+| `SESSION_SECRET` | production | Signs sessions and protects insurance data. Preserve the exact existing value during migrations. |
+| `ADMIN_PASSWORD` / `ADMIN_EMAIL` | local development only | Shared development login |
+| `APPWRITE_ENDPOINT` / `APPWRITE_PROJECT_ID` / `APPWRITE_API_KEY` | production | HTTPS endpoint and server credentials |
+| `APPWRITE_AUTH_ENABLED` | production | Must be `true` |
+| `PUBLIC_ORIGIN` / `SITE_URL` | VPS | Canonical HTTPS origin and sitemap origin |
+| `TRUST_PROXY` | VPS with local Nginx | Set to `loopback` for the supplied template |
 
-### Appwrite backend (recommended for production)
+### Appwrite bootstrap for a fresh development project
 
 ```bash
 # 1. fill in APPWRITE_ENDPOINT / PROJECT_ID / API_KEY in .env
@@ -91,10 +93,8 @@ npm run build          # client + server bundles → ./build
 PORT=3000 npm run start:env   # serve ./build/server/index.js with .env loaded
 ```
 
-> `react-router-serve` does **not** read `.env` on its own, and it picks a random
-> port if `PORT` is unset. Use `npm run start:env` locally, or supply variables
-> from your process manager and use `npm start`. Details, reverse-proxy and
-> systemd examples: **[`docs/RUN-GUIDE.md`](docs/RUN-GUIDE.md) §5**.
+> `npm start` runs the Express entry `server.mjs` on `127.0.0.1:3000` by default.
+> Inject the service environment at runtime. [Deployment and verification](deploy/vps/HERMES.md)
 
 ## Project layout
 
@@ -125,7 +125,7 @@ storage/                    # Local lead store fallback (gitignored)
 4. **Legal review**: Privacy Policy, Notice of Privacy Practices and Terms of
    Use (`app/data/legal.ts`) are structured drafts and need Client + counsel
    sign-off.
-5. **Secrets**: set `SESSION_SECRET` (+ `ADMIN_PASSWORD` or Appwrite Auth).
+5. **Secrets**: preserve the signing secret and use Appwrite staff authentication.
 6. **Compliance**: verify the LegitScript disclosure checklist in
    `docs/BUILD-PLAN.md` §8 against the live site.
 
