@@ -114,7 +114,7 @@ export const faqs: FaqGroup[] = [
         a: "Admissions can help you connect with a detox partner. The partner evaluates your needs and provides detox care. With your permission, we can plan the next step together.",
       },
       {
-        q: "Are psychiatric assessment and medication management available?",
+        q: "What psychiatric care is available?",
         a: careStatus.psychiatry,
       },
       {

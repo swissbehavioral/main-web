@@ -1,4 +1,4 @@
-import { experienceRevisions } from "../data/experience-revisions";
+import { experienceRevisions, previousDescriptions } from "../data/experience-revisions";
 import { editorialRevisions } from "../data/editorial-revisions";
 import { careMigration } from "../data/care-migration";
 import { scopeRevisions } from "../data/scope-revisions";
@@ -28,6 +28,17 @@ export function migrateCareContent(doc: ContentDocument, seed?: ContentDocument)
     ? { ...experienceRevisions[doc.id], length: 8, sources: undefined }
     : experienceRevisions[doc.id];
   if (!seed || seed.id !== doc.id || (!revision && !editorial && !latest)) return doc;
+  // Some stored pages already have the current layout but still use the former copy.
+  const previous = previousDescriptions[doc.id];
+  if (previous) {
+    const body = doc.body.map((block, i) =>
+      block.text === previous[i] && seed.body[i]?.type === block.type &&
+      (!block.slot || block.slot === seed.body[i].slot)
+        ? { ...block, text: seed.body[i].text }
+        : block,
+    );
+    doc = { ...doc, body };
+  }
   // These labels changed after the photo collections were replaced. An editor's
   // own headings, description and photo captions must survive either revision.
   if (doc.id === "page-gallery-office") {

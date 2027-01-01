@@ -254,7 +254,10 @@ try {
     await render(entry, data, h(TeamPage));
     assert.deepEqual(staff(), [...clinical, ...leadership]);
     assert.equal(one("#team-results").dataset.view, "portraits");
-    assert.equal(one("#alaa-barhoom .people-initials").textContent, "AB");
+    assert.equal(one("#alaa-barhoom img").getAttribute("src"), "/images/team/alaa-barhoom.webp");
+    assert.equal(one("#alaa-barhoom .people-role").textContent,
+      spanish ? "Administradora y facilitadora de grupos" : "Administrator and Group Facilitator");
+    assert.equal(all("#team-results .people-initials").length, 0);
     assert.equal(one(".directory-jump").hash, "#care-roles");
     assert.equal(all("#care-roles dt").length, 5);
     const groups = all(".directory-filters button");
@@ -285,6 +288,8 @@ try {
     const member = team.members.find(member => member.id === "alaa-barhoom");
     const detail = route(profile.pathname + profile.search, data, h(StaffProfile, { member }));
     const doc = new JSDOM(renderToString(detail)).window.document;
+    assert(doc.querySelector("main").textContent.includes(
+      spanish ? "Administradora y facilitadora de grupos" : "Administrator and Group Facilitator"));
     const back = new URL(doc.querySelector(".portrait-actions .read-link").getAttribute("href"), profile);
     assert.equal(back.pathname, "/team");
     assert.equal(back.search, profile.search);
@@ -465,14 +470,18 @@ try {
     assert(cards.every(card => one(".team-caption h3", card).textContent && one(".team-caption p", card).textContent));
     assert(cards.every(card => one(".team-bio", card).textContent === (data.locale === "es" ? "Leer biografía" : "Read biography")));
     if (data.locale === "es") assert(cards.every(card => card.search === "?lang=es"));
-    assert.deepEqual(all(".home-roster .team-initials").map(el => el.textContent), ["AB"]);
+    assert.equal(all(".home-roster .team-initials").length, 0);
     const pictures = all(".home-roster img");
-    assert.equal(pictures.length, 5);
+    assert.equal(pictures.length, cards.length);
     assert(pictures.every(img => img.src.endsWith(".webp") && img.getAttribute("loading") === "lazy" && img.srcset.includes("320w")));
     const cecilia = one('.home-roster a[href^="/team/cecilia-williams"]');
     assert.match(cecilia.textContent, /Cecilia Williams/);
     assert.match(cecilia.textContent, /DNP, APRN, FNP, PMHNP-BC/);
     assert.equal(one("img", cecilia).getAttribute("src"), "/images/team/cecilia-williams.webp");
+    const alaa = one('.home-roster a[href^="/team/alaa-barhoom"]');
+    assert.equal(one("img", alaa).getAttribute("src"), "/images/team/alaa-barhoom.webp");
+    assert.equal(one(".team-caption p", alaa).textContent, data.locale === "es"
+      ? "Administradora y facilitadora de grupos" : "Administrator and Group Facilitator");
     const certification = one("#settings .residence-certification");
     assert.equal(certification.pathname, "/licensing");
     assert.equal(certification.hash, "#farr");
@@ -686,6 +695,11 @@ try {
     assert.equal(one("img", office).getAttribute("src"), officePhotos[1].src);
     await key(one("button", lodging), "ArrowRight");
     assert.equal(one("img", lodging).getAttribute("src"), lodgingPhotos[0].src);
+    for (const photo of lodgingPhotos.slice(1, 3)) {
+      await click(one("button:last-child", lodging));
+      assert.equal(one("img", lodging).getAttribute("src"), photo.src);
+      assert.equal(one("img", lodging).alt, data.locale === "es" ? data.dictionary[photo.caption.toLowerCase()] : photo.caption);
+    }
   }
   console.log("PASS: both locations are visible, lazy, independently navigable and localized.");
   const { galleries } = await vite.ssrLoadModule("/app/data/utility-pages.ts");

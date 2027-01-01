@@ -1,5 +1,21 @@
 import type { ScopeRevision } from "./scope-revisions";
 
+/** Text-only updates with the same slot in both the old and current layouts.
+ * Compare complete defaults so customized biographies and captions survive. */
+export const previousDescriptions: Record<string, Record<number, string>> = {
+  "page-team": {
+    25: "Cecilia is a dual-certified Family and Psychiatric Mental Health Nurse Practitioner. She earned her Doctor of Nursing Practice from Gannon University and completed her postgraduate psychiatric nursing certification at the University of Miami.\n\nHer extensive clinical experience spans addiction treatment, inpatient and outpatient behavioral healthcare, and community medicine. Cecilia takes a holistic, patient-centered approach, recognizing the importance of physical health, emotional well-being and lifestyle in long-term recovery.\n\nAt Swiss Behavioral Health, she provides psychiatric evaluations and medication management, working collaboratively with the clinical team to support individualized treatment and recovery.",
+    31: "Administrator",
+  },
+  "page-faq": {
+    39: "Are psychiatric assessment and medication management available?",
+    40: "Cecilia Williams, our psychiatric nurse practitioner, provides psychiatric evaluations and medication management as part of individualized care. Ask Admissions how these services may fit into your substance use treatment plan.",
+  },
+  "page-gallery-lodging": {
+    2: "Two single beds with a shared nightstand in a lodging bedroom",
+  },
+};
+
 /** Server-only defaults before the treatment experience update. The four
  * new homepage fields have no old source. Never move a name into a role
  * or use a member's title for the lodging description. */

@@ -2244,6 +2244,20 @@ p + .read-note,
   width: 100%;
   height: auto;
 }
+/* Size the standing portrait to its crop so sizes="auto" requests a sharp
+   card image. The individual profile keeps the full original frame. */
+:is(.people-image, .team-portrait) img[src$="/alaa-barhoom.webp"] {
+  position: relative;
+  width: 140%;
+  max-width: none;
+  height: 140%;
+  left: -12%;
+  top: -20%;
+  object-position: center 42%;
+}
+.team-portrait img[src$="/alaa-barhoom.webp"] {
+  object-position: center bottom;
+}
 /* The supplied photo includes a rounded white border. Frame it inside the
    same rectangular opening as the other portraits, keeping the source intact. */
 :is(.people-image, .portrait-portrait, .team-portrait) img[src$="/ashley-quigley.webp"] {

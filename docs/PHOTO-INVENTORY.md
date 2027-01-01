@@ -10,19 +10,18 @@ The 59-second video supplied on 20 December stays beside the homepage headline o
 
 ## Staff portraits
 
-The homepage starts with Ali Mirza and shows all six biographies through a manual carousel. Each portrait opens its own profile. The directory keeps clinical staff and administration in separate groups. The homepage and directory frame the photos at 4∶5, aligned to the top. Individual profiles keep the full portrait proportions.
+The homepage starts with Ali Mirza and shows all six biographies through a manual carousel. Each portrait opens its own profile. The directory groups clinical and administrative staff. Homepage cards use a 4∶5 frame. The directory uses a 9∶10 frame or a square list thumbnail. Individual profiles retain the original proportions.
 
 | Person | Supplied file | WebP master | Framing |
 | --- | --- | --- | --- |
 | Ali Mirza | `Behavioral Health Founder in Warm Office.png` | 1254 × 1254 | Original office |
 | Dr. Brian Gadbois | `BG_7headshot (1).jpeg` | 1080 × 1080 | Original outdoor background and checked shirt |
 | Kelly Caleb | `KC IMG_5953.jpg` | 1080 × 1599 | Original grey background and navy jacket |
-| Cecilia Williams | `images (2).jpeg` | 1086 × 1448 | The 443 × 591 source was enlarged with the built-in image tool. Compare fine detail with the source before publishing. |
+| Cecilia Williams | `Professional Headshot of Cecilia Williams (1).png` | 1184 × 1328 | Original professional headshot with a pale background |
+| Alaa Barhoom | `IMG-20261231-WA0006.jpg` | 864 × 1152 | Outdoor portrait. Cards frame her face and shoulders, and the biography shows the full photo. |
 | Ashley Quigley | `image0.jpeg` | 1024 × 1059 | CSS crops the rounded white border inside the original frame |
 
 Each portrait has 160, 320, 512 and 768 pixel wide WebP versions alongside its master in `public/images/team`. The browser selects a version for the display size. Homepage portraits load lazily.
-
-Alaa Barhoom’s full biography is available. Her card uses initials until she supplies a portrait. Add the responsive WebPs and replace her empty photo field in `app/data/team.ts` with a call to `portrait` from `app/data/team-portraits.ts`, using her existing ID and the master image dimensions.
 
 ## Homepage pillars
 
@@ -42,7 +41,8 @@ The three sheets in `SBH_Photo_Guide.pdf` determine the sequence below. The 15 o
 | 04 | `IMG_2022.JPG` | Oldsmar tour and continuing care | Counseling room with the desk, sofa and chairs. |
 | 05 | `IMG_1972.JPG` | `/treatment-experience#clinical`, homepage gallery and Oldsmar tour | Group seating with the flip chart and facing rows accompanies the group topics. |
 | 06 | `IMG_2244.JPG` | Homepage gallery and lodging tour | Start both with the oak, gazebo and table in Safety Harbor. |
-| 07 | `IMG_2157.JPG` | Homepage gallery and lodging tour | Keep both beds visible. |
+| 07 | `1-Bed-Bedroom.2.png` | Homepage, Safety Harbor gallery and lodging tour | Front view of the single bed, centered on the navy headboard. |
+| 07 detail | `1-Bed-Bedroom.1.png` | Lodging tour at `/treatment#settings` | Side view of the same bed immediately after the front view. |
 | 08 | `Kitchen Table - Home.png` | Homepage gallery and lodging tour | Show the table set for breakfast. |
 | 09 | `Recreation Room 2.png` | Homepage gallery and lodging tour | Use the pool table to introduce recreation. |
 | 10 | `IMG_2112.JPG` | Safety Harbor lodging tour | Follow the activity scenes in the lodging gallery with this quiet chair. |
@@ -54,14 +54,14 @@ The three sheets in `SBH_Photo_Guide.pdf` determine the sequence below. The 15 o
 
 ## Full galleries
 
-Each gallery has nine distinct frames. Desktop places the central landscape between two stacked photos on either side and two pairs above and below. On phones, the wide image separates two staggered groups of four. The page editor, full-size viewer and keyboard navigation use the same order. The shorter tours retain photos 01–05 and 06–10 respectively.
+Each gallery has nine distinct frames. Desktop places the central landscape between two stacked photos on either side and two pairs above and below. On phones, the wide image separates two staggered groups of four. The page editor, full-size viewer and keyboard navigation use the same order. The Oldsmar tour uses 01–05 and the lodging tour uses 06–10 with an extra angle of 07.
 
 | Gallery | First four | Wide image | Last four |
 | --- | --- | --- | --- |
 | Oldsmar Facility | 04, 03, 05, 14 | 02 | 16, 17, 01, 13 |
 | Safety Harbor Lodging | 08, 07, 09, 15 | 06 | 18, 11, 10, 12 |
 
-Photos 16–18 come from the earlier SBH collection. They supplement the 15 photos from the December ZIP. The original gallery captions follow their photos when an existing CMS record opens. The lodging editor keeps the Philippe Park fields after the nine photo descriptions.
+Photos 16–18 come from the earlier SBH collection. The January single-bedroom photos replace the December photo in slot 07. An existing CMS record keeps edited descriptions and uses the new bedroom description when the original was unchanged. The lodging editor keeps the Philippe Park fields after the nine photo descriptions.
 
 | No. | Earlier SBH file | View |
 | --- | --- | --- |
@@ -71,8 +71,8 @@ Photos 16–18 come from the earlier SBH collection. They supplement the 15 phot
 
 ## Delivery
 
-- Photos 01–10 have eight widths each, from 240 to 1,920 pixels. Photos 11–13 range from 400 to 1,600 pixels. Portraits 14 and 15 range from 160 to 768 pixels wide, up to 1,368 pixels tall.
-- The 15 original files total 96,354,074 bytes. Their 110 WebP variants total 7,773,268 bytes. Each of the three earlier photos has five widths from 240 to 1,000 pixels, adding 649,020 bytes on disk. The browser chooses the appropriate size for each image.
+- Photos 01–06 and 08–10 have eight widths from 240 to 1,920 pixels. Both views of 07 have seven widths from 240 to 1,600 pixels. Photos 11–13 range from 400 to 1,600 pixels. Portraits 14 and 15 range from 160 to 768 pixels wide, up to 1,368 pixels tall.
+- The 19 facility and support photographs have 131 WebP variants totaling 8,780,756 bytes on disk. The browser chooses the appropriate size for each image. Photos 16–18 have five widths from 240 to 1,000 pixels.
 - The full tours preserve the source aspect ratios. Compact thumbnails use a cropped preview. Orientation is applied before resizing and source metadata is stripped. The poster gets high fetch priority on the homepage. Opening a gallery viewer requests the selected view only.
 - The lodging page keeps the [Philippe Park](https://pinellas.gov/parks/philippe-park/) visitor information and historic views separate from the residence photographs. The two images in `public/images/philippe-park/` were resized and converted to WebP. Each retains the license linked below and its visible attribution in the park section.
   - [Old tampa bay 01.jpg](https://commons.wikimedia.org/wiki/File:Old_tampa_bay_01.jpg), Philipp Michel Reichold (Mikereichold), 2005, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). Widths of 480, 800, 1200 and 1600 pixels.

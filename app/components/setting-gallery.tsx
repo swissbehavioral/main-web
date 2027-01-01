@@ -19,7 +19,7 @@ import { usePhotoControls } from "./use-photo-controls";
 const scenes = [
   { photo: photos.grounds, title: "The grounds", place: "lodging", Icon: TreeIcon, focus: 0.33 },
   { photo: photos.group, title: "Group room", place: "office", Icon: UsersThreeIcon, focus: 0.12 },
-  { photo: photos.bedroom, title: "Bedroom", place: "lodging", Icon: BedIcon, focus: 0.65 },
+  { photo: photos.bedroom, title: "Bedroom", place: "lodging", Icon: BedIcon, focus: 0.5 },
   { photo: photos.breakfast, title: "Dining area", place: "lodging", Icon: ForkKnifeIcon, focus: 0.51 },
   {
     photo: photos.recreation,

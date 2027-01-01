@@ -33,9 +33,9 @@ export const clinicalTeam: TeamMember[] = [
     bio: [
       "Cecilia is a dual-certified Family and Psychiatric Mental Health Nurse Practitioner. She earned her Doctor of Nursing Practice from Gannon University and completed her postgraduate psychiatric nursing certification at the University of Miami.",
       "Her extensive clinical experience spans addiction treatment, inpatient and outpatient behavioral healthcare, and community medicine. Cecilia takes a holistic, patient-centered approach, recognizing the importance of physical health, emotional well-being and lifestyle in long-term recovery.",
-      "At Swiss Behavioral Health, she provides psychiatric evaluations and medication management, working collaboratively with the clinical team to support individualized treatment and recovery.",
+      "At Swiss Behavioral Health, she provides psychiatric evaluations and ongoing psychiatric care, working collaboratively with the clinical team to support individualized treatment and recovery.",
     ].join("\n\n"),
-    ...portrait("cecilia-williams", 1086, 1448),
+    ...portrait("cecilia-williams", 1184, 1328),
     verified: true,
   },
 ];
@@ -57,14 +57,14 @@ export const organizationalTeam: TeamMember[] = [
   {
     id: "alaa-barhoom",
     name: "Alaa Barhoom",
-    role: "Administrator",
+    role: "Administrator and Group Facilitator",
     credentials: "PhD",
     bio: [
       "Alaa holds a PhD specializing in 19th-century American Literature and a master's degree in English Literature from the University of Essex in the United Kingdom, with an international professional background in education, academic advising and research.",
       "At Swiss Behavioral Health, Alaa brings her passion for literature, the arts and creative expression to the wellness component of the program. Through literary discussions, creative writing and arts-based enrichment activities, she aims to encourage self-expression, personal reflection and discovery among individuals on their recovery journey.",
       "As part of the founding family, Alaa is actively involved in fostering the warm, welcoming and personalized environment that defines Swiss Behavioral Health.",
     ].join("\n\n"),
-    photo: "",
+    ...portrait("alaa-barhoom", 864, 1152),
     verified: true,
   },
   {

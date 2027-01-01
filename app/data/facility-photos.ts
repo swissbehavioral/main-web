@@ -1,7 +1,9 @@
-// Photos 01–15 follow the client's SBH guide. 16–18 are additional views from the earlier SBH collection.
+// Photos 01–15 follow the client's SBH guide, with the updated bedroom in slot 07.
+// Photos 16–18 are additional views from the earlier SBH collection.
 // All widths retain the original composition, including the two upright photos.
 const widths = {
   tour: [240, 400, 640, 768, 960, 1280, 1600, 1920],
+  bedroom: [240, 400, 640, 768, 960, 1280, 1600],
   section: [400, 640, 768, 960, 1280, 1600],
   portrait: [160, 240, 320, 480, 640, 768],
   supplement: [240, 400, 640, 768, 1000],
@@ -27,7 +29,7 @@ export const photos = {
   counseling: photo("office/04-individual-counseling", 431, "A green sofa and chairs near the desk in an individual counseling room"),
   group: photo("office/05-group-sessions", 431, "Two rows of chairs facing each other beside a blank flip chart"),
   grounds: photo("lodging/06-lodging-grounds", 431, "A spreading oak frames the gazebo and outdoor table at the Safety Harbor lodging"),
-  bedroom: photo("lodging/07-shared-bedroom", 431, "Two single beds with a shared nightstand in a lodging bedroom"),
+  bedroom: photo("lodging/07-single-bedroom", 432, "A bed with a navy headboard between two lamps at the Safety Harbor lodging", "bedroom"),
   breakfast: photo("lodging/08-breakfast-table", 432, "Kitchen table set for breakfast at the lodging house"),
   recreation: photo("lodging/09-recreation-room", 432, "A red pool table set up for a game in the recreation room"),
   quiet: photo("lodging/10-quiet-chair", 431, "A single armchair beside a small table and a plant"),
@@ -42,4 +44,6 @@ export const photos = {
 };
 
 export const officePhotos = [photos.entrance, photos.admissions, photos.counseling, photos.group, photos.circle];
-export const lodgingPhotos = [photos.grounds, photos.bedroom, photos.breakfast, photos.recreation, photos.quiet];
+// The tour includes a second angle without displacing a photo in the nine-tile gallery.
+export const bedroomDetail = photo("lodging/07-bedside-detail", 432, "Side view of the navy headboard, white pillows and bedside lamp", "bedroom");
+export const lodgingPhotos = [photos.grounds, photos.bedroom, bedroomDetail, photos.breakfast, photos.recreation, photos.quiet];

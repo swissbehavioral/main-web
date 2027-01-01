@@ -1,7 +1,7 @@
 /** Public service scope. Admission, provider availability and licensing are separate decisions. */
 export const careStatus = {
   availability: "Our Oldsmar clinical center is licensed by Florida DCF for substance use treatment.",
-  psychiatry: "Cecilia Williams, our psychiatric nurse practitioner, provides psychiatric evaluations and medication management as part of individualized care. Ask Admissions how these services may fit into your substance use treatment plan.",
+  psychiatry: "Cecilia Williams, our psychiatric nurse practitioner, provides psychiatric evaluations and ongoing psychiatric care. Ask Admissions how these services may fit into your substance use treatment plan.",
   levels: "These programs are for adults seeking substance use treatment. Admissions can help you compare the levels of care.",
   locations: "Clinical care takes place in Oldsmar. Supportive lodging is at a separate location in Safety Harbor for eligible participants, subject to availability.",
 };

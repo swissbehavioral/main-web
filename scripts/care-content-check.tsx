@@ -7,9 +7,9 @@ import { careOverview, careStatus, detox, treatmentAreas, support } from "../app
 import { careTopics, categoryForTopic, guideIndex, relatedTopics, substanceGuides, topicPath } from "../app/data/care-topics";
 import { navigationPanels } from "../app/data/navigation";
 import { galleries } from "../app/data/utility-pages";
-import { officePhotos, lodgingPhotos, photos } from "../app/data/facility-photos";
+import { officePhotos, photos } from "../app/data/facility-photos";
 import { careMigration } from "../app/data/care-migration";
-import { experienceRevisions } from "../app/data/experience-revisions";
+import { experienceRevisions, previousDescriptions } from "../app/data/experience-revisions";
 import { editorialRevisions } from "../app/data/editorial-revisions";
 import { home } from "../app/data/home";
 import { experience, experienceGroups } from "../app/data/treatment-experience";
@@ -44,6 +44,17 @@ function checkFaq() {
 }
 
 function checkRevisions() {
+  for (const [id, descriptions] of Object.entries(previousDescriptions)) {
+    const seed = pageSeeds.find(page => page.id === id)!;
+    const saved = structuredClone(seed);
+    for (const [index, text] of Object.entries(descriptions)) {
+      assert.notEqual(seed.body[+index].text, text);
+      saved.body[+index].text = text;
+    }
+    assert.deepEqual(migrateCareContent(saved, seed), seed, id + ": refresh former defaults");
+    for (const index of Object.keys(descriptions)) saved.body[+index].text += " Client edit.";
+    assert.deepEqual(migrateCareContent(saved, seed), saved, id + ": preserve custom copy");
+  }
   for (const [id, spec] of Object.entries(careMigration)) {
     const seed = pageSeeds.find(x => x.id === id)!;
     const old = structuredClone(spec.before) as unknown as ContentDocument;
@@ -214,7 +225,9 @@ export function checkCareContent() {
     // Stored gallery records predate the location labels and the park text.
     const saved = structuredClone(seed);
     saved.title = place === "office" ? "Facility gallery" : "Supportive lodging gallery";
-    const originalPhotos = place === "office" ? officePhotos : lodgingPhotos;
+    // The original five gallery slots predate the additional bedroom angle in the tour.
+    const originalPhotos = place === "office" ? officePhotos :
+      [photos.grounds, photos.bedroom, photos.breakfast, photos.recreation, photos.quiet];
     saved.body = saved.body.slice(0, 6);
     saved.body[0].text = "Custom admissions link";
     originalPhotos.forEach((photo, i) => { saved.body[i + 1].text = "Edited " + photo.caption; });
@@ -245,7 +258,7 @@ export function checkCareContent() {
   }
   assert(footerNav.some(group => group.links.some(link => link.to === detox.path)));
   assert.doesNotMatch(JSON.stringify({ contentSeeds, navItems, footerNav, es }), retired);
-  assert.match(careStatus.psychiatry, /Cecilia Williams.*psychiatric evaluations and medication management/i);
+  assert.match(careStatus.psychiatry, /Cecilia Williams.*psychiatric evaluations and ongoing psychiatric care/i);
   assert.doesNotMatch(JSON.stringify({ contentSeeds, es }), /does not list psychiatric services|no incluye servicios psiquiátricos/i);
   assert.doesNotMatch(JSON.stringify(support), /-10|\+10|Pivot Point/);
   for (const seed of pageSeeds.filter(page => page.id !== "page-additional-program")) {
