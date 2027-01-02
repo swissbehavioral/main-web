@@ -24,6 +24,14 @@ interface State {
     };
     messages: Message[];
 }
+// A proxy or maintenance page can return plain text or HTML instead of API JSON.
+async function chatResponse(response: Response) {
+    const unavailable = "Chat is temporarily unavailable. Please call admissions.";
+    const result = await response.json().catch(() => null);
+    if (!result || typeof result !== "object") throw new Error(unavailable);
+    if (!response.ok) throw new Error(result.error || unavailable);
+    return result;
+}
 export function LiveChat() {
     const translate = useTranslate();
     const [open, setOpen] = useState(false), [state, setState] = useState<State>({ initialized: false, conversation: null, messages: [] }), [busy, setBusy] = useState(false), [error, setError] = useState(''), [body, setBody] = useState('');
@@ -69,9 +77,9 @@ export function LiveChat() {
     async function refresh() { if (refreshing.current)
         return; refreshing.current = true; try {
         const r = await fetch('/api/chat', { cache: 'no-store' });
-        const result = await r.json();
-        if (!r.ok)
-            throw new Error(result.error);
+        const result = await chatResponse(r);
+        if (!result.initialized) throw new Error("Your chat session expired. Close and reopen chat to reconnect.");
+        setError(previous => previous === "Chat is temporarily unavailable. Please call admissions." ? "" : previous);
         setState(result);
     }
     catch (e) {
@@ -90,10 +98,7 @@ export function LiveChat() {
         const form = new FormData();
         form.set('intent', 'initialize');
         const r = await fetch('/api/chat', { method: 'POST', body: form });
-        if (!r.ok) {
-            const result = await r.json();
-            throw new Error(result.error);
-        }
+        await chatResponse(r);
         if (active)
             await refresh();
     }
@@ -111,9 +116,7 @@ export function LiveChat() {
         form.set('messageId', pendingId.current);
     } try {
         const r = await fetch('/api/chat', { method: 'POST', body: form });
-        const result = await r.json();
-        if (!r.ok)
-            throw new Error(result.error);
+        await chatResponse(r);
         if (isMessage) {
             setBody('');
             pendingId.current = '';

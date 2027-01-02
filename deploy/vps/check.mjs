@@ -37,15 +37,17 @@ function request(path, headers = {}) {
 }
 
 async function check(path, expected, verify, headers) {
+  let status;
   try {
     const result = await request(path, headers);
+    status = result.status;
     assert.equal(result.status, expected);
     verify(result);
     console.log("PASS", path);
   } catch (error) {
     // Do not echo HTML, headers, cookies, URLs with tokens or Appwrite errors.
-    console.error("FAILED", path, error.code ?? error.name);
-    process.exit(1);
+    console.error("FAILED", path, status ? `HTTP ${status}` : "no response", error.code ?? error.name);
+    process.exitCode = 1;
   }
 }
 
@@ -54,12 +56,24 @@ await check("/healthz", 200, ({ body }) => {
   assert(health.status === "ok" && health.provider === "appwrite");
   assert(health.appwrite?.configured === true && health.appwrite?.reachable === true);
 });
-for (const path of ["/", "/team/alaa-barhoom", "/gallery/lodging", "/verify-insurance"]) {
+// A maintenance build can serve the homepage without chat or the inquiry forms.
+// An anonymous GET checks the route without creating a visitor or notifying staff.
+await check("/api/chat", 200, ({ body, headers }) => {
+  assert(headers["content-type"]?.includes("application/json"));
+  assert(headers["cache-control"]?.includes("no-store"));
+  assert.deepEqual(JSON.parse(body), { initialized: false, conversation: null, messages: [] });
+});
+for (const path of ["/", "/team/alaa-barhoom", "/gallery/lodging", "/contact", "/verify-insurance"]) {
   await check(path, 200, ({ body, headers }) => {
     assert(headers["content-type"]?.includes("text/html"));
     assert(headers["content-security-policy"]?.includes("nonce-"));
     assert(headers["strict-transport-security"]);
     assert(body.includes('id="main-content"'));
+    assert(body.includes('class="support-launcher"'));
+    if (path === "/contact" || path === "/verify-insurance") {
+      assert.match(body.toString(), /<form\b[^>]*\baction="\/api\/lead(?:\?[^"]*)?"/);
+      assert(!headers["content-security-policy"].includes("form-action 'none'"));
+    }
   });
 }
 await check("/admin", 302, ({ headers }) => {

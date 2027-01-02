@@ -32,8 +32,7 @@
 .home-team {
   background: var(--paper);
 }
-/* Let the first two sections share the viewport. Extra copy or enlarged
-   text can grow the grid and push the next section down normally. */
+/* Wide layouts align the highlights with the bottom of the first screen. */
 .opening-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -49,7 +48,7 @@
 .home-page .opening .site-container {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
-  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-rows: 1fr auto auto auto 1fr;
   gap: 0 clamp(2.25rem, 4vw, 5rem);
   align-items: center;
   padding-block: clamp(1rem, 3dvh, 3rem);
@@ -72,6 +71,7 @@ html[lang="es"] .public-body #main-content.home-page h1 {
   display: block;
 }
 .home-page .opening-summary {
+  grid-area: 3 / 1;
   font-size: clamp(1.055rem, min(1.42vw, 2.55dvh), 1.92rem);
   line-height: 1.5;
   margin-top: clamp(0.85rem, 2.25dvh, 1.95rem);
@@ -83,7 +83,7 @@ html[lang="es"] .public-body #main-content.home-page h1 {
   justify-self: end;
 }
 .home-page .home-actions {
-  grid-area: 3 / 1;
+  grid-area: 4 / 1;
   display: flex;
   gap: clamp(0.55rem, 1vw, 1.15rem);
   flex-wrap: wrap;
@@ -1038,9 +1038,8 @@ html[lang="es"] .public-body #main-content.home-page h1 {
   .home-page .home-pillars li p { grid-column: 1 / -1; }
 }
 
-/* Stack the hero on phones and portrait tablets. The film can use the
-   remaining height without cropping the picture or its built-in captions. */
-@media (max-width: 639px), (max-width: 1180px) and (orientation: portrait) and (min-height: 790px) {
+/* Tall tablets keep the introductory text and actions together above the film. */
+@media (min-width: 640px) and (max-width: 1180px) and (orientation: portrait) and (min-height: 790px) {
   .home-page .opening .site-container {
     display: flex;
     flex-direction: column;
@@ -1070,6 +1069,7 @@ html[lang="es"] .public-body #main-content.home-page h1 {
     min-height: 2.75rem;
   }
   .home-page .opening-media {
+    order: 1;
     margin-top: clamp(0.9rem, 2dvh, 1.8rem);
     display: grid;
     place-items: center;
@@ -1083,6 +1083,7 @@ html[lang="es"] .public-body #main-content.home-page h1 {
     width: min(100%, calc(100cqh * 848 / 478));
   }
   .home-page .opening-copy,
+  .home-page .opening-summary,
   .home-page .opening .home-actions {
     flex: none;
   }
@@ -1113,43 +1114,6 @@ html[lang="es"] .public-body #main-content.home-page h1 {
   }
   .practice-facts dt span {
     font-size: 1.58em;
-  }
-}
-@media (max-width: 639px) {
-  .home-page .practice-facts {
-    padding-bottom: max(4.4rem, calc(env(safe-area-inset-bottom) + 3.5rem));
-  }
-  .practice-facts dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .practice-facts dl > div {
-    padding: 0.5rem 0.44rem;
-  }
-  .practice-facts dl > div:nth-child(odd) {
-    border-left: none;
-    padding-left: 0;
-  }
-  .practice-facts dl > div:nth-child(even) {
-    padding-right: 0;
-  }
-  .practice-facts dl > div:nth-child(-n + 2) {
-    padding-top: 0;
-  }
-  .practice-facts dl > div:nth-child(n + 3) {
-    border-top: 1px solid var(--divider);
-    padding-bottom: 0;
-  }
-  .practice-facts dt {
-    font-size: clamp(1.04rem, min(4.48vw, 2.15dvh), 1.35rem);
-  }
-  .practice-facts dt span {
-    display: inline;
-    font-size: 1.3em;
-    line-height: 1;
-    letter-spacing: -0.045em;
-  }
-  .practice-facts dd {
-    font-size: clamp(0.875rem, min(3.65vw, 1.68dvh), 1rem);
   }
 }
 @media (min-width: 640px) and (max-width: 900px) and (orientation: landscape),
@@ -1217,10 +1181,8 @@ html[lang="es"] .public-body #main-content.home-page h1 {
     line-height: 1;
   }
 }
-/* Give the film and its controls enough room when the viewport is short.
-   Keep all four descriptions in a swipeable row with manual navigation. */
-@media (max-width: 639px) and (max-height: 799px),
-  (max-width: 369px) and (max-height: 845px),
+/* A manually swipeable row lets visitors read one highlight at a time. */
+@media (max-width: 639px),
   (max-height: 545px) {
   .home-page .practice-facts {
     padding-block: clamp(0.62rem, 1.75dvh, 1rem);
@@ -1275,51 +1237,22 @@ html[lang="es"] .public-body #main-content.home-page h1 {
     }
   }
 }
-@media (max-width: 639px) and (max-height: 685px) {
-  .home-page .opening .site-container {
-    padding-block: 0.72rem;
+@media (max-width: 639px) {
+  .home-page .practice-facts {
+    padding-block: 1.4rem 1.65rem;
   }
-  .home-page .opening-summary {
-    font-size: 0.9rem;
-    line-height: 1.32;
-    margin-top: 0.45rem;
+  .public-body #main-content.home-page .practice-facts h2 {
+    margin-bottom: 0.7em;
   }
-  .home-page .opening .home-actions {
-    margin-top: 0.6rem;
-    gap: 0.45rem;
-  }
-  .public-body #main-content.home-page .opening .home-actions [data-button-variant] {
-    padding: 0.2rem;
-  }
-  .home-page .opening-media {
-    margin-top: 0.72rem;
-    min-height: 7rem;
-  }
-  .practice-facts dt {
-    font-size: 1.06rem;
+  .practice-facts dt span {
+    display: inline;
+    font-size: 1.2em;
+    line-height: 1;
+    letter-spacing: -0.045em;
   }
   .practice-facts dd {
-    font-size: 0.84rem;
-  }
-}
-@media (max-width: 359px) and (max-height: 620px) {
-  .home-page .opening .site-container {
-    --edge: 0.875rem;
-    padding-block: 0.45rem;
-  }
-  .home-page .opening-summary {
-    font-size: 0.875rem;
-    line-height: 1.3;
-  }
-  .home-page .opening .home-actions {
-    margin-top: 0.44rem;
-  }
-  .home-page .opening-media {
-    margin-top: 0.5rem;
-    min-height: 6.7rem;
-  }
-  .home-page .practice-facts {
-    padding-block: 0.48rem;
+    font-size: 0.94rem;
+    margin-top: 0.32em;
   }
 }
 /* Landscape phones keep the band in one row, clear of chat. */
@@ -1401,22 +1334,22 @@ html[lang="es"] .public-body #main-content.home-page h1 {
 }
 @media (min-width: 560px) and (max-height: 380px) {
   .home-page .opening .site-container {
-    grid-template-rows: auto auto;
+    grid-template-rows: 1fr auto auto 1fr;
     padding-block: 0.4rem;
     column-gap: 0.8rem;
     grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
   }
-  .home-page .opening-copy {
-    grid-area: 1 / 1 / -1 / 2;
+  .home-page .opening .opening-summary {
+    grid-area: 3 / 1;
   }
   .home-page .opening .opening-media {
-    grid-area: 1 / 2;
+    grid-area: 1 / 2 / 3 / 3;
     justify-self: center;
     max-width: max(11rem, calc(175dvh - 23.5rem));
     align-self: end;
   }
   .home-page .opening .home-actions {
-    grid-area: 2 / 2;
+    grid-area: 3 / 2 / -1 / 3;
     align-self: start;
     margin-top: 0.38rem;
   }
@@ -1441,5 +1374,53 @@ html[lang="es"] .public-body #main-content.home-page h1 {
   }
   .home-page .practice-facts dd {
     font-size: 0.82rem;
+  }
+}
+
+/* Phones use the film's natural aspect ratio. Browser toolbars, larger text
+   and the number of highlight rows must never determine its width. */
+@media (max-width: 639px),
+  (max-width: 959px) and (max-height: 545px) and (pointer: coarse) {
+  .opening-layout {
+    display: block;
+    min-height: 0;
+  }
+  .home-page .opening .site-container {
+    --film-inset: max(10px, min(3vw, 16px), env(safe-area-inset-left), env(safe-area-inset-right));
+    --hero-gap: clamp(1rem, 4.25vw, 1.4rem);
+    display: block;
+    padding-block: clamp(1.3rem, 5.8vw, 2rem) clamp(1.6rem, 6.5vw, 2.3rem);
+  }
+  .public-body #main-content.home-page h1 {
+    font-size: clamp(2rem, 11.5vw, 3.5rem);
+  }
+  html[lang="es"] .public-body #main-content.home-page h1 {
+    font-size: clamp(1.875rem, 9.9vw, 3.15rem);
+  }
+  .home-page .opening .opening-media {
+    justify-self: stretch;
+    width: auto;
+    max-width: none;
+    margin: var(--hero-gap) calc(var(--film-inset) - var(--edge));
+  }
+  .home-page .opening-summary {
+    max-width: 64ch;
+    margin-top: 0;
+    font-size: clamp(1rem, 4.05vw, 1.17rem);
+    line-height: 1.48;
+  }
+  .home-page .opening .home-actions {
+    margin-top: var(--hero-gap);
+  }
+  .public-body #main-content.home-page .opening .home-actions [data-button-variant] {
+    min-height: 3rem;
+    font-size: clamp(0.875rem, 3.56vw, 1.05rem);
+  }
+}
+
+/* Reserve a clear tap target beside the launcher on short phones. */
+@media (max-width: 639px) and (max-height: 705px) {
+  .public-body:has(.support-launcher) .home-page .opening .home-actions {
+    padding-right: max(0px, calc(4.35rem - var(--edge)));
   }
 }

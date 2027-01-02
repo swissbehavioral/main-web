@@ -102,7 +102,10 @@ function checkPhotoPlacements() {
   assert.doesNotMatch(hero, /<source\b|\ssrc="[^"]*\.mp4|<img\b/);
   assert(!!home.match(/<link [^>]*as="image"[^>]*sbh-welcome\.webp/));
   assert(hero.includes("Play with sound") && hero.includes('href="/verify-insurance"'));
-  assert(hero.indexOf("opening-summary") < hero.indexOf("home-actions") && hero.indexOf("home-actions") < hero.indexOf("<video"), "Keyboard focus should follow the mobile reading order");
+  const mobileOrder = ['id="hero-heading"', '<video', 'class="opening-summary"', 'class="home-actions"'];
+  const positions = mobileOrder.map(s => hero.indexOf(s));
+  assert(positions.every((p, i) => p >= 0 && (!i || p > positions[i-1])),
+    "The mobile hero should read and tab through heading, film, summary and actions in order");
   assert(!admissions.includes("sbh-welcome"), "The homepage film should not load on service pages");
   const treatment = page("treatment");
   assert(treatment.includes(photos.entrance.src) && treatment.includes(photos.grounds.src));

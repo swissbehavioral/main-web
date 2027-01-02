@@ -40,14 +40,14 @@ export function Hero() {
               <T>{title}</T>
             )}
           </h1>
-          <p className="opening-summary">
-            <T>{page?.summary ?? hero.body}</T>
-          </p>
         </div>
-        <AdmissionsActions />
         <div className="opening-media">
           <FounderFilm />
         </div>
+        <p className="opening-summary">
+          <T>{page?.summary ?? hero.body}</T>
+        </p>
+        <AdmissionsActions />
       </Container>
     </section>
   );

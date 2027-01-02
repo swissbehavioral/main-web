@@ -10,6 +10,7 @@ npm run typecheck
 npm test
 npm run build
 node --test scripts/test-vps-proxy.mjs
+node scripts/test-chat-local.mjs
 node scripts/test-content-local.mjs
 node scripts/test-staff-profiles.mjs
 npm run test:public

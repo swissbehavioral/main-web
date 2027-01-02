@@ -798,6 +798,10 @@ try {
     await key(one(".support-widget"), "Escape");
     assert(!launch.hasAttribute("aria-controls"));
     assert.equal(delays.size, 0, "No reminders after a visitor has used chat");
+    globalThis.fetch = async () => new Response("Online services are offline.", { status: 503 });
+    await click(launch);
+    assert.equal(one(".support-widget [role=alert]").textContent, "Chat is temporarily unavailable. Please call admissions.");
+    await key(one(".support-widget"), "Escape");
   } finally {
     w.setTimeout = originalTimer;
     w.clearTimeout = originalClearTimer;

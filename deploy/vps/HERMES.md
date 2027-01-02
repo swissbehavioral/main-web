@@ -35,7 +35,7 @@ Record the old release path, vhost configuration, DNS/TTL, service state and bac
 
 ## 2 · Obtain and verify the code
 
-For the initial unpublished changes use `START-HERE.md` and `import.sh` from the handoff ZIP. They lock the GitHub base and the reviewed release. HTTPS clone of the public repository was tested without a personal token. For a later standard release, fetch `origin/main`, verify the full reviewed SHA and fast-forward only. Keep the source checkout in `/srv/sbh/repo`, separate from the immutable release directories. Never reset or clean someone else's working tree.
+Use GitHub directly. Clone `https://github.com/swissbehavioral/main-web.git` on branch `main` as `sbhdeploy` if the checkout is missing. For an existing checkout, verify the origin and branch, preserve any local edits, fetch `origin/main` and fast-forward only. Keep the source checkout in `/srv/sbh/repo`, separate from the immutable release directories. Never reset or clean someone else's working tree.
 
 On a **new** Ubuntu host after inspection, install the missing host tools using the approved package sources. Packages normally needed are `git curl ca-certificates sudo util-linux unzip openssl nginx` and, if using Certbot, one maintained Certbot installation. Install a currently patched [Node 24 build](https://nodejs.org/en/download) available system-wide to systemd and the deployment user. The templates expect `/usr/bin/node` and `/usr/bin/npm`. Adjust both the unit and release PATH for a different system location. Avoid a root-only nvm path. Confirm the actual versions.
 
@@ -57,12 +57,15 @@ install -d -m 0750 -o root -g sbh /etc/sbh
 install -d -m 0755 -o root -g root /usr/local/libexec
 ```
 
-Follow the ZIP instructions to import the reviewed commit as `sbhdeploy`. Keep the approved SHA from the manifest. Build and test in the clean checkout, without any site secrets. The UI test project has its own lockfile. This runs the CMS and workspace against temporary data.
+Set `RELEASE_SHA` to the full commit approved for this deployment. Verify it against GitHub and the checked-out code. Build and test in the clean checkout, without any site secrets. The UI test project has its own lockfile. This runs the CMS and workspace against temporary data.
 
 ```bash
 cd /srv/sbh/repo
 sudo -u sbhdeploy -H git status --short --branch
-sudo -u sbhdeploy -H git rev-parse HEAD
+: "${RELEASE_SHA:?Set the approved full commit}"
+sudo -u sbhdeploy -H git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main || exit 1
+test "$(sudo -u sbhdeploy -H git rev-parse origin/main)" = "$RELEASE_SHA" || exit 1
+test "$(sudo -u sbhdeploy -H git rev-parse HEAD)" = "$RELEASE_SHA" || exit 1
 sudo -u sbhdeploy -H bash deploy/vps/ci.sh
 ```
 
@@ -104,7 +107,7 @@ Use `visudo -f /etc/sudoers.d/sbh-release` to add this exact rule, then run `vis
 sbhdeploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart sbh.service, /usr/bin/systemctl stop sbh.service
 ```
 
-For the authorized first release use the manifest SHA verified by the importer. A build is produced in a new directory. The Appwrite credentials come from the service manager only at runtime.
+Use the verified GitHub commit. On existing installations compare the installed checker with the reviewed version in this release. Back up the installed copy and apply the updated checks before activation, preserving any host-specific requirements. A build is produced in a new directory. The Appwrite credentials come from the service manager only at runtime.
 
 ```bash
 : "${RELEASE_SHA:?Set the verified full release commit}"
@@ -113,7 +116,20 @@ systemctl is-active sbh.service
 node /usr/local/libexec/sbh-check.mjs "$SITE_HOST" --local
 ```
 
-The local check sends the canonical Host and forwarded HTTPS header. A plain curl to the loopback port may redirect. The check requires `provider=appwrite` and both `configured` and `reachable` to be true. A 200 response alone is insufficient. This establishes reachability to the leads collection only.
+The local check sends the canonical Host and forwarded HTTPS header. A plain curl to the loopback port may redirect. The check requires `provider=appwrite` and both `configured` and `reachable` to be true. A 200 response alone is insufficient. The health endpoint establishes reachability to the leads collection only. The checker also verifies the anonymous chat response, the launcher, form actions and protected staff routes. CI uses an isolated Appwrite fixture for the message and staff reply test.
+
+If visitors see a maintenance page or chat returns 503, compare the three paths from the VPS. These checks never submit a form or start a conversation.
+
+```bash
+node deploy/vps/check.mjs "$SITE_HOST" --local
+node deploy/vps/check.mjs "$SITE_HOST" --edge
+node deploy/vps/check.mjs "$SITE_HOST"
+```
+
+- If loopback fails, check the active release, service environment and Appwrite access. Keep any maintenance protections in place while the backend is unhealthy.
+- If loopback passes and local HTTPS fails, inspect the active virtual host, upstream, maintenance responses and any CSP overrides. Test Nginx configuration before reloading.
+- If both pass and public HTTPS fails, check public routing, cached maintenance responses and proxy rules. Preserve DNS and the Worker.
+- If the full site fails after activation, restore the previous release and proxy configuration. Never test with real visitor or staff data.
 
 ## 5 · Configure Nginx, certificate renewal and cutover
 
